@@ -4,6 +4,8 @@ from .configs import node_configs
 
 from .extensions.request import Request
 from .extensions.response_handler import register_error_handler
+from .logic.api_limit import limiter
+
 
 
 def create_app():
@@ -43,4 +45,4 @@ def register_blueprints(flask_app: Flask):
     flask_app.register_blueprint(internal_api, url_prefix='/internal_api')
 
 app = create_app()
-
+limiter.init_app(app)

@@ -47,9 +47,9 @@ def sign_auth(func):
         if not sign_timestamp or not sign_timestamp.isdigit():
             abort(400, 11)
         sign_timestamp = int(sign_timestamp)
-        # 签名必须在50s内
+        # 签名必须在80s内
         min_timestamp = datetime2timestamp(
-            datetime.utcnow() - timedelta(seconds=50))
+            datetime.utcnow() - timedelta(seconds=80))
         if sign_timestamp < min_timestamp:
             abort(400, 11)
         if sign_value != cal_sign:
