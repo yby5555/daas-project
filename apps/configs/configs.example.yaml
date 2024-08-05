@@ -1,0 +1,36 @@
+# ---------------------------------- Node --------------------------------------
+#
+# 节点相关配置
+#
+node.name: mixed-01
+node.cluster.name: mixed-cluster
+node.service.name: mixed-service
+#
+# ---------------------------------- Server ------------------------------------
+#
+# 服务器配置
+#
+server.debug: true
+server.host: '0.0.0.0'
+server.port: 9898
+server.salt: 'salt'
+server.force_reload: false
+server.islocal: true
+#
+# ----------------------------------- Paths ------------------------------------
+#
+# 日志文件配置
+#
+log.log_path: './logs/'
+#
+# --------------------------------- Cluster ------------------------------------
+#
+# 集群配置中心配置
+#
+cluster.configs.addresses: ''
+cluster.configs.namespace: ''
+cluster.configs.username: ''
+cluster.configs.password: ''
+cluster.configs.data_id: ''
+cluster.configs.group: ''
+

@@ -1,0 +1,58 @@
+# Recycle Bin used on file shares
+$RECYCLE.BIN/
+
+# Windows Installer files
+*.cab
+*.msi
+*.msix
+*.msm
+*.msp
+
+# Windows shortcuts
+*.lnk
+
+# macOS template
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# python
+*.pyc
+__pycache__
+
+# env
+Pipfile.lock
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# vim
+*.swp
+*.swo
+.vim/
+
+# idea
+.idea/
+
+# vs
+.vs/
+
+# tags
+tags
+
+# project
+configs.yaml
+logs/
+cluster.configs.yaml
+nacos-data/
+configs.py
+
+# wiki
+wiki/
+funcwiki
+
+*.log

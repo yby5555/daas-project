@@ -1,0 +1,35 @@
+# Project
+app.secret_key: "salt"
+project:
+  host_type: "local"
+
+# Mongo
+mongodb.host: 'localhost:27017'
+mongodb.database: 'mixed'
+mongodb.is_auth: false
+mongodb.user: ''
+mongodb.pwd: ''
+mongodb.is_replica: false
+mongodb.replica: ''
+
+# Redis
+redis.host: '127.0.0.1'
+redis.port: '6379'
+redis.password: ''
+redis.database: 1
+
+# celery
+celery.default_celery_broker_url: 'amqp://myuser:mypassword@localhost:5672/myvhost'
+
+# rabbitmq
+rabbitmq.user: ''
+rabbitmq.pwd: ''
+rabbitmq.host: ''
+rabbitmq.port: ''
+rabbitmq.vhost: ''
+rabbitmq.queue: ''
+
+# 中电接口
+zhongdian.host: ''
+zhongdian.key: ''
+zhongdian.secret: ''

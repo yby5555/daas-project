@@ -1,0 +1,28 @@
+[[source]]
+url = "https://pypi.tuna.tsinghua.edu.cn/simple"
+name = "pypi"
+verify_ssl = true
+
+[packages]
+ipython = "*"
+gevent = "==23.7.0"
+click = "==8.1.6"
+flask = "==2.3.2"
+PyYAML = "==6.0.1"
+ujson = "==5.8.0"
+requests = "==2.31.0"
+pymongo = "==4.4.1"
+nacos-sdk-python = "==0.1.12"
+pypinyin = "==0.49"
+pinyin = "==0.4.0"
+rsa = "==4.9"
+pandas = "==2.0.3"
+openpyxl = "==3.1.2"
+jieba = "*"
+elasticsearch = "==7.6.0"
+pika = "==1.3.2"
+
+[dev-packages]
+
+[requires]
+python_version = "3.9"
