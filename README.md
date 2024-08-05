@@ -5,3 +5,7 @@ mac
 
 pipenv install
 pipenv shell
+
+python run.py
+
+exit
