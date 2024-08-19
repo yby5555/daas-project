@@ -7,7 +7,6 @@ from .extensions.response_handler import register_error_handler
 from .logic.api_limit import limiter
 
 
-
 def create_app():
     """
     Application factory, used to create application
@@ -43,6 +42,7 @@ def register_blueprints(flask_app: Flask):
 
     flask_app.register_blueprint(api, url_prefix='/api')
     flask_app.register_blueprint(internal_api, url_prefix='/internal_api')
+
 
 app = create_app()
 limiter.init_app(app)

@@ -14,6 +14,7 @@ from ..configs import node_configs
 def datetime2timestamp(dt):
     return int(timegm(dt.timetuple()) * 1000 + dt.microsecond / 1e3)
 
+
 def signature(params, salt):
     """
     签名
