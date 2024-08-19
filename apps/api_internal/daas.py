@@ -73,15 +73,12 @@ def search_stock_report():
 
     keyword = request.form.get('keyword')
     keyword_type = request.form.get('keywordType', default='name')
-    result = {
-        'a': 11111111
-    }
-    # code, fail_type, result = logic_search_stock_report(keyword, keyword_type)
-    # if code != 1:
-    #     if fail_type == 2:
-    #         return jsonify(stat=0, **Error.PARAMS_ERROR), HTTPStatus.BAD_REQUEST
-    #     elif fail_type == 3:
-    #         return jsonify(stat=0, **Error.GET_DATA_FAIL), HTTPStatus.BAD_REQUEST
-    #     else:
-    #         return jsonify(stat=0, **Error.UNKNOWN_ERROR), HTTPStatus.BAD_REQUEST
+    code, fail_type, result = logic_search_stock_report(keyword, keyword_type)
+    if code != 1:
+        if fail_type == 2:
+            return jsonify(stat=0, **Error.PARAMS_ERROR), HTTPStatus.BAD_REQUEST
+        elif fail_type == 3:
+            return jsonify(stat=0, **Error.GET_DATA_FAIL), HTTPStatus.BAD_REQUEST
+        else:
+            return jsonify(stat=0, **Error.UNKNOWN_ERROR), HTTPStatus.BAD_REQUEST
     return jsonify(stat=1, value=result), HTTPStatus.OK

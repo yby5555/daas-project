@@ -33,9 +33,8 @@ def main(key, key_type):
     print(param)
     print(headers)
     url = 'http://127.0.0.1:9898/internal_api/daas/search_stock_report'
-    res = requests.post(url=url, params=param, headers=headers)
+    res = requests.post(url=url, data=param, headers=headers)
     print(res.content.decode('utf8'))
-    print(json.dumps(res.text, ensure_ascii=False))
 
 if __name__ == '__main__':
     key = sys.argv[1]
