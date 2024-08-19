@@ -29,6 +29,8 @@ def main(key, key_type):
     headers = {
         'Sign-Value': signature(param, node_configs['server.salt'])
     }
+    print(param)
+    print(headers)
     url = 'http://127.0.0.1:9898/internal_api/daas/search_stock_report'
     res = requests.post(url=url, params=param, headers=headers)
     print(res.content.decode('utf8'))
