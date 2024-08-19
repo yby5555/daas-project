@@ -38,14 +38,13 @@ def sign_auth(func):
     """
     @wraps(func)
     def wrapper(*args, **kwargs):
+        print(11111111111)
         sign_value = request.headers.get('Sign-Value')
         if request.method in ['GET', 'DELETE']:
             params = request.args.to_dict()
         else:
             params = request.form.to_dict()
         cal_sign = signature(params, node_configs['server.salt'])
-        print(params)
-        print(cal_sign)
         sign_timestamp = params.get('sign_timestamp')
         if not sign_timestamp or not sign_timestamp.isdigit():
             abort(400, 11)
