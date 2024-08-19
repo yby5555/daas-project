@@ -44,6 +44,8 @@ def sign_auth(func):
         else:
             params = request.form.to_dict()
         cal_sign = signature(params, node_configs['server.salt'])
+        print(params)
+        print(cal_sign)
         sign_timestamp = params.get('sign_timestamp')
         if not sign_timestamp or not sign_timestamp.isdigit():
             abort(400, 11)
