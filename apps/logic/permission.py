@@ -38,7 +38,6 @@ def sign_auth(func):
     """
     @wraps(func)
     def wrapper(*args, **kwargs):
-        print(11111111111)
         sign_value = request.headers.get('Sign-Value')
         if request.method in ['GET', 'DELETE']:
             params = request.args.to_dict()
