@@ -77,10 +77,8 @@ def logic_search_stock_report(keyword, keyword_type):
     result = func_mapping[keyword_type](keyword)
     if result:
         return 1, None, {
-            'data': {
-                'data_list': result,
-                'count': len(result)
-            }
+            'data_list': result,
+            'count': len(result)
         }
     return 0, 3, None
 

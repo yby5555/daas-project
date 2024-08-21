@@ -81,4 +81,4 @@ def search_stock_report():
             return jsonify(stat=0, **Error.GET_DATA_FAIL), HTTPStatus.BAD_REQUEST
         else:
             return jsonify(stat=0, **Error.UNKNOWN_ERROR), HTTPStatus.BAD_REQUEST
-    return jsonify(stat=1, value=result), HTTPStatus.OK
+    return jsonify(stat=1, data=result), HTTPStatus.OK
