@@ -67,6 +67,7 @@ def second_cal_stock_report(doc):
     """
     # nameId转换
     if StockReport.Field.nameId in doc:
+        print(doc[StockReport.Field.nameId])
         doc[StockReport.Field.nameId] = name_id_to_la_id(doc[StockReport.Field.nameId])
     return doc
 
