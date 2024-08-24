@@ -33,7 +33,7 @@ def main(key, key_type):
     print(param)
     print(headers)
     url = 'http://127.0.0.1:9898/internal_api/daas/search_stock_report'
-    res = requests.post(url=url, data=param, headers=headers)
+    res = requests.get(url=url, params=param, headers=headers)
     with open('test_resport.json', 'w')as w:
         w.write(res.content.decode('utf8'))
 
