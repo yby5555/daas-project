@@ -53,7 +53,7 @@ def api_update_organization():
     return jsonify(stat=1, value=result), HTTPStatus.OK
 
 
-@api.route('daas/search_stock_report', methods=['POST'])
+@api.route('daas/search_stock_report', methods=['GET'])
 @sign_auth
 def search_stock_report():
     """
@@ -71,8 +71,8 @@ def search_stock_report():
     ---
     """
 
-    keyword = request.form.get('keyword')
-    keyword_type = request.form.get('keywordType', default='name')
+    keyword = request.args.get('keyword')
+    keyword_type = request.args.get('keywordType', default='name')
     code, fail_type, result = logic_search_stock_report(keyword, keyword_type)
     if code != 1:
         if fail_type == 2:
