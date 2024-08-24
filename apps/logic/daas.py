@@ -12,7 +12,9 @@
     :python version: 3.7
 """
 
+
 from ..model.stock_report import StockReport
+from ..utils.id_helper import la_id_to_name_id
 
 
 def logic_search_stock_report_by_name(name):
@@ -27,7 +29,7 @@ def logic_search_stock_report_by_name_id(name_id):
     """
     通过nameId搜索上市业企业财报
     """
-    cursor = StockReport.s_col.find({StockReport.Field.nameId: name_id})
+    cursor = StockReport.s_col.find({StockReport.Field.nameId: la_id_to_name_id(name_id)})
     return list(cursor)
 
 
