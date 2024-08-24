@@ -14,7 +14,7 @@
 
 
 from ..model.stock_report import StockReport
-from ..utils.id_helper import la_id_to_name_id
+from ..utils.id_helper import la_id_to_name_id, name_id_to_la_id
 
 
 def logic_search_stock_report_by_name(name):
@@ -29,6 +29,10 @@ def logic_search_stock_report_by_name_id(name_id):
     """
     通过nameId搜索上市业企业财报
     """
+    try:
+        name_id = la_id_to_name_id(name_id)
+    except:
+        return None
     cursor = StockReport.s_col.find({StockReport.Field.nameId: la_id_to_name_id(name_id)})
     return list(cursor)
 
@@ -57,6 +61,16 @@ def logic_search_stock_report_by_report_stock_code(report_stock_code):
     return list(cursor)
 
 
+def second_cal_stock_report(doc):
+    """
+    出库前处理年报数据
+    """
+    # nameId转换
+    if StockReport.Field.nameId in doc:
+        doc[StockReport.Field.nameId] = name_id_to_la_id(doc[StockReport.Field.nameId])
+    return doc
+
+
 def logic_search_stock_report(keyword, keyword_type):
     """
     搜索上市企业财报逻辑
@@ -76,11 +90,12 @@ def logic_search_stock_report(keyword, keyword_type):
     }
     if keyword_type not in func_mapping:
         return 0, 2, None
-    result = func_mapping[keyword_type](keyword)
-    if result:
+    result_list = func_mapping[keyword_type](keyword)
+    if result_list:
+        new_result_list = [second_cal_stock_report(result) for result in result_list]
         return 1, None, {
-            'reportList': result,
-            'reportCount': len(result)
+            'reportList': new_result_list,
+            'reportCount': len(new_result_list)
         }
     return 0, 3, None
 
