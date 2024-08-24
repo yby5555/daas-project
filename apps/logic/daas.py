@@ -33,7 +33,7 @@ def logic_search_stock_report_by_name_id(name_id):
         name_id = la_id_to_name_id(name_id)
     except:
         return None
-    cursor = StockReport.s_col.find({StockReport.Field.nameId: la_id_to_name_id(name_id)})
+    cursor = StockReport.s_col.find({StockReport.Field.nameId: name_id})
     return list(cursor)
 
 
@@ -92,7 +92,6 @@ def logic_search_stock_report(keyword, keyword_type):
     if keyword_type not in func_mapping:
         return 0, 2, None
     result_list = func_mapping[keyword_type](keyword)
-    print(result_list)
     if result_list:
         new_result_list = [second_cal_stock_report(result) for result in result_list]
         return 1, None, {
