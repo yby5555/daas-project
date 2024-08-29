@@ -4,13 +4,28 @@ Daas相关接口
 from http import HTTPStatus
 from flask import request
 
-from . import api, Error
+from . import api, ROLE_ERROR
 from ..extensions import logger
 from ..extensions.flask import jsonify
 from ..logic.api_limit import limiter
 from ..logic.permission import sign_auth
 from ..logic.demo import get_demo_result
 from ..logic.daas import logic_search_stock_report
+
+
+class Error:
+    UNKNOWN_ERROR = {
+        "err": ROLE_ERROR + 1,
+        "msg": "未知错误"
+    }
+    PARAMS_ERROR = {
+        "err": ROLE_ERROR + 2,
+        "msg": "参数有误"
+    }
+    GET_DATA_FAIL = {
+        "err": ROLE_ERROR + 3,
+        "msg": "获取数据失败"
+    }
 
 
 @limiter.limit("5 per day")

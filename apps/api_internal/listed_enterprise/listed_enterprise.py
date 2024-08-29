@@ -15,13 +15,28 @@
 from http import HTTPStatus
 from flask import request
 
-from .. import api, Error
+from .. import api, ROLE_ERROR
 from ...extensions import logger
 from ...extensions.flask import jsonify
 from ...logic.permission import sign_auth
 from ...logic.listed_enterprise.listed_enterprise import (
     logic_report_main_data_search
 )
+
+
+class Error:
+    UNKNOWN_ERROR = {
+        "err": ROLE_ERROR + 1,
+        "msg": "未知错误"
+    }
+    PARAMS_ERROR = {
+        "err": ROLE_ERROR + 2,
+        "msg": "参数有误"
+    }
+    GET_DATA_FAIL = {
+        "err": ROLE_ERROR + 3,
+        "msg": "获取数据失败"
+    }
 
 
 @api.route('daas/listed_enterprise/listed_enterprise/report_main_data_search', methods=['GET'])
