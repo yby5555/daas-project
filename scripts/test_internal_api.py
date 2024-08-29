@@ -43,6 +43,6 @@ def main(key, key_type, page_index, page_size):
 if __name__ == '__main__':
     key = sys.argv[1]
     key_type = sys.argv[2]
-    page_index = sys.argv[2]
-    page_size = sys.argv[2]
+    page_index = sys.argv[3]
+    page_size = sys.argv[4]
     main(key, key_type, page_index, page_size)
