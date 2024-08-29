@@ -22,8 +22,10 @@ class Error:
 
 from . import (
     daas,
-    listed_enterprise,
         )
+from .listed_enterprise import api as listed_enterprise_api
+api.register_blueprint(listed_enterprise_api)
+
 
 
 
