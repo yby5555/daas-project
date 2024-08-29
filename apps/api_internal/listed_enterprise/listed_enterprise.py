@@ -48,6 +48,7 @@ def report_main_data_search():
     keyword_type = request.args.get('keywordType', default='name')
     page_index = request.args.get('pageIndex', default=1)
     page_size = request.args.get('pageSize', default=10)
+    print(111111111111)
     try:
         page_index = int(page_index)
         page_size = int(page_size)
