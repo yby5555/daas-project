@@ -15,7 +15,8 @@
 from http import HTTPStatus
 from flask import request
 
-from .. import api, Error
+from . import api
+from .. import Error
 from ...extensions import logger
 from ...extensions.flask import jsonify
 from ...logic.permission import sign_auth

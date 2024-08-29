@@ -15,7 +15,7 @@
 from flask import Blueprint
 
 
-api = Blueprint("listed_enterprise", __name__)
+api = Blueprint("listed_enterprise", __name__, url_prefix='/daas/listed_enterprise')
 
 from . import (
     listed_enterprise
