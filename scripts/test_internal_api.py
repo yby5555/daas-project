@@ -31,7 +31,6 @@ def main(key, key_type, page_index, page_size):
     headers = {
         'Sign-Value': signature(param, node_configs['server.salt'])
     }
-    print(node_configs['server.salt'])
     print(param)
     print(headers)
     url = 'http://127.0.0.1:9898/internal_api/daas/listed_enterprise/listed_enterprise/report_main_data_search'
