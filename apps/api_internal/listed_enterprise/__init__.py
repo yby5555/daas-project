@@ -12,3 +12,11 @@
     :python version: 3.7
 """
 
+from flask import Blueprint
+
+
+api = Blueprint("listed_enterprise", __name__)
+
+from . import (
+    listed_enterprise
+)

@@ -24,8 +24,7 @@ from . import (
     daas
         )
 
-from .listed_enterprise import (
-    listed_enterprise
-)
+from .listed_enterprise.listed_enterprise import api as listed_enterprise_api
+api.register_blueprint(listed_enterprise_api, url_prefix="/daas/listed_enterprise", name="industry_insights")
 
 
