@@ -24,7 +24,7 @@ from . import (
     daas
         )
 
-from . import (
+from .listed_enterprise import (
     listed_enterprise
 )
 
