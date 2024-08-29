@@ -48,6 +48,8 @@ def cal_report_main_data(docs):
 
     Returns:
     """
+    if not docs:
+        return None
     new_docs = []
     for doc in docs:
         report_main_data_basic = doc.pop('reportMainDataBasic') or dict()
@@ -196,7 +198,6 @@ def logic_report_main_data_search(keyword, keyword_type, page_index, page_size):
         page_index < 1,
         page_size < 1 or page_size > MAX_PAGE_SIZE,
     ]):
-        print(111111111111)
         return 0, 2, None
     fields = [
         ReportMainData.Field.reportStockCode,
