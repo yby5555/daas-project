@@ -25,7 +25,7 @@ from ...logic.listed_enterprise.listed_enterprise import (
 )
 
 
-@api.route('listed_enterprise/report_main_data_search', methods=['GET'])
+@api.route('/listed_enterprise/report_main_data_search', methods=['GET'])
 @sign_auth
 def report_main_data_search():
     """
