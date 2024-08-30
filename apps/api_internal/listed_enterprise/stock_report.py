@@ -68,7 +68,7 @@ def report_main_data_search():
 
 @api.route('/stock_report/report_main_data_scan', methods=['GET'])
 @sign_auth
-def report_main_data_search():
+def report_main_data_scan():
     """
     ## 搜索上市公司财报主要指标
 
@@ -83,9 +83,6 @@ def report_main_data_search():
 
     ---
     """
-
-    keyword = request.args.get('matchKeyword')
-    keyword_type = request.args.get('keywordType', default='name')
     page_index = request.args.get('pageIndex', default=1)
     page_size = request.args.get('pageSize', default=10)
     try:
@@ -93,7 +90,7 @@ def report_main_data_search():
         page_size = int(page_size)
     except:
         return jsonify(stat=0, **Error.PARAMS_ERROR), HTTPStatus.BAD_REQUEST
-    code, fail_type, result = logic_report_main_data_scan(keyword, keyword_type, page_index, page_size)
+    code, fail_type, result = logic_report_main_data_scan(page_index, page_size)
     if code != 1:
         if fail_type == 2:
             return jsonify(stat=0, **Error.PARAMS_ERROR), HTTPStatus.BAD_REQUEST
