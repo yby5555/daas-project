@@ -208,7 +208,7 @@ def logic_report_main_data_search(keyword, keyword_type, page_index, page_size):
     ]
     search_query = {
         keyword_type: keyword,
-        'reportMainDataBasic': {'$exists': False}
+        'reportMainDataBasic': {'$exists': True}
     }
     result_list = common_report_search(search_query, page_index, page_size, fields)
     result_list = cal_report_main_data(result_list)
