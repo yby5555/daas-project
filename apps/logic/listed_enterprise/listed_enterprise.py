@@ -18,11 +18,12 @@ from ...model.listed_enterprise.report_main_data import ReportMainData
 MAX_PAGE_SIZE = 10
 
 
-def common_report_search(search_query, page_index, page_size, fields):
+def common_report_search(search_query, sort_query, page_index, page_size, fields):
     """
     搜索上市企业财报通用搜索
     Args:
         search_query:
+        sort_query:
         page_index:
         page_size:
         fields:
@@ -31,7 +32,7 @@ def common_report_search(search_query, page_index, page_size, fields):
     """
 
     skip = (page_index - 1) * page_size
-    cursor = ReportMainData.s_col.find(search_query, fields)
+    cursor = ReportMainData.s_col.find(search_query, fields).sort(sort_query)
     total = ReportMainData.s_col.count_documents(search_query)
     result_list = list(cursor.skip(skip).limit(page_size))
     return total, result_list
@@ -212,7 +213,11 @@ def logic_report_main_data_search(keyword, keyword_type, page_index, page_size):
         keyword_type: keyword,
         'reportMainDataBasic': {'$exists': True}
     }
-    total, result_list = common_report_search(search_query, page_index, page_size, fields)
+    sort_query = [
+        (ReportMainData.Field.reportStockCode, 1),
+        (ReportMainData.Field.reportDate, -1),
+    ]
+    total, result_list = common_report_search(search_query, sort_query, page_index, page_size, fields)
     result_list = cal_report_main_data(result_list)
     if result_list:
         return 1, None, {
@@ -222,3 +227,41 @@ def logic_report_main_data_search(keyword, keyword_type, page_index, page_size):
         }
     return 0, 3, None
 
+
+def logic_report_main_data_scan(page_index, page_size):
+    """
+    遍历上市企业财报主要指标逻辑
+    Args:
+        page_index:
+        page_size:
+
+    Returns:
+    """
+    if any([
+        page_index < 1,
+        page_size < 1 or page_size > MAX_PAGE_SIZE,
+    ]):
+        return 0, 2, None
+    fields = [
+        ReportMainData.Field.reportStockCode,
+        ReportMainData.Field.shortName,
+        ReportMainData.Field.reportDate,
+        ReportMainData.Field.reportName,
+        'reportMainDataBasic',
+    ]
+    search_query = {
+        'reportMainDataBasic': {'$exists': True}
+    }
+    sort_query = [
+        (ReportMainData.Field.reportStockCode, 1),
+        (ReportMainData.Field.reportDate, -1),
+    ]
+    total, result_list = common_report_search(search_query, sort_query, page_index, page_size, fields)
+    result_list = cal_report_main_data(result_list)
+    if result_list:
+        return 1, None, {
+            'dataList': result_list,
+            'dataCount': len(result_list),
+            'dataTotal': total
+        }
+    return 0, 3, None
