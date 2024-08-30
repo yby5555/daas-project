@@ -24,6 +24,7 @@ class StockReport(Base):
     * `socialCreditCode` (str) - 统一社会信用代码
     * `reportName` (str) - 财报名称
     * `reportStockCode` (str) - 股票代码
+    * `shortName` (str) - 股票代码
     * `listPlate` (str) - 上市板块
     * `listExchange` (str) - 上市交易所
     * `listDate` (str) - 上市日期

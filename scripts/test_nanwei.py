@@ -1,0 +1,42 @@
+#!/usr/bin/env python
+# -*- coding:utf-8 -*-
+"""
+    test_nanwei.py
+    ~~~~~~~~~~~~~~~~~~~~~~~
+    
+
+    
+    :author: MartinFang
+    :copyright: (c) 2024, Tungee
+    :date created: 2024-08-30, 10:01:53
+    :python version: 3.7
+"""
+import sys
+import json
+import time
+import requests
+from apps.logic.permission import signature
+from apps.configs import node_configs
+
+
+def main(key, key_type):
+    param = {
+        'matchKeyword': key,
+        'keywordType': key_type,
+        'sign_timestamp': int(time.time()*1000)
+    }
+    headers = {
+        'Sign-Value': signature(param, node_configs['server.salt'])
+    }
+    print(param)
+    print(headers)
+    url = 'http://127.0.0.1:9898/internal_api/daas/search_stock_report'
+    res = requests.get(url=url, params=param, headers=headers)
+    with open('test_resport.json', 'w')as w:
+        w.write(res.content.decode('utf8'))
+
+
+if __name__ == '__main__':
+    key = sys.argv[1]
+    key_type = sys.argv[2]
+    main(key, key_type)

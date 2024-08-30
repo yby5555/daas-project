@@ -4,30 +4,13 @@ Daas相关接口
 from http import HTTPStatus
 from flask import request
 
-from . import api
+from . import api, Error
 from ..extensions import logger
 from ..extensions.flask import jsonify
 from ..logic.api_limit import limiter
 from ..logic.permission import sign_auth
 from ..logic.demo import get_demo_result
 from ..logic.daas import logic_search_stock_report
-
-from ..constants.error_code import DAAS_ERROR
-
-
-class Error:
-    UNKNOWN_ERROR = {
-        "err": DAAS_ERROR + 1,
-        "msg": "未知错误"
-    }
-    PARAMS_ERROR = {
-        "err": DAAS_ERROR + 2,
-        "msg": "参数有误"
-    }
-    GET_DATA_FAIL = {
-        "err": DAAS_ERROR + 3,
-        "msg": "获取数据失败"
-    }
 
 
 @limiter.limit("5 per day")
@@ -57,12 +40,12 @@ def api_update_organization():
 @sign_auth
 def search_stock_report():
     """
-    ## 搜索上市公司财报内部接口
+    ## 搜索上市公司财报内部接口（仅供南威使用）
 
         GET `/internal_api/daas/search_stock_report`
 
     Params:
-    * `keyword`
+    * `matchKeyword`
     * `keywordType`
 
     Returns:
@@ -71,7 +54,7 @@ def search_stock_report():
     ---
     """
 
-    keyword = request.args.get('keyword')
+    keyword = request.args.get('matchKeyword')
     keyword_type = request.args.get('keywordType', default='name')
     code, fail_type, result = logic_search_stock_report(keyword, keyword_type)
     if code != 1:

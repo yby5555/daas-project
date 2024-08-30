@@ -20,19 +20,20 @@ from apps.logic.permission import signature
 from apps.configs import node_configs
 
 
-def main(key, key_type):
+def main(key, key_type, page_index, page_size):
     param = {
-        'keyword': key,
+        'matchKeyword': key,
         'keywordType': key_type,
+        'pageIndex': page_index,
+        'pageSize': page_size,
         'sign_timestamp': int(time.time()*1000)
     }
     headers = {
         'Sign-Value': signature(param, node_configs['server.salt'])
     }
-    print(node_configs['server.salt'])
     print(param)
     print(headers)
-    url = 'http://127.0.0.1:9898/internal_api/daas/search_stock_report'
+    url = 'http://127.0.0.1:9898/internal_api/daas/listed_enterprise/stock_report/report_main_data_search'
     res = requests.get(url=url, params=param, headers=headers)
     with open('test_resport.json', 'w')as w:
         w.write(res.content.decode('utf8'))
@@ -41,4 +42,6 @@ def main(key, key_type):
 if __name__ == '__main__':
     key = sys.argv[1]
     key_type = sys.argv[2]
-    main(key, key_type)
+    page_index = sys.argv[3]
+    page_size = sys.argv[4]
+    main(key, key_type, page_index, page_size)
