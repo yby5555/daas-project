@@ -31,8 +31,10 @@ def common_report_search(search_query, page_index, page_size, fields):
     """
 
     skip = (page_index - 1) * page_size
-    cursor = ReportMainData.s_col.find(search_query, fields).skip(skip).limit(page_size)
-    return list(cursor)
+    cursor = ReportMainData.s_col.find(search_query, fields)
+    total = cursor.count_documents()
+    result_list = list(cursor.skip(skip).limit(page_size))
+    return total, result_list
 
 
 def cal_report_main_data(docs):
@@ -210,12 +212,13 @@ def logic_report_main_data_search(keyword, keyword_type, page_index, page_size):
         keyword_type: keyword,
         'reportMainDataBasic': {'$exists': True}
     }
-    result_list = common_report_search(search_query, page_index, page_size, fields)
+    total, result_list = common_report_search(search_query, page_index, page_size, fields)
     result_list = cal_report_main_data(result_list)
     if result_list:
         return 1, None, {
             'dataList': result_list,
-            'dataCount': len(result_list)
+            'dataCount': len(result_list),
+            'dataTotal': total
         }
     return 0, 3, None
 
