@@ -18,25 +18,20 @@ from ...model.listed_enterprise.report_main_data import ReportMainData
 MAX_PAGE_SIZE = 10
 
 
-def common_report_search(keyword, keyword_type, page_index, page_size, fields):
+def common_report_search(search_query, page_index, page_size, fields):
     """
     搜索上市企业财报通用搜索
     Args:
-        keyword:
-        keyword_type:
+        search_query:
         page_index:
         page_size:
         fields:
 
     Returns:
     """
-    if keyword_type == ReportMainData.Field.nameId:
-        try:
-            keyword = la_id_to_name_id(keyword)
-        except:
-            return None
+
     skip = (page_index - 1) * page_size
-    cursor = ReportMainData.s_col.find({keyword_type: keyword}, fields).skip(skip).limit(page_size)
+    cursor = ReportMainData.s_col.find(search_query, fields).skip(skip).limit(page_size)
     return list(cursor)
 
 
@@ -199,6 +194,11 @@ def logic_report_main_data_search(keyword, keyword_type, page_index, page_size):
         page_size < 1 or page_size > MAX_PAGE_SIZE,
     ]):
         return 0, 2, None
+    if keyword_type == ReportMainData.Field.nameId:
+        try:
+            keyword = la_id_to_name_id(keyword)
+        except:
+            return 0, 2, None
     fields = [
         ReportMainData.Field.reportStockCode,
         ReportMainData.Field.shortName,
@@ -206,7 +206,11 @@ def logic_report_main_data_search(keyword, keyword_type, page_index, page_size):
         ReportMainData.Field.reportName,
         'reportMainDataBasic',
     ]
-    result_list = common_report_search(keyword, keyword_type, page_index, page_size, fields)
+    search_query = {
+        keyword_type: keyword,
+        'reportMainDataBasic': {'$exists': False}
+    }
+    result_list = common_report_search(search_query, page_index, page_size, fields)
     result_list = cal_report_main_data(result_list)
     if result_list:
         return 1, None, {
