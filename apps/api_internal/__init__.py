@@ -22,14 +22,9 @@ class Error:
 
 from . import (
     daas,
-        )
+)
 from .listed_enterprise import api as listed_enterprise_api
 api.register_blueprint(listed_enterprise_api)
 
-
-
-
-
 from .industrial_merchants import industrial_merchants_api
-
-api.register_blueprint(industrial_merchants_api, url_prefix='/daas/industrial_merchants')
+api.register_blueprint(industrial_merchants_api)
