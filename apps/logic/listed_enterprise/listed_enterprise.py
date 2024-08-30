@@ -32,7 +32,7 @@ def common_report_search(search_query, page_index, page_size, fields):
 
     skip = (page_index - 1) * page_size
     cursor = ReportMainData.s_col.find(search_query, fields)
-    total = cursor.count_documents()
+    total = ReportMainData.s_col.count_documents(search_query)
     result_list = list(cursor.skip(skip).limit(page_size))
     return total, result_list
 
