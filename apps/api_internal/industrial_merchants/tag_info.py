@@ -1,0 +1,57 @@
+from http import HTTPStatus
+
+from flask import Blueprint, request
+
+from apps.extensions.flask import jsonify
+from apps.logic.industrial_merchants.tag_info import logic_ranking_list_search, logic_ranking_list_pagination
+from apps.logic.permission import sign_auth
+
+api = Blueprint('tag_info', __name__, url_prefix='/tag_info')
+
+
+@api.route('/ranking_list_search')
+@sign_auth
+def ranking_list_search():
+    """企业榜单查询"""
+    keyword = request.args.get('matchKeyword')
+    keyword_type = request.args.get('keywordType', default='name')
+    page_index = request.args.get('pageIndex', default=1, type=int)
+    page_size = request.args.get('pageSize', default=10, type=int)
+
+    code, error, result = logic_ranking_list_search(keyword, keyword_type, page_index, page_size)
+    if code != 1:
+        return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
+    return jsonify(stat=1, data=result), HTTPStatus.OK
+
+
+@api.route('/ranking_list')
+@sign_auth
+def ranking_list():
+    """榜单类型&年份查询"""
+    rank_list_type = request.args.get('rankingListType')
+    rank_list_year = request.args.get('rankingListYear', type=int)
+    page_index = request.args.get('pageIndex', default=1, type=int)
+    page_size = request.args.get('pageSize', default=10, type=int)
+
+    code, error, result = logic_ranking_list_pagination(rank_list_type, rank_list_year, page_index, page_size)
+    if code != 1:
+        return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
+    return jsonify(stat=1, data=result), HTTPStatus.OK
+
+
+@api.route('/qualification')
+def qualification():
+    """企业资质"""
+    ...
+
+
+@api.route('/enterprise_size')
+def enterprise_size():
+    """企业规模"""
+    ...
+
+
+@api.route('/merchants_tags')
+def merchants_tags():
+    """商机指标"""
+    ...

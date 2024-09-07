@@ -20,12 +20,21 @@ class Error:
     }
 
 
+MAX_PAGE_SIZE = 10
+
+
 from . import (
     daas,
-        )
+)
+
+from .estate import estate_api
+api.register_blueprint(estate_api)
+
 from .listed_enterprise import api as listed_enterprise_api
 api.register_blueprint(listed_enterprise_api)
 
+from .industrial_merchants import industrial_merchants_api
+api.register_blueprint(industrial_merchants_api)
 
-
-
+from .macro_statistics import macro_statistics_api
+api.register_blueprint(macro_statistics_api)

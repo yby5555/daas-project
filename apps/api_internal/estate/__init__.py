@@ -11,3 +11,6 @@
     :date created: 2024-08-28, 20:35:48
     :python version: 3.7
 """
+from flask import Blueprint
+
+estate_api = Blueprint('estate', __name__, url_prefix='/daas/estate')
