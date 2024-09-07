@@ -20,6 +20,9 @@ class Error:
     }
 
 
+MAX_PAGE_SIZE = 10
+
+
 from . import (
     daas,
 )
