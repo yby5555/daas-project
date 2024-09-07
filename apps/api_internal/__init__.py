@@ -26,6 +26,10 @@ MAX_PAGE_SIZE = 10
 from . import (
     daas,
 )
+
+from .estate import estate_api
+api.register_blueprint(estate_api)
+
 from .listed_enterprise import api as listed_enterprise_api
 api.register_blueprint(listed_enterprise_api)
 
