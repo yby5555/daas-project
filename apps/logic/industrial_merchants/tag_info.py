@@ -51,6 +51,42 @@ def validate_params_search_by_enterprise(func):
     return wrapped
 
 
+def common_query(model, query, fields, sort, offset, limit):
+    """
+    通用翻页查询
+    Args:
+        model:
+        query:
+        fields:
+        sort:
+        offset:
+        limit:
+
+    Returns:
+
+    """
+    total = model.s_col.count_documents(query)
+    if fields:
+        cursor = model.s_col.find(query, fields)
+    else:
+        cursor = model.s_col.find(query)
+    # 排序
+    if sort:
+        cursor = cursor.sort(sort)
+    # 翻页
+    if offset:
+        cursor = cursor.skip(offset)
+    if limit:
+        cursor = cursor.limit(limit)
+
+    result = []
+    for doc in cursor:
+        doc.pop('_id', None)
+        result.append(doc)
+
+    return result, total
+
+
 @validate_params_search_by_enterprise
 def logic_ranking_list_search(keyword, keyword_type, page_index, page_size):
     """
@@ -65,6 +101,8 @@ def logic_ranking_list_search(keyword, keyword_type, page_index, page_size):
         RankList.Field.rankingListCompanyName,
         RankList.Field.rank,
         RankList.Field.name,
+        RankList.Field.socialCreditCode,
+        RankList.Field.regNumber,
     ]
 
     if keyword_type == RankList.Field.name:
@@ -83,22 +121,20 @@ def logic_ranking_list_search(keyword, keyword_type, page_index, page_size):
         (RankList.Field.rankingListYear, -1),
         (RankList.Field.rankingListType, 1),
     ]
-
-    total = RankList.s_col.count_documents(query)
-    cursor = RankList.s_col.find(query, fields).sort(sort)
-
-    result_list = []
-    offset = page_index - 1
-    for doc in cursor.skip(offset * page_size).limit(page_size):
-        doc.pop(RankList.Field._id, None)
+    result, total = common_query(
+        RankList, query, fields, sort,
+        offset=page_index - 1,
+        limit=page_size
+    )
+    for doc in result:
         company_name = doc.pop(RankList.Field.name, None) or doc.get(RankList.Field.rankingListCompanyName)
         doc[RankList.Field.rankingListCompanyName] = company_name
-        result_list.append(doc)
 
-    if result_list:
+    if result:
         return 1, None, {
-            'dataList': result_list,
-            'dataCount': len(result_list),
+            'dataList': result,
+            'dataCount': len(result),
+            'dataPage': page_index,
             'dataTotal': total
         }
     else:
@@ -124,6 +160,8 @@ def logic_ranking_list_pagination(rank_list_type, rank_list_year, page_index, pa
         RankList.Field.rankingListCompanyName,
         RankList.Field.rank,
         RankList.Field.name,
+        RankList.Field.socialCreditCode,
+        RankList.Field.regNumber,
     ]
 
     query = {}
@@ -138,21 +176,20 @@ def logic_ranking_list_pagination(rank_list_type, rank_list_year, page_index, pa
         (RankList.Field.rank, 1),
     ]
 
-    total = RankList.s_col.count_documents(query)
-    cursor = RankList.s_col.find(query, fields).sort(sort)
-
-    result_list = []
-    offset = page_index - 1
-    for doc in cursor.skip(offset * page_size).limit(page_size):
-        doc.pop(RankList.Field._id, None)
+    result, total = common_query(
+        RankList, query, fields, sort,
+        offset=page_index - 1,
+        limit=page_size
+    )
+    for doc in result:
         company_name = doc.pop(RankList.Field.name, None) or doc.get(RankList.Field.rankingListCompanyName)
         doc[RankList.Field.rankingListCompanyName] = company_name
-        result_list.append(doc)
 
-    if result_list:
+    if result:
         return 1, None, {
-            'dataList': result_list,
-            'dataCount': len(result_list),
+            'dataList': result,
+            'dataCount': len(result),
+            'dataPage': page_index,
             'dataTotal': total
         }
     else:
@@ -171,6 +208,8 @@ def logic_qualification_search(keyword, keyword_type, page_index, page_size):
         Qualification.Field.greenProducts,
         Qualification.Field.highTechIndustryList,
         Qualification.Field.name,
+        Qualification.Field.socialCreditCode,
+        Qualification.Field.regNumber,
     ]
 
     query = {keyword_type: keyword}
@@ -180,19 +219,73 @@ def logic_qualification_search(keyword, keyword_type, page_index, page_size):
         (Qualification.Field.qualificationType, 1),
     ]
 
-    total = Qualification.s_col.count_documents(query)
-    cursor = Qualification.s_col.find(query, fields).sort(sort)
+    result, total = common_query(
+        Qualification, query, fields, sort,
+        offset=page_index - 1,
+        limit=page_size
+    )
 
-    result_list = []
-    offset = page_index - 1
-    for doc in cursor.skip(offset * page_size).limit(page_size):
-        doc.pop(Qualification.Field._id, None)
-        result_list.append(doc)
-
-    if result_list:
+    if result:
         return 1, None, {
-            'dataList': result_list,
-            'dataCount': len(result_list),
+            'dataList': result,
+            'dataCount': len(result),
+            'dataPage': page_index,
+            'dataTotal': total
+        }
+    else:
+        return 0, Error.GET_DATA_FAIL, None
+
+
+def logic_qualification_paginate(qualification_class, qualification_type, publish_year, page_index, page_size):
+    """
+    资质查询翻页
+    Args:
+        qualification_class:
+        qualification_type:
+        publish_year:
+        page_index:
+        page_size:
+
+    Returns:
+
+    """
+    fields = [
+        Qualification.Field.qualificationClasses,
+        Qualification.Field.qualificationType,
+        Qualification.Field.qualificationLevel,
+        Qualification.Field.publishYear,
+        Qualification.Field.publishDate,
+        Qualification.Field.agency,
+        Qualification.Field.greenProducts,
+        Qualification.Field.highTechIndustryList,
+        Qualification.Field.name,
+        Qualification.Field.socialCreditCode,
+        Qualification.Field.regNumber,
+    ]
+
+    query = {}
+    if qualification_class:
+        query.update({Qualification.Field.qualificationClasses: qualification_class})
+    if qualification_type:
+        query.update({Qualification.Field.qualificationType: qualification_type})
+    if publish_year:
+        query.update({Qualification.Field.publishYear: publish_year})
+
+    sort = [
+        (Qualification.Field.publishDate, -1),
+        (Qualification.Field.qualificationType, 1),
+    ]
+
+    result, total = common_query(
+        Qualification, query, fields, sort,
+        offset=page_index - 1,
+        limit=page_size
+    )
+
+    if result:
+        return 1, None, {
+            'dataList': result,
+            'dataCount': len(result),
             'dataPage': page_index,
             'dataTotal': total
         }
