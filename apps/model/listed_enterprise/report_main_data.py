@@ -12,7 +12,7 @@
     :python version: 3.7
 """
 
-from ..base import Base
+from apps.model.base import Base
 
 
 class ReportMainData(Base):
