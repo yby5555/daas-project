@@ -28,6 +28,8 @@ from apps.logic.listed_enterprise.stock_report import (
     logic_report_income_scan,
     logic_report_cashflow_search,
     logic_report_cashflow_scan,
+    logic_report_main_business_analysis_search,
+    logic_report_main_business_analysis_scan,
 )
 
 api = Blueprint('stock_report', __name__, url_prefix='/stock_report')

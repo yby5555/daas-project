@@ -981,6 +981,8 @@ def cal_report_cashflow(docs):
                 'commPay',
                 'finLeaseBuy',
                 'accRecAdd',
+                'recvDivdndProfit',
+                'disposalSubsidiaryJoint',
             ] if k in report_cashflow_detail
         }
         if operating_cashflow:

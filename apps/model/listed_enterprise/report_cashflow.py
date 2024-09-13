@@ -119,6 +119,8 @@ class ReportCashflow(Base):
         * `commPay` (float) 其中:支付手续费及佣金的现金
         * `finLeaseBuy` (float) 购买融资租赁资产支付的现金
         * `accRecAdd` (float) 应收账款净增加额
+        * `recvDivdndProfit` (float) 其中:分得股利或利润所收到的现金
+        * `disposalSubsidiaryJoint` (float) 处置子公司、联营企业及合营企业投资及其他企业收到的现金
     * `investingCashflow` (dict) - 投资活动产生的现金流量
         * `withdrawInvest` (float) 收回投资收到的现金
         * `invInc` (float) 取得投资收益收到的现金
