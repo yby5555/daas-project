@@ -656,7 +656,7 @@ class StockReport(Base):
         * `depositAdd` (float) 存款的增加
         * `lendAdd` (float) 拆借款项的净增加
         * `finLiabAdd` (float) 金融性负债的增加
-    * `reportMainBusinessAnalysis` (dict) - 主营构成分析表
+    * `reportMainBusinessAnalysis` (list of dict) - 主营构成分析表
         * `rank` (int) 序号
         * `mainOpType` (str) 主营构成分类
         * `itemName` (str) 主营构成

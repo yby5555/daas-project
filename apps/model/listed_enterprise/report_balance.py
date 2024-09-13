@@ -17,6 +17,7 @@ from apps.model.base import Base
 
 class ReportBalance(Base):
     """
+    上市企业财报资产负债表
     * `_id` (str)
     * `name` (str) - 企业名
     * `nameId` (str) - 企业id
@@ -159,7 +160,7 @@ class ReportBalance(Base):
         * `amortizedCostNonCurrentFinancialLiability` (float) 以摊余成本计量的金融负债（非流动）
         * `bondsPayable` (float) 应付债券
         * `preferredSharesPayable` (float) 其中:优先股(应付债券)
-        * `perpetualBondsPayable` (float) 其中:永续债(应付债券)
+        * `perpetualBondsPayable` (float) 其中:永续债
         * `leaseLiabilities` (float) 租赁负债
         * `longTermPayables` (float) 长期应付款
         * `longTermStaffSalaryPayable` (float) 长期应付职工薪酬
@@ -201,7 +202,7 @@ class ReportBalance(Base):
         * `preferredShares` (float) 其中:优先股
         * `otherEquityToolsBond` (float) 其中:永续债
         * `otherEquityOther` (float) 资本公积
-        * `capitalReserve` (float) 减:库存股(资本公积)
+        * `capitalReserve` (float) 减:库存股
         * `otherComprehensiveIncome` (float) 其他综合收益
         * `specialReserve` (float) 专项储备
         * `surplusReserve` (float) 盈余公积
