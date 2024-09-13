@@ -3,7 +3,8 @@ from http import HTTPStatus
 from flask import Blueprint, request
 
 from apps.extensions.flask import jsonify
-from apps.logic.industrial_merchants.tag_info import logic_ranking_list_search, logic_ranking_list_pagination
+from apps.logic.industrial_merchants.tag_info import logic_ranking_list_search, logic_ranking_list_pagination, \
+    logic_qualification_search, logic_qualification_paginate
 from apps.logic.permission import sign_auth
 
 api = Blueprint('tag_info', __name__, url_prefix='/tag_info')
@@ -39,10 +40,37 @@ def ranking_list():
     return jsonify(stat=1, data=result), HTTPStatus.OK
 
 
+@api.route('/qualification_search')
+@sign_auth
+def qualification_search():
+    """企业资质"""
+    keyword = request.args.get('matchKeyword')
+    keyword_type = request.args.get('keywordType', default='name')
+    page_index = request.args.get('pageIndex', default=1, type=int)
+    page_size = request.args.get('pageSize', default=10, type=int)
+
+    code, error, result = logic_qualification_search(keyword, keyword_type, page_index, page_size)
+    if code != 1:
+        return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
+    return jsonify(stat=1, data=result), HTTPStatus.OK
+
+
 @api.route('/qualification')
+@sign_auth
 def qualification():
     """企业资质"""
-    ...
+    qualification_class = request.args.get('qualificationClasses')
+    qualification_type = request.args.get('qualificationType')
+    publish_year = request.args.get('publishYear', type=int)
+    page_index = request.args.get('pageIndex', default=1, type=int)
+    page_size = request.args.get('pageSize', default=10, type=int)
+
+    code, error, result = logic_qualification_paginate(
+        qualification_class, qualification_type, publish_year, page_index, page_size
+    )
+    if code != 1:
+        return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
+    return jsonify(stat=1, data=result), HTTPStatus.OK
 
 
 @api.route('/enterprise_size')
