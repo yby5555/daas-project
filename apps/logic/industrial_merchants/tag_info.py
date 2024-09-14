@@ -53,7 +53,7 @@ def validate_params_search_by_enterprise(func):
     return wrapped
 
 
-def query_mongo_paginate(model, query, fields, sort, offset, limit):
+def query_mongo_paginate(model, query, fields, sort, offset, limit, pop_id=True):
     """
     通用翻页查询
     Args:
@@ -63,6 +63,7 @@ def query_mongo_paginate(model, query, fields, sort, offset, limit):
         sort:
         offset:
         limit:
+        pop_id:
 
     Returns:
 
@@ -83,7 +84,8 @@ def query_mongo_paginate(model, query, fields, sort, offset, limit):
 
     result = []
     for doc in cursor:
-        doc.pop('_id', None)
+        if pop_id:
+            doc.pop('_id', None)
         result.append(doc)
 
     return result, total
@@ -344,5 +346,58 @@ def logic_enterprise_scale(
             'dataPage': page_index,
             'dataTotal': total
         }
+    else:
+        return 0, Error.GET_DATA_FAIL, None
+
+
+def logic_enterprise_scale_search(keyword, keyword_type):
+    """
+    企业规模搜索接口
+    Args:
+        keyword:
+        keyword_type:
+
+    Returns:
+
+    """
+    # 验证查询参数
+    try:
+        assert keyword_type in [
+            RankList.Field.name,
+            RankList.Field.nameId,
+            RankList.Field.socialCreditCode,
+            RankList.Field.regNumber,
+        ]
+    except AssertionError:
+        return 0, Error.PARAMS_ERROR, None
+
+    # nameId转换
+    try:
+        if keyword_type == RankList.Field.nameId:
+            keyword = la_id_to_name_id(keyword)
+    except:
+        return 0, Error.PARAMS_ERROR, None
+
+    # 名称中文括号转换成英文括号
+    if keyword_type == RankList.Field.name:
+        keyword = strQ2B(keyword)
+
+    fields = [
+        DaasEnterprise.Field._id,
+        DaasEnterprise.Field.name,
+        DaasEnterprise.Field.socialCreditCode,
+        DaasEnterprise.Field.regNumber,
+        DaasEnterprise.Field.enterpriseSize,
+        DaasEnterprise.Field.isAboveScaleIndustry,
+        DaasEnterprise.Field.isAboveScaleService,
+        DaasEnterprise.Field.isAboveScaleWholesaleRetail,
+        DaasEnterprise.Field.isAboveScaleAccommodationCatering,
+    ]
+
+    result = DaasEnterprise.s_col.find_one({keyword_type: keyword}, fields)
+    result['nameId'] = name_id_to_la_id(result.pop(DaasEnterprise.Field._id))
+
+    if result:
+        return 1, None, result
     else:
         return 0, Error.GET_DATA_FAIL, None
