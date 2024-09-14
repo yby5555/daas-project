@@ -20,3 +20,5 @@ api = Blueprint("listed_enterprise", __name__, url_prefix='/daas/listed_enterpri
 from . import (
     stock_report
 )
+
+api.register_blueprint(stock_report.api)

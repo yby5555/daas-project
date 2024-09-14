@@ -12,11 +12,12 @@
     :python version: 3.7
 """
 
-from ..base import Base
+from apps.model.base import Base
 
 
 class ReportMainData(Base):
     """
+    上市企业财报主要指标表
     * `_id` (str)
     * `name` (str) - 企业名
     * `nameId` (str) - 企业id
@@ -38,12 +39,12 @@ class ReportMainData(Base):
         * `grossProfit` (float) 毛利润(万元)
         * `netProfitAttrib` (float) 归属净利润(万元)
         * `nonDeductNetProfit` (float) 扣非净利润(万元)
-        * `revenueYoY` (float)
-        * `netProfitYoY` (float)
-        * `nonDeductProfitYoY` (float)
-        * `revenueRollingGrowth` (float)
-        * `netProfitRollingGrowth` (float)
-        * `nonDeductNetRolling` (float)
+        * `revenueYoY` (float) 营业总收入同比增长(%)
+        * `netProfitYoY` (float) 归属净利润同比增长(%)
+        * `nonDeductProfitYoY` (float) 扣非净利润同比增长(%)
+        * `revenueRollingGrowth` (float) 营业总收入滚动环比增长(%)
+        * `netProfitRollingGrowth` (float) 归属净利润滚动环比增长(%)
+        * `nonDeductNetRolling` (float) 扣非净利润滚动环比增长(%)
     * `profitIndicators` (dict) - 盈利能力指标
         * `roeWeighted` (float) 净资产收益率(加权)(%)
         * `ROEExcluding` (float) 净资产收益率(扣非/加权)(%)
