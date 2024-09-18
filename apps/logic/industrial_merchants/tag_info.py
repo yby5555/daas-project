@@ -1,10 +1,11 @@
 import functools
 
 from apps.api_internal import Error, MAX_PAGE_SIZE
+from apps.model.industrial_merchants.daas_enterprise import DaasEnterprise
 from apps.model.industrial_merchants.qualification import Qualification
 from apps.model.industrial_merchants.rank_list import RankList
 from apps.utils.common import strQ2B
-from apps.utils.id_helper import la_id_to_name_id
+from apps.utils.id_helper import la_id_to_name_id, name_id_to_la_id
 
 
 def validate_params_search_by_enterprise(func):
@@ -16,6 +17,7 @@ def validate_params_search_by_enterprise(func):
     Returns:
 
     """
+
     @functools.wraps(func)
     def wrapped(keyword, keyword_type, page_index, page_size):
         # 验证查询参数
@@ -51,7 +53,7 @@ def validate_params_search_by_enterprise(func):
     return wrapped
 
 
-def common_query(model, query, fields, sort, offset, limit):
+def query_mongo_paginate(model, query, fields, sort, offset, limit, pop_id=True):
     """
     通用翻页查询
     Args:
@@ -61,6 +63,7 @@ def common_query(model, query, fields, sort, offset, limit):
         sort:
         offset:
         limit:
+        pop_id:
 
     Returns:
 
@@ -81,7 +84,8 @@ def common_query(model, query, fields, sort, offset, limit):
 
     result = []
     for doc in cursor:
-        doc.pop('_id', None)
+        if pop_id:
+            doc.pop('_id', None)
         result.append(doc)
 
     return result, total
@@ -121,11 +125,7 @@ def logic_ranking_list_search(keyword, keyword_type, page_index, page_size):
         (RankList.Field.rankingListYear, -1),
         (RankList.Field.rankingListType, 1),
     ]
-    result, total = common_query(
-        RankList, query, fields, sort,
-        offset=page_index - 1,
-        limit=page_size
-    )
+    result, total = query_mongo_paginate(RankList, query, fields, sort, offset=page_index - 1, limit=page_size)
     for doc in result:
         company_name = doc.pop(RankList.Field.name, None) or doc.get(RankList.Field.rankingListCompanyName)
         doc[RankList.Field.rankingListCompanyName] = company_name
@@ -176,11 +176,7 @@ def logic_ranking_list_pagination(rank_list_type, rank_list_year, page_index, pa
         (RankList.Field.rank, 1),
     ]
 
-    result, total = common_query(
-        RankList, query, fields, sort,
-        offset=page_index - 1,
-        limit=page_size
-    )
+    result, total = query_mongo_paginate(RankList, query, fields, sort, offset=page_index - 1, limit=page_size)
     for doc in result:
         company_name = doc.pop(RankList.Field.name, None) or doc.get(RankList.Field.rankingListCompanyName)
         doc[RankList.Field.rankingListCompanyName] = company_name
@@ -219,11 +215,7 @@ def logic_qualification_search(keyword, keyword_type, page_index, page_size):
         (Qualification.Field.qualificationType, 1),
     ]
 
-    result, total = common_query(
-        Qualification, query, fields, sort,
-        offset=page_index - 1,
-        limit=page_size
-    )
+    result, total = query_mongo_paginate(Qualification, query, fields, sort, offset=page_index - 1, limit=page_size)
 
     if result:
         return 1, None, {
@@ -276,11 +268,7 @@ def logic_qualification_paginate(qualification_class, qualification_type, publis
         (Qualification.Field.qualificationType, 1),
     ]
 
-    result, total = common_query(
-        Qualification, query, fields, sort,
-        offset=page_index - 1,
-        limit=page_size
-    )
+    result, total = query_mongo_paginate(Qualification, query, fields, sort, offset=page_index - 1, limit=page_size)
 
     if result:
         return 1, None, {
@@ -289,5 +277,127 @@ def logic_qualification_paginate(qualification_class, qualification_type, publis
             'dataPage': page_index,
             'dataTotal': total
         }
+    else:
+        return 0, Error.GET_DATA_FAIL, None
+
+
+def logic_enterprise_scale(
+        enterprise_size, is_industry, is_service, is_wholesale_retail, is_acmd_catering,
+        page_index, page_size
+):
+    """
+    根据企业规模查询
+    Args:
+        enterprise_size:
+        is_industry:
+        is_service:
+        is_wholesale_retail:
+        is_acmd_catering:
+        page_index:
+        page_size:
+
+    Returns:
+
+    """
+    fields = [
+        DaasEnterprise.Field._id,
+        DaasEnterprise.Field.name,
+        DaasEnterprise.Field.socialCreditCode,
+        DaasEnterprise.Field.regNumber,
+        DaasEnterprise.Field.enterpriseSize,
+        DaasEnterprise.Field.isAboveScaleIndustry,
+        DaasEnterprise.Field.isAboveScaleService,
+        DaasEnterprise.Field.isAboveScaleWholesaleRetail,
+        DaasEnterprise.Field.isAboveScaleAccommodationCatering,
+    ]
+
+    query = {}
+    if enterprise_size:
+        query.update({DaasEnterprise.Field.enterpriseSize: enterprise_size})
+    if is_industry:
+        query.update({DaasEnterprise.Field.isAboveScaleIndustry: 1})
+    if is_service:
+        query.update({DaasEnterprise.Field.isAboveScaleService: 1})
+    if is_wholesale_retail:
+        query.update({DaasEnterprise.Field.isAboveScaleWholesaleRetail: 1})
+    if is_acmd_catering:
+        query.update({DaasEnterprise.Field.isAboveScaleAccommodationCatering: 1})
+
+    total = DaasEnterprise.s_col.count_documents(query)
+
+    # 获取分页游标（上一页的最后一条）
+    # page_cursor = request.cookies.get('page_cursor')
+    # if page_cursor:
+    #     query[DaasEnterprise.Field._id] = {'$gt': la_id_to_name_id(page_cursor)}
+
+    cursor = DaasEnterprise.s_col.find(
+        query, fields
+    ).sort([(DaasEnterprise.Field._id, 1)]).skip(page_index - 1).limit(page_size)
+
+    result = []
+    for doc in cursor:
+        doc['nameId'] = name_id_to_la_id(doc.pop(DaasEnterprise.Field._id))
+        result.append(doc)
+
+    if result:
+        return 1, None, {
+            'dataList': result,
+            'dataCount': len(result),
+            'dataPage': page_index,
+            'dataTotal': total
+        }
+    else:
+        return 0, Error.GET_DATA_FAIL, None
+
+
+def logic_enterprise_scale_search(keyword, keyword_type):
+    """
+    企业规模搜索接口
+    Args:
+        keyword:
+        keyword_type:
+
+    Returns:
+
+    """
+    # 验证查询参数
+    try:
+        assert keyword_type in [
+            RankList.Field.name,
+            RankList.Field.nameId,
+            RankList.Field.socialCreditCode,
+            RankList.Field.regNumber,
+        ]
+    except AssertionError:
+        return 0, Error.PARAMS_ERROR, None
+
+    # nameId转换
+    try:
+        if keyword_type == RankList.Field.nameId:
+            keyword = la_id_to_name_id(keyword)
+    except:
+        return 0, Error.PARAMS_ERROR, None
+
+    # 名称中文括号转换成英文括号
+    if keyword_type == RankList.Field.name:
+        keyword = strQ2B(keyword)
+
+    fields = [
+        DaasEnterprise.Field._id,
+        DaasEnterprise.Field.name,
+        DaasEnterprise.Field.socialCreditCode,
+        DaasEnterprise.Field.regNumber,
+        DaasEnterprise.Field.enterpriseSize,
+        DaasEnterprise.Field.isAboveScaleIndustry,
+        DaasEnterprise.Field.isAboveScaleService,
+        DaasEnterprise.Field.isAboveScaleWholesaleRetail,
+        DaasEnterprise.Field.isAboveScaleAccommodationCatering,
+    ]
+
+    result = DaasEnterprise.s_col.find_one({keyword_type: keyword}, fields)
+    result['nameId'] = name_id_to_la_id(result.pop(DaasEnterprise.Field._id))
+
+    if result:
+        return 1, None, result
     else:
         return 0, Error.GET_DATA_FAIL, None

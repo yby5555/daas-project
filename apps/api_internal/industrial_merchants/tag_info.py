@@ -1,11 +1,12 @@
 from http import HTTPStatus
 
-from flask import Blueprint, request
+from flask import Blueprint, request, make_response
 
 from apps.extensions.flask import jsonify
 from apps.logic.industrial_merchants.tag_info import logic_ranking_list_search, logic_ranking_list_pagination, \
-    logic_qualification_search, logic_qualification_paginate
+    logic_qualification_search, logic_qualification_paginate, logic_enterprise_scale, logic_enterprise_scale_search
 from apps.logic.permission import sign_auth
+from apps.model.industrial_merchants.daas_enterprise import DaasEnterprise
 
 api = Blueprint('tag_info', __name__, url_prefix='/tag_info')
 
@@ -73,10 +74,38 @@ def qualification():
     return jsonify(stat=1, data=result), HTTPStatus.OK
 
 
-@api.route('/enterprise_size')
-def enterprise_size():
+@api.route('/enterprise_scale')
+@sign_auth
+def enterprise_scale():
     """企业规模"""
-    ...
+    enterprise_size = request.args.get(DaasEnterprise.Field.enterpriseSize)
+    is_industry = request.args.get(DaasEnterprise.Field.isAboveScaleIndustry, type=int)
+    is_service = request.args.get(DaasEnterprise.Field.isAboveScaleService, type=int)
+    is_wholesale_retail = request.args.get(DaasEnterprise.Field.isAboveScaleWholesaleRetail, type=int)
+    is_acmd_catering = request.args.get(DaasEnterprise.Field.isAboveScaleAccommodationCatering, type=int)
+    page_index = request.args.get('pageIndex', default=1, type=int)
+    page_size = request.args.get('pageSize', default=10, type=int)
+
+    code, error, result = logic_enterprise_scale(
+        enterprise_size, is_industry, is_service, is_wholesale_retail, is_acmd_catering,
+        page_index, page_size
+    )
+    if code != 1:
+        return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
+    return jsonify(stat=1, data=result), HTTPStatus.OK
+
+
+@api.route('/enterprise_scale_search')
+@sign_auth
+def enterprise_scale_search():
+    """企业规模"""
+    keyword = request.args.get('matchKeyword')
+    keyword_type = request.args.get('keywordType', default='name')
+
+    code, error, result = logic_enterprise_scale_search(keyword, keyword_type)
+    if code != 1:
+        return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
+    return jsonify(stat=1, data=result), HTTPStatus.OK
 
 
 @api.route('/merchants_tags')
