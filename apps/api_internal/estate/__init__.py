@@ -14,3 +14,9 @@
 from flask import Blueprint
 
 estate_api = Blueprint('estate', __name__, url_prefix='/daas/estate')
+
+from . import (
+    estate
+)
+
+estate_api.register_blueprint(estate.api)
