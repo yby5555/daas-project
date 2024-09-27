@@ -281,7 +281,7 @@ def logic_qualification_paginate(qualification_class, qualification_type, publis
         return 0, Error.GET_DATA_FAIL, None
 
 
-def logic_enterprise_scale(
+def logic_enterprise_scale_pagination(
         enterprise_size, is_industry, is_service, is_wholesale_retail, is_acmd_catering,
         page_index, page_size
 ):
@@ -392,6 +392,211 @@ def logic_enterprise_scale_search(keyword, keyword_type):
         DaasEnterprise.Field.isAboveScaleService,
         DaasEnterprise.Field.isAboveScaleWholesaleRetail,
         DaasEnterprise.Field.isAboveScaleAccommodationCatering,
+    ]
+
+    result = DaasEnterprise.s_col.find_one({keyword_type: keyword}, fields)
+    result['nameId'] = name_id_to_la_id(result.pop(DaasEnterprise.Field._id))
+
+    if result:
+        return 1, None, result
+    else:
+        return 0, Error.GET_DATA_FAIL, None
+
+
+def logic_merchants_tags_pagination(tag, page_index, page_size):
+    """
+    商机指标查询接口
+    Args:
+        tag:
+        page_index:
+        page_size:
+
+    Returns:
+
+    """
+    # 验证翻页参数
+    try:
+        assert page_index > 0 and page_size <= MAX_PAGE_SIZE
+    except (AssertionError, TypeError):
+        return 0, Error.PARAMS_ERROR, None
+
+    # 验证查询标签
+    try:
+        assert tag in [
+            'nYearLeaseAboutToExpire1',
+            'nYearLeaseAboutToExpire2',
+            'nYearLeaseAboutToExpire3',
+            'nYearLeaseAboutToExpire4',
+            'nYearLeaseAboutToExpire5',
+            DaasEnterprise.Field.isStaffExpandIn3Month,
+            DaasEnterprise.Field.isStaffExpandIn6Month,
+            DaasEnterprise.Field.isStaffExpandIn12Month,
+            DaasEnterprise.Field.isFoundSubsidiaryIn3Month,
+            DaasEnterprise.Field.isCancelSubsidiaryIn3Month,
+            DaasEnterprise.Field.isFoundBranchIn3Month,
+            DaasEnterprise.Field.isCancelBranchIn3Month,
+            DaasEnterprise.Field.isExpandNewCityIn3Month,
+            DaasEnterprise.Field.isExpandNewCityIn6Month,
+            DaasEnterprise.Field.isExpandNewCityIn12Month,
+            DaasEnterprise.Field.isNewFinancingIn3Month,
+            DaasEnterprise.Field.isNewFinancingIn6Month,
+            DaasEnterprise.Field.isNewFinancingIn12Month,
+            DaasEnterprise.Field.isDiffAreaWinBidIn3Month,
+            DaasEnterprise.Field.isDiffAreaWinBidIn6Month,
+            DaasEnterprise.Field.isDiffAreaWinBidIn12Month,
+            DaasEnterprise.Field.isLegalRpAlterIn3Month,
+            DaasEnterprise.Field.isLegalRpAlterIn6Month,
+            DaasEnterprise.Field.isLegalRpAlterIn12Month,
+            DaasEnterprise.Field.qualificationIn6MonthList,
+            DaasEnterprise.Field.qualificationIn12MonthList,
+            DaasEnterprise.Field.isRegCapInc30PercentIn1Month,
+            DaasEnterprise.Field.isRegCapInc30PercentIn3Month,
+            DaasEnterprise.Field.isRegCapDec30PercentIn1Month,
+            DaasEnterprise.Field.isRegCapDec30PercentIn3Month,
+            DaasEnterprise.Field.isNewTrademarkIn1Month,
+            DaasEnterprise.Field.isNewTrademarkIn3Month,
+            DaasEnterprise.Field.isRegAddressAlterIn1Month,
+            DaasEnterprise.Field.isRegAddressAlterIn3Month,
+        ]
+    except (AssertionError,):
+        return 0, Error.PARAMS_ERROR, None
+
+    fields = [
+        DaasEnterprise.Field._id,
+        DaasEnterprise.Field.name,
+        DaasEnterprise.Field.socialCreditCode,
+        DaasEnterprise.Field.regNumber,
+        DaasEnterprise.Field.nYearLeaseAboutToExpire,
+        DaasEnterprise.Field.isStaffExpandIn3Month,
+        DaasEnterprise.Field.isStaffExpandIn6Month,
+        DaasEnterprise.Field.isStaffExpandIn12Month,
+        DaasEnterprise.Field.isFoundSubsidiaryIn3Month,
+        DaasEnterprise.Field.isCancelSubsidiaryIn3Month,
+        DaasEnterprise.Field.isFoundBranchIn3Month,
+        DaasEnterprise.Field.isCancelBranchIn3Month,
+        DaasEnterprise.Field.isExpandNewCityIn3Month,
+        DaasEnterprise.Field.isExpandNewCityIn6Month,
+        DaasEnterprise.Field.isExpandNewCityIn12Month,
+        DaasEnterprise.Field.isNewFinancingIn3Month,
+        DaasEnterprise.Field.isNewFinancingIn6Month,
+        DaasEnterprise.Field.isNewFinancingIn12Month,
+        DaasEnterprise.Field.isDiffAreaWinBidIn3Month,
+        DaasEnterprise.Field.isDiffAreaWinBidIn6Month,
+        DaasEnterprise.Field.isDiffAreaWinBidIn12Month,
+        DaasEnterprise.Field.isLegalRpAlterIn3Month,
+        DaasEnterprise.Field.isLegalRpAlterIn6Month,
+        DaasEnterprise.Field.isLegalRpAlterIn12Month,
+        DaasEnterprise.Field.qualificationIn6MonthList,
+        DaasEnterprise.Field.qualificationIn12MonthList,
+        DaasEnterprise.Field.isRegCapInc30PercentIn1Month,
+        DaasEnterprise.Field.isRegCapInc30PercentIn3Month,
+        DaasEnterprise.Field.isRegCapDec30PercentIn1Month,
+        DaasEnterprise.Field.isRegCapDec30PercentIn3Month,
+        DaasEnterprise.Field.isNewTrademarkIn1Month,
+        DaasEnterprise.Field.isNewTrademarkIn3Month,
+        DaasEnterprise.Field.isRegAddressAlterIn1Month,
+        DaasEnterprise.Field.isRegAddressAlterIn3Month,
+    ]
+
+    if tag.startswith('nYearLeaseAboutToExpire'):
+        query = {'nYearLeaseAboutToExpire': int(tag[-1])}
+    else:
+        query = {tag: 1}
+
+    total = DaasEnterprise.s_col.count_documents(query)
+
+    # 获取分页游标（上一页的最后一条）
+    # page_cursor = request.cookies.get('page_cursor')
+    # if page_cursor:
+    #     query[DaasEnterprise.Field._id] = {'$gt': la_id_to_name_id(page_cursor)}
+
+    cursor = DaasEnterprise.s_col.find(
+        query, fields
+    ).sort([(DaasEnterprise.Field._id, 1)]).skip(page_index - 1).limit(page_size)
+
+    result = []
+    for doc in cursor:
+        doc['nameId'] = name_id_to_la_id(doc.pop(DaasEnterprise.Field._id))
+        result.append(doc)
+
+    if result:
+        return 1, None, {
+            'dataList': result,
+            'dataCount': len(result),
+            'dataPage': page_index,
+            'dataTotal': total
+        }
+    else:
+        return 0, Error.GET_DATA_FAIL, None
+
+
+def logic_merchants_tags_search(keyword, keyword_type):
+    """
+    商机指标搜索接口
+    Args:
+        keyword:
+        keyword_type:
+
+    Returns:
+
+    """
+    # 验证查询参数
+    try:
+        assert keyword_type in [
+            RankList.Field.name,
+            RankList.Field.nameId,
+            RankList.Field.socialCreditCode,
+            RankList.Field.regNumber,
+        ]
+    except AssertionError:
+        return 0, Error.PARAMS_ERROR, None
+
+    # nameId转换
+    try:
+        if keyword_type == RankList.Field.nameId:
+            keyword = la_id_to_name_id(keyword)
+    except:
+        return 0, Error.PARAMS_ERROR, None
+
+    # 名称中文括号转换成英文括号
+    if keyword_type == RankList.Field.name:
+        keyword = strQ2B(keyword)
+
+    fields = [
+        DaasEnterprise.Field._id,
+        DaasEnterprise.Field.name,
+        DaasEnterprise.Field.socialCreditCode,
+        DaasEnterprise.Field.regNumber,
+        DaasEnterprise.Field.nYearLeaseAboutToExpire,
+        DaasEnterprise.Field.isStaffExpandIn3Month,
+        DaasEnterprise.Field.isStaffExpandIn6Month,
+        DaasEnterprise.Field.isStaffExpandIn12Month,
+        DaasEnterprise.Field.isFoundSubsidiaryIn3Month,
+        DaasEnterprise.Field.isCancelSubsidiaryIn3Month,
+        DaasEnterprise.Field.isFoundBranchIn3Month,
+        DaasEnterprise.Field.isCancelBranchIn3Month,
+        DaasEnterprise.Field.isExpandNewCityIn3Month,
+        DaasEnterprise.Field.isExpandNewCityIn6Month,
+        DaasEnterprise.Field.isExpandNewCityIn12Month,
+        DaasEnterprise.Field.isNewFinancingIn3Month,
+        DaasEnterprise.Field.isNewFinancingIn6Month,
+        DaasEnterprise.Field.isNewFinancingIn12Month,
+        DaasEnterprise.Field.isDiffAreaWinBidIn3Month,
+        DaasEnterprise.Field.isDiffAreaWinBidIn6Month,
+        DaasEnterprise.Field.isDiffAreaWinBidIn12Month,
+        DaasEnterprise.Field.isLegalRpAlterIn3Month,
+        DaasEnterprise.Field.isLegalRpAlterIn6Month,
+        DaasEnterprise.Field.isLegalRpAlterIn12Month,
+        DaasEnterprise.Field.qualificationIn6MonthList,
+        DaasEnterprise.Field.qualificationIn12MonthList,
+        DaasEnterprise.Field.isRegCapInc30PercentIn1Month,
+        DaasEnterprise.Field.isRegCapInc30PercentIn3Month,
+        DaasEnterprise.Field.isRegCapDec30PercentIn1Month,
+        DaasEnterprise.Field.isRegCapDec30PercentIn3Month,
+        DaasEnterprise.Field.isNewTrademarkIn1Month,
+        DaasEnterprise.Field.isNewTrademarkIn3Month,
+        DaasEnterprise.Field.isRegAddressAlterIn1Month,
+        DaasEnterprise.Field.isRegAddressAlterIn3Month,
     ]
 
     result = DaasEnterprise.s_col.find_one({keyword_type: keyword}, fields)
