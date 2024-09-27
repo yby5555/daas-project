@@ -36,6 +36,14 @@ class DaasEnterprise(Base):
     isLegalRpAlterIn12Month = IntegerField()  # 近12个月法人变更
     qualificationIn6MonthList = ListField(StringField())  # 近6个月入选榜单列表
     qualificationIn12MonthList = ListField(StringField())  # 近12个月入选榜单列表
+    isRegCapInc30PercentIn1Month = IntegerField()  # 近1个月注册资本增加30%以上
+    isRegCapInc30PercentIn3Month = IntegerField()  # 近3个月注册资本增加30%以上
+    isRegCapDec30PercentIn1Month = IntegerField()  # 近1个月注册资本减少30%以上
+    isRegCapDec30PercentIn3Month = IntegerField()  # 近3个月注册资本减少30%以上
+    isNewTrademarkIn1Month = IntegerField()  # 近1个月新增商标
+    isNewTrademarkIn3Month = IntegerField()  # 近3个月新增商标
+    isRegAddressAlterIn1Month = IntegerField()  # 近1个月注册地址变更
+    isRegAddressAlterIn3Month = IntegerField()  # 近3个月注册地址变更
     """
     COL_NAME = 'daas_enterprise'
 
@@ -73,3 +81,11 @@ class DaasEnterprise(Base):
         isLegalRpAlterIn12Month = 'isLegalRpAlterIn12Month'  # 近12个月法人变更
         qualificationIn6MonthList = 'qualificationIn6MonthList'  # 近6个月入选榜单列表
         qualificationIn12MonthList = 'qualificationIn12MonthList'  # 近12个月入选榜单列表
+        isRegCapInc30PercentIn1Month = 'isRegCapInc30PercentIn1Month'  # 近1个月注册资本增加30%以上
+        isRegCapInc30PercentIn3Month = 'isRegCapInc30PercentIn3Month'  # 近3个月注册资本增加30%以上
+        isRegCapDec30PercentIn1Month = 'isRegCapDec30PercentIn1Month'  # 近1个月注册资本减少30%以上
+        isRegCapDec30PercentIn3Month = 'isRegCapDec30PercentIn3Month'  # 近3个月注册资本减少30%以上
+        isNewTrademarkIn1Month = 'isNewTrademarkIn1Month'  # 近1个月新增商标
+        isNewTrademarkIn3Month = 'isNewTrademarkIn3Month'  # 近3个月新增商标
+        isRegAddressAlterIn1Month = 'isRegAddressAlterIn1Month'  # 近1个月注册地址变更
+        isRegAddressAlterIn3Month = 'isRegAddressAlterIn3Month'  # 近3个月注册地址变更

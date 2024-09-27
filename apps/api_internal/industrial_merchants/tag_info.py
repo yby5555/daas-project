@@ -4,7 +4,9 @@ from flask import Blueprint, request, make_response
 
 from apps.extensions.flask import jsonify
 from apps.logic.industrial_merchants.tag_info import logic_ranking_list_search, logic_ranking_list_pagination, \
-    logic_qualification_search, logic_qualification_paginate, logic_enterprise_scale, logic_enterprise_scale_search
+    logic_qualification_search, logic_qualification_paginate, logic_enterprise_scale_pagination, \
+    logic_enterprise_scale_search, \
+    logic_merchants_tags_pagination, logic_merchants_tags_search
 from apps.logic.permission import sign_auth
 from apps.model.industrial_merchants.daas_enterprise import DaasEnterprise
 
@@ -86,10 +88,9 @@ def enterprise_scale():
     page_index = request.args.get('pageIndex', default=1, type=int)
     page_size = request.args.get('pageSize', default=10, type=int)
 
-    code, error, result = logic_enterprise_scale(
-        enterprise_size, is_industry, is_service, is_wholesale_retail, is_acmd_catering,
-        page_index, page_size
-    )
+    code, error, result = logic_enterprise_scale_pagination(enterprise_size, is_industry, is_service,
+                                                            is_wholesale_retail, is_acmd_catering, page_index,
+                                                            page_size)
     if code != 1:
         return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
     return jsonify(stat=1, data=result), HTTPStatus.OK
@@ -108,7 +109,27 @@ def enterprise_scale_search():
     return jsonify(stat=1, data=result), HTTPStatus.OK
 
 
-@api.route('/merchants_tags')
-def merchants_tags():
+@api.route('/merchants_tags/<string:tag>')
+@sign_auth
+def merchants_tags(tag):
     """商机指标"""
-    ...
+    page_index = request.args.get('pageIndex', default=1, type=int)
+    page_size = request.args.get('pageSize', default=10, type=int)
+
+    code, error, result = logic_merchants_tags_pagination(tag, page_index, page_size)
+    if code != 1:
+        return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
+    return jsonify(stat=1, data=result), HTTPStatus.OK
+
+
+@api.route('/merchants_tags_search')
+@sign_auth
+def merchants_tags_search():
+    """企业商机指标搜索"""
+    keyword = request.args.get('matchKeyword')
+    keyword_type = request.args.get('keywordType', default='name')
+
+    code, error, result = logic_merchants_tags_search(keyword, keyword_type)
+    if code != 1:
+        return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
+    return jsonify(stat=1, data=result), HTTPStatus.OK
