@@ -13,6 +13,51 @@
 """
 from apps.api_internal import Error, MAX_PAGE_SIZE
 from apps.model.estate.estate import Estate
+from apps.model.estate.estate_analysis import EstateAnalysis
+
+
+estate_basic_fields = [
+    Estate.Field.estateName,
+    Estate.Field.estateAliasName,
+    Estate.Field.estateAddress,
+    Estate.Field.estateDeveloper,
+    Estate.Field.estatePropertyEnterprise,
+    Estate.Field.estatePropertyType,
+    Estate.Field.estateBusinessCircle,
+    Estate.Field.estateBuildingArea,
+    Estate.Field.estateCompletionTime,
+    Estate.Field.estateTotalLayer,
+    Estate.Field.estateParkingSpace,
+    Estate.Field.estatePropertyCosts,
+    Estate.Field.estateLiftQuantity,
+    Estate.Field.estateAverageRentPrice,
+    Estate.Field.estateRentAreaRange,
+    Estate.Field.estateEnterpriseCount,
+    Estate.Field.estateLngAndLat,
+    Estate.Field.estateCoords,
+]
+
+
+estate_analysis_fields = [
+    EstateAnalysis.Field.estateName,
+    EstateAnalysis.Field.estateAliasName,
+    EstateAnalysis.Field.estateAddress,
+    EstateAnalysis.Field.estateEnterpriseCount,
+    EstateAnalysis.Field.estateEnterpriseSettleInByEnterpriseCount,
+    EstateAnalysis.Field.estateEnterpriseSettleInByOfficeAddressCount,
+    EstateAnalysis.Field.estateEnterpriseStaffGrowthGrade,
+    EstateAnalysis.Field.estateEnterpriseLocationMotivationGrade,
+    EstateAnalysis.Field.estateAbnormalOperationEnterpriseCount,
+    EstateAnalysis.Field.estateActiveEnterpriseStats,
+    EstateAnalysis.Field.estateOpenEnterpriseStats,
+    EstateAnalysis.Field.estateTopIndustriesDistributionStats,
+    EstateAnalysis.Field.estateListEnterpriseStats,
+    EstateAnalysis.Field.estateRegCapitalDistributionStats,
+    EstateAnalysis.Field.estateRegDurationDistributionStats,
+    EstateAnalysis.Field.estateChangeStat,
+    EstateAnalysis.Field.estateEnterpriseMoveOutDestinationStats,
+    EstateAnalysis.Field.estateEnterpriseSettleInSourceStats,
+]
 
 
 def common_estate_search(model, search_query, page_index, page_size, fields):
@@ -35,9 +80,9 @@ def common_estate_search(model, search_query, page_index, page_size, fields):
     return total, result_list
 
 
-def logic_estate_name_search(keyword, keyword_type, page_index, page_size):
+def logic_estate_basic_name_search(keyword, keyword_type, page_index, page_size):
     """
-    楼盘名搜索逻辑
+    楼盘基础信息——楼盘名搜索逻辑
     Args:
         keyword:
         keyword_type:
@@ -61,26 +106,7 @@ def logic_estate_name_search(keyword, keyword_type, page_index, page_size):
         assert page_index > 0 and page_size <= MAX_PAGE_SIZE
     except (AssertionError, TypeError):
         return 0, Error.PARAMS_ERROR, None
-    fields = [
-        Estate.Field.estateName,
-        Estate.Field.estateAliasName,
-        Estate.Field.estateAddress,
-        Estate.Field.estateDeveloper,
-        Estate.Field.estatePropertyEnterprise,
-        Estate.Field.estatePropertyType,
-        Estate.Field.estateBusinessCircle,
-        Estate.Field.estateBuildingArea,
-        Estate.Field.estateCompletionTime,
-        Estate.Field.estateTotalLayer,
-        Estate.Field.estateParkingSpace,
-        Estate.Field.estatePropertyCosts,
-        Estate.Field.estateLiftQuantity,
-        Estate.Field.estateAverageRentPrice,
-        Estate.Field.estateRentAreaRange,
-        Estate.Field.estateEnterpriseCount,
-        Estate.Field.estateLngAndLat,
-        Estate.Field.estateCoords,
-    ]
+
     # 模糊搜索条件
     search_query = {
         keyword_type: {
@@ -88,7 +114,7 @@ def logic_estate_name_search(keyword, keyword_type, page_index, page_size):
             "$options": "i"
         }
     }
-    total, result_list = common_estate_search(Estate, search_query, page_index, page_size, fields)
+    total, result_list = common_estate_search(Estate, search_query, page_index, page_size, estate_basic_fields)
     if result_list:
         return 1, None, {
             'dataList': result_list,
@@ -97,17 +123,17 @@ def logic_estate_name_search(keyword, keyword_type, page_index, page_size):
         }
 
 
-def logic_estate_address_search(keyword, keyword_type, page_index, page_size):
+def logic_estate_basic_address_search(keyword, keyword_type, page_index, page_size):
     """
-        楼盘名搜索逻辑
-        Args:
-            keyword:
-            keyword_type:
-            page_index:
-            page_size:
+    楼盘基础信息——楼盘地址搜索逻辑
+    Args:
+        keyword:
+        keyword_type:
+        page_index:
+        page_size:
 
-        Returns:
-        """
+    Returns:
+    """
     # 验证查询参数
     try:
         assert keyword
@@ -123,32 +149,97 @@ def logic_estate_address_search(keyword, keyword_type, page_index, page_size):
         assert page_index > 0 and page_size <= MAX_PAGE_SIZE
     except (AssertionError, TypeError):
         return 0, Error.PARAMS_ERROR, None
-    fields = [
-        Estate.Field.estateName,
-        Estate.Field.estateAliasName,
-        Estate.Field.estateAddress,
-        Estate.Field.estateDeveloper,
-        Estate.Field.estatePropertyEnterprise,
-        Estate.Field.estatePropertyType,
-        Estate.Field.estateBusinessCircle,
-        Estate.Field.estateBuildingArea,
-        Estate.Field.estateCompletionTime,
-        Estate.Field.estateTotalLayer,
-        Estate.Field.estateParkingSpace,
-        Estate.Field.estatePropertyCosts,
-        Estate.Field.estateLiftQuantity,
-        Estate.Field.estateAverageRentPrice,
-        Estate.Field.estateRentAreaRange,
-        Estate.Field.estateEnterpriseCount,
-        Estate.Field.estateLngAndLat,
-        Estate.Field.estateCoords,
-    ]
+
     # 模糊搜索条件
     search_query = {
         keyword_type: keyword
     }
 
-    total, result_list = common_estate_search(Estate, search_query, page_index, page_size, fields)
+    total, result_list = common_estate_search(Estate, search_query, page_index, page_size, estate_basic_fields)
+    if result_list:
+        return 1, None, {
+            'dataList': result_list,
+            'dataCount': len(result_list),
+            'dataTotal': total
+        }
+
+
+def logic_estate_analysis_name_search(keyword, keyword_type, page_index, page_size):
+    """
+    楼盘分析——楼盘名搜索逻辑
+    Args:
+        keyword:
+        keyword_type:
+        page_index:
+        page_size:
+
+    Returns:
+    """
+    # 验证查询参数
+    try:
+        assert keyword
+        assert keyword_type in [
+            Estate.Field.estateName,
+            Estate.Field.estateAliasName,
+        ]
+    except AssertionError:
+        return 0, Error.PARAMS_ERROR, None
+
+    # 验证翻页参数
+    try:
+        assert page_index > 0 and page_size <= MAX_PAGE_SIZE
+    except (AssertionError, TypeError):
+        return 0, Error.PARAMS_ERROR, None
+
+    # 模糊搜索条件
+    search_query = {
+        keyword_type: {
+            "$regex": keyword,
+            "$options": "i"
+        }
+    }
+    total, result_list = common_estate_search(Estate, search_query, page_index, page_size, estate_analysis_fields)
+    if result_list:
+        return 1, None, {
+            'dataList': result_list,
+            'dataCount': len(result_list),
+            'dataTotal': total
+        }
+
+
+def logic_estate_analysis_address_search(keyword, keyword_type, page_index, page_size):
+    """
+    楼盘分析——楼盘地址搜索逻辑
+    Args:
+        keyword:
+        keyword_type:
+        page_index:
+        page_size:
+
+    Returns:
+    """
+    # 验证查询参数
+    try:
+        assert keyword
+        assert keyword_type in [
+            'estateAddress.province',
+            'estateAddress.city',
+        ]
+    except AssertionError:
+        return 0, Error.PARAMS_ERROR, None
+
+    # 验证翻页参数
+    try:
+        assert page_index > 0 and page_size <= MAX_PAGE_SIZE
+    except (AssertionError, TypeError):
+        return 0, Error.PARAMS_ERROR, None
+
+    # 模糊搜索条件
+    search_query = {
+        keyword_type: keyword
+    }
+
+    total, result_list = common_estate_search(Estate, search_query, page_index, page_size, estate_analysis_fields)
     if result_list:
         return 1, None, {
             'dataList': result_list,
