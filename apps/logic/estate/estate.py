@@ -196,7 +196,8 @@ def logic_estate_analysis_name_search(keyword, keyword_type, page_index, page_si
         keyword_type: {
             "$regex": keyword,
             "$options": "i"
-        }
+        },
+        EstateAnalysis.Field.estateEnterpriseCount: {"$gt": 0}
     }
     total, result_list = common_estate_search(Estate, search_query, page_index, page_size, estate_analysis_fields)
     if result_list:
@@ -236,7 +237,8 @@ def logic_estate_analysis_address_search(keyword, keyword_type, page_index, page
 
     # 模糊搜索条件
     search_query = {
-        keyword_type: keyword
+        keyword_type: keyword,
+        EstateAnalysis.Field.estateEnterpriseCount: {"$gt": 0}
     }
 
     total, result_list = common_estate_search(Estate, search_query, page_index, page_size, estate_analysis_fields)
