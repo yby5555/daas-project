@@ -138,12 +138,18 @@ def logic_estate_basic_address_search(keyword, keyword_type, page_index, page_si
     try:
         assert keyword
         assert keyword_type in [
+            'province',
+            'city',
             'estateAddress.province',
             'estateAddress.city',
         ]
     except AssertionError:
         return 0, Error.PARAMS_ERROR, None
 
+    keyword_type = {
+        'province': 'estateAddress.province',
+        'city': 'estateAddress.city',
+    }.get(keyword_type) or keyword_type
     # 验证翻页参数
     try:
         assert page_index > 0 and page_size <= MAX_PAGE_SIZE
@@ -223,11 +229,18 @@ def logic_estate_analysis_address_search(keyword, keyword_type, page_index, page
     try:
         assert keyword
         assert keyword_type in [
+            'province',
+            'city',
             'estateAddress.province',
             'estateAddress.city',
         ]
     except AssertionError:
         return 0, Error.PARAMS_ERROR, None
+
+    keyword_type = {
+       'province': 'estateAddress.province',
+       'city': 'estateAddress.city',
+   }.get(keyword_type) or keyword_type
 
     # 验证翻页参数
     try:
