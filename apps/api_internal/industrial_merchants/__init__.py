@@ -4,3 +4,6 @@ industrial_merchants_api = Blueprint('industrial_merchants', __name__, url_prefi
 
 from . import tag_info
 industrial_merchants_api.register_blueprint(tag_info.api)
+
+from . import strategic_emerging_industry
+industrial_merchants_api.register_blueprint(strategic_emerging_industry.api)

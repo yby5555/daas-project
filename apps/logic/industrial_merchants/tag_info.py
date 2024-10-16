@@ -23,10 +23,10 @@ def validate_params_search_by_enterprise(func):
         # 验证查询参数
         try:
             assert keyword_type in [
-                RankList.Field.name,
-                RankList.Field.nameId,
-                RankList.Field.socialCreditCode,
-                RankList.Field.regNumber,
+                'name',
+                'nameId',
+                'socialCreditCode',
+                'regNumber',
             ]
         except AssertionError:
             return 0, Error.PARAMS_ERROR, None
@@ -39,13 +39,13 @@ def validate_params_search_by_enterprise(func):
 
         # nameId转换
         try:
-            if keyword_type == RankList.Field.nameId:
+            if keyword_type == 'nameId':
                 keyword = la_id_to_name_id(keyword)
         except:
             return 0, Error.PARAMS_ERROR, None
 
         # 名称中文括号转换成英文括号
-        if keyword_type == RankList.Field.name:
+        if keyword_type == 'name':
             keyword = strQ2B(keyword)
 
         return func(keyword, keyword_type, page_index, page_size)
@@ -375,6 +375,7 @@ def logic_enterprise_scale_search(keyword, keyword_type):
     try:
         if keyword_type == RankList.Field.nameId:
             keyword = la_id_to_name_id(keyword)
+            keyword_type = '_id'
     except:
         return 0, Error.PARAMS_ERROR, None
 
@@ -395,9 +396,9 @@ def logic_enterprise_scale_search(keyword, keyword_type):
     ]
 
     result = DaasEnterprise.s_col.find_one({keyword_type: keyword}, fields)
-    result['nameId'] = name_id_to_la_id(result.pop(DaasEnterprise.Field._id))
 
     if result:
+        result['nameId'] = name_id_to_la_id(result.pop(DaasEnterprise.Field._id))
         return 1, None, result
     else:
         return 0, Error.GET_DATA_FAIL, None
@@ -555,6 +556,7 @@ def logic_merchants_tags_search(keyword, keyword_type):
     try:
         if keyword_type == RankList.Field.nameId:
             keyword = la_id_to_name_id(keyword)
+            keyword_type = '_id'
     except:
         return 0, Error.PARAMS_ERROR, None
 
@@ -600,9 +602,9 @@ def logic_merchants_tags_search(keyword, keyword_type):
     ]
 
     result = DaasEnterprise.s_col.find_one({keyword_type: keyword}, fields)
-    result['nameId'] = name_id_to_la_id(result.pop(DaasEnterprise.Field._id))
 
     if result:
+        result['nameId'] = name_id_to_la_id(result.pop(DaasEnterprise.Field._id))
         return 1, None, result
     else:
         return 0, Error.GET_DATA_FAIL, None
