@@ -20,7 +20,7 @@ class StrategicEmergingIndustry(Base):
         "fourthCode": StringField(),   # 四级分类代码
     }))
     """
-    COL_NAME = 'rank_list'
+    COL_NAME = 'strategic_emerging_industry'
 
     class Field:
         _id = '_id'

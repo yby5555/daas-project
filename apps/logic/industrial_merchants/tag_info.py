@@ -396,9 +396,9 @@ def logic_enterprise_scale_search(keyword, keyword_type):
     ]
 
     result = DaasEnterprise.s_col.find_one({keyword_type: keyword}, fields)
-    result['nameId'] = name_id_to_la_id(result.pop(DaasEnterprise.Field._id))
 
     if result:
+        result['nameId'] = name_id_to_la_id(result.pop(DaasEnterprise.Field._id))
         return 1, None, result
     else:
         return 0, Error.GET_DATA_FAIL, None
@@ -602,9 +602,9 @@ def logic_merchants_tags_search(keyword, keyword_type):
     ]
 
     result = DaasEnterprise.s_col.find_one({keyword_type: keyword}, fields)
-    result['nameId'] = name_id_to_la_id(result.pop(DaasEnterprise.Field._id))
 
     if result:
+        result['nameId'] = name_id_to_la_id(result.pop(DaasEnterprise.Field._id))
         return 1, None, result
     else:
         return 0, Error.GET_DATA_FAIL, None
