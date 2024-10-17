@@ -7,3 +7,6 @@ industrial_merchants_api.register_blueprint(tag_info.api)
 
 from . import strategic_emerging_industry
 industrial_merchants_api.register_blueprint(strategic_emerging_industry.api)
+
+from . import high_potential
+industrial_merchants_api.register_blueprint(high_potential.api)
