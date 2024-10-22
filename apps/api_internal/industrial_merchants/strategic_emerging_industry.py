@@ -10,7 +10,7 @@ from apps.logic.permission import sign_auth
 api = Blueprint('strategic_emerging_industry', __name__, url_prefix='/strategic_emerging_industry')
 
 
-@api.route('/strategic_emerging_industry_search')
+@api.route('/search')
 @sign_auth
 def strategic_emerging_industry_search():
     """战略新兴产业企业查询"""
@@ -23,7 +23,7 @@ def strategic_emerging_industry_search():
     return jsonify(stat=1, data=result), HTTPStatus.OK
 
 
-@api.route('/strategic_emerging_industry')
+@api.route('')
 @sign_auth
 def strategic_emerging_industry():
     """战略新兴产业领域、一级产业查询"""

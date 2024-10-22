@@ -3,17 +3,19 @@ from http import HTTPStatus
 from flask import Blueprint, request, make_response
 
 from apps.extensions.flask import jsonify
-from apps.logic.industrial_merchants.tag_info import logic_ranking_list_search, logic_ranking_list_pagination, \
-    logic_qualification_search, logic_qualification_paginate, logic_enterprise_scale_pagination, \
-    logic_enterprise_scale_search, \
+from apps.logic.industrial_merchants.tag_info import (
+    logic_ranking_list_search, logic_ranking_list_pagination,
+    logic_qualification_search, logic_qualification_pagination,
+    logic_enterprise_scale_pagination, logic_enterprise_scale_search,
     logic_merchants_tags_pagination, logic_merchants_tags_search
+)
 from apps.logic.permission import sign_auth
 from apps.model.industrial_merchants.daas_enterprise import DaasEnterprise
 
 api = Blueprint('tag_info', __name__, url_prefix='/tag_info')
 
 
-@api.route('/ranking_list_search')
+@api.route('/ranking_list/search')
 @sign_auth
 def ranking_list_search():
     """企业榜单查询"""
@@ -43,7 +45,7 @@ def ranking_list():
     return jsonify(stat=1, data=result), HTTPStatus.OK
 
 
-@api.route('/qualification_search')
+@api.route('/qualification/search')
 @sign_auth
 def qualification_search():
     """企业资质"""
@@ -68,9 +70,8 @@ def qualification():
     page_index = request.args.get('pageIndex', default=1, type=int)
     page_size = request.args.get('pageSize', default=10, type=int)
 
-    code, error, result = logic_qualification_paginate(
-        qualification_class, qualification_type, publish_year, page_index, page_size
-    )
+    code, error, result = logic_qualification_pagination(qualification_class, qualification_type, publish_year,
+                                                         page_index, page_size)
     if code != 1:
         return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
     return jsonify(stat=1, data=result), HTTPStatus.OK
@@ -96,7 +97,7 @@ def enterprise_scale():
     return jsonify(stat=1, data=result), HTTPStatus.OK
 
 
-@api.route('/enterprise_scale_search')
+@api.route('/enterprise_scale/search')
 @sign_auth
 def enterprise_scale_search():
     """企业规模"""
@@ -122,7 +123,7 @@ def merchants_tags(tag):
     return jsonify(stat=1, data=result), HTTPStatus.OK
 
 
-@api.route('/merchants_tags_search')
+@api.route('/merchants_tags/search')
 @sign_auth
 def merchants_tags_search():
     """企业商机指标搜索"""
