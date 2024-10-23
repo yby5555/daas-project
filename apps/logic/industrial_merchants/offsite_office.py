@@ -63,14 +63,35 @@ def logic_offsite_office_group_pagination(selection_type, designated_area, page_
         ):
             query.update({field: value})
 
+    fields = [
+        OffsiteOfficeGroup.Field._id,
+        OffsiteOfficeGroup.Field.name,
+        OffsiteOfficeGroup.Field.regNumber,
+        OffsiteOfficeGroup.Field.socialCreditCode,
+        OffsiteOfficeGroup.Field.legalRepresentative,
+        OffsiteOfficeGroup.Field.regCapital,
+        OffsiteOfficeGroup.Field.foundTime,
+        OffsiteOfficeGroup.Field.address,
+        OffsiteOfficeGroup.Field.activeProvince,
+        OffsiteOfficeGroup.Field.activeCity,
+        OffsiteOfficeGroup.Field.activeDistrict,
+        OffsiteOfficeGroup.Field.isNationwideLayout,
+        OffsiteOfficeGroup.Field.isProductionSeparation,
+        OffsiteOfficeGroup.Field.isProductionIntegration,
+    ]
+
     sort = [
         (OffsiteOfficeGroup.Field.foundTime, -1),
         (OffsiteOfficeGroup.Field.socialCreditCode, -1),
     ]
-    result, total = query_mongo_paginate(OffsiteOfficeGroup, query, None, sort, page=page_index, size=page_size,
+    result, total = query_mongo_paginate(OffsiteOfficeGroup, query, fields, sort, page=page_index, size=page_size,
                                          pop_id=False)
     for doc in result:
         doc['nameId'] = name_id_to_la_id(doc.pop(OffsiteOfficeGroup.Field._id))
+        if selection_type == 0:
+            doc['isOnSiteNotInRegister'] = 1
+        else:
+            doc['isInRegisterNotOnSite'] = 1
 
     if result:
         return 1, None, {
@@ -94,10 +115,27 @@ def logic_offsite_office_group_search(keyword, keyword_type):
     Returns:
 
     """
+    fields = [
+        OffsiteOfficeGroup.Field._id,
+        OffsiteOfficeGroup.Field.name,
+        OffsiteOfficeGroup.Field.regNumber,
+        OffsiteOfficeGroup.Field.socialCreditCode,
+        OffsiteOfficeGroup.Field.legalRepresentative,
+        OffsiteOfficeGroup.Field.regCapital,
+        OffsiteOfficeGroup.Field.foundTime,
+        OffsiteOfficeGroup.Field.address,
+        OffsiteOfficeGroup.Field.activeProvince,
+        OffsiteOfficeGroup.Field.activeCity,
+        OffsiteOfficeGroup.Field.activeDistrict,
+        OffsiteOfficeGroup.Field.isNationwideLayout,
+        OffsiteOfficeGroup.Field.isProductionSeparation,
+        OffsiteOfficeGroup.Field.isProductionIntegration,
+    ]
+
     if keyword_type == 'nameId':
         keyword_type = OffsiteOfficeGroup.Field._id
 
-    result = OffsiteOfficeGroup.s_col.find_one({keyword_type: keyword})
+    result = OffsiteOfficeGroup.s_col.find_one({keyword_type: keyword}, fields)
 
     if result:
         result['nameId'] = name_id_to_la_id(result.pop(OffsiteOfficeGroup.Field._id))
