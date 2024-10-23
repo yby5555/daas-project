@@ -70,12 +70,12 @@ def logic_high_potential_group_pagination(potential_tag, province, city, distric
     elif potential_tag == HighPotentialGroup.Field.isPotentialSpecializedAndNewSME:
         fields.extend([
             HighPotentialGroup.Field.isPotentialSpecializedAndNewSME,
-            HighPotentialGroup.Field.potentialSpecializedAndNewSMERecommendReason,
+            HighPotentialGroup.Field.potentialSpecializedAndNewSMERecommendInfo,
         ])
     elif potential_tag == HighPotentialGroup.Field.isPotentialSpecializedAndNewGiant:
         fields.extend([
             HighPotentialGroup.Field.isPotentialSpecializedAndNewGiant,
-            HighPotentialGroup.Field.potentialSpecializedAndNewGiantRecommendReason,
+            HighPotentialGroup.Field.potentialSpecializedAndNewGiantRecommendInfo,
         ])
 
     sort = [

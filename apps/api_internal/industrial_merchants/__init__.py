@@ -10,3 +10,6 @@ industrial_merchants_api.register_blueprint(strategic_emerging_industry.api)
 
 from . import high_potential
 industrial_merchants_api.register_blueprint(high_potential.api)
+
+from . import offsite_office
+industrial_merchants_api.register_blueprint(offsite_office.api)
