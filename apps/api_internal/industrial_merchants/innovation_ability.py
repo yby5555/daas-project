@@ -1,0 +1,61 @@
+from http import HTTPStatus
+
+from flask import Blueprint, request
+
+from apps.extensions.flask import jsonify
+from apps.logic.industrial_merchants.innovation_ability import logic_dimension_metrics_search, \
+    logic_merchants_metrics_search, logic_merchants_metrics_pagination
+from apps.logic.permission import sign_auth
+
+api = Blueprint('innovation_ability', __name__, url_prefix='/innovation_ability')
+
+
+@api.route('/merchants_metrics/search')
+@sign_auth
+def merchants_metrics_search():
+    """
+    招商指标
+    Returns:
+
+    """
+    keyword = request.args.get('matchKeyword')
+    keyword_type = request.args.get('keywordType', default='name')
+
+    code, error, result = logic_merchants_metrics_search(keyword, keyword_type)
+    if code != 1:
+        return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
+    return jsonify(stat=1, data=result), HTTPStatus.OK
+
+
+@api.route('/merchants_metrics')
+@sign_auth
+def merchants_metrics():
+    """
+    招商维度指标
+    Returns:
+
+    """
+    innovation_ability_grade = request.args.get('innovationAbilityGrade')
+    invention_patent_grade = request.args.get('inventionPatentGrade')
+    patent_growth_rate_grade = request.args.get('patentGrowthRateGrade')
+    patent_layout_grade = request.args.get('patentLayoutGrade')
+    tech_qualification_grade = request.args.get('techQualificationGrade')
+    industrial_layout_grade = request.args.get('industrialLayoutGrade')
+    industry_reputation_grade = request.args.get('industryReputationGrade')
+    page_index = request.args.get('pageIndex', default=1, type=int)
+    page_size = request.args.get('pageSize', default=10, type=int)
+
+    code, error, result = logic_merchants_metrics_pagination(
+        innovation_ability_grade,
+        invention_patent_grade,
+        patent_growth_rate_grade,
+        patent_layout_grade,
+        tech_qualification_grade,
+        industrial_layout_grade,
+        industry_reputation_grade,
+        page_index, page_size
+    )
+    if code != 1:
+        return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
+    return jsonify(stat=1, data=result), HTTPStatus.OK
+
