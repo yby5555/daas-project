@@ -13,3 +13,6 @@ industrial_merchants_api.register_blueprint(high_potential.api)
 
 from . import offsite_office
 industrial_merchants_api.register_blueprint(offsite_office.api)
+
+from . import innovation_ability
+industrial_merchants_api.register_blueprint(innovation_ability.api)

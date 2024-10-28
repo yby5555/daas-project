@@ -1,6 +1,6 @@
 import functools
 
-from apps.api_internal import Error, MAX_PAGE_SIZE
+from apps.api_internal import Error, MAX_PAGE_SIZE, MAX_PAGE
 from apps.utils.common import strQ2B
 from apps.utils.id_helper import la_id_to_name_id
 
@@ -49,7 +49,8 @@ def validate_params_search_by_enterprise(func):
         # 验证翻页参数
         if page_index and page_size:
             try:
-                assert page_index > 0 and page_size <= MAX_PAGE_SIZE
+                assert 0 < page_index <= MAX_PAGE
+                assert 0 < page_size <= MAX_PAGE_SIZE
             except (AssertionError, TypeError):
                 return 0, Error.PARAMS_ERROR, None
 

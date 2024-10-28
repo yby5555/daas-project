@@ -1,4 +1,4 @@
-from apps.api_internal import Error, MAX_PAGE_SIZE
+from apps.api_internal import Error, MAX_PAGE_SIZE, MAX_PAGE
 from apps.logic.industrial_merchants import validate_params_search_by_enterprise
 from apps.logic.industrial_merchants.tag_info import query_mongo_paginate
 from apps.model.industrial_merchants.high_potential_group import HighPotentialGroup
@@ -21,7 +21,8 @@ def logic_high_potential_group_pagination(potential_tag, province, city, distric
     """
     # 验证翻页参数
     try:
-        assert page_index > 0 and page_size <= MAX_PAGE_SIZE
+        assert 0 < page_index <= MAX_PAGE
+        assert 0 < page_size <= MAX_PAGE_SIZE
     except (AssertionError, TypeError):
         return 0, Error.PARAMS_ERROR, None
 

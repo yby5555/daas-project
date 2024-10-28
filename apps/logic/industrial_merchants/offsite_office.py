@@ -1,4 +1,4 @@
-from apps.api_internal import Error, MAX_PAGE_SIZE
+from apps.api_internal import Error, MAX_PAGE_SIZE, MAX_PAGE
 from apps.logic.industrial_merchants import query_mongo_paginate, validate_params_search_by_enterprise
 from apps.model.industrial_merchants.offsite_office_group import OffsiteOfficeGroup
 from apps.utils.id_helper import name_id_to_la_id
@@ -18,7 +18,8 @@ def logic_offsite_office_group_pagination(selection_type, designated_area, page_
     """
     # 验证翻页参数
     try:
-        assert page_index > 0 and page_size <= MAX_PAGE_SIZE
+        assert 0 < page_index <= MAX_PAGE
+        assert 0 < page_size <= MAX_PAGE_SIZE
     except (AssertionError, TypeError):
         return 0, Error.PARAMS_ERROR, None
 

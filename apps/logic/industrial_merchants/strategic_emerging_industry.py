@@ -1,4 +1,4 @@
-from apps.api_internal import Error
+from apps.api_internal import Error, MAX_PAGE, MAX_PAGE_SIZE
 from apps.logic.industrial_merchants import validate_params_search_by_enterprise
 from apps.logic.industrial_merchants.tag_info import query_mongo_paginate
 from apps.model.industrial_merchants.strategic_emerging_industry import StrategicEmergingIndustry
@@ -34,6 +34,13 @@ def logic_strategic_emerging_industry_pagination(domain, first, page_index, page
     Returns:
 
     """
+    # 验证翻页参数
+    try:
+        assert 0 < page_index <= MAX_PAGE
+        assert 0 < page_size <= MAX_PAGE_SIZE
+    except (AssertionError, TypeError):
+        return 0, Error.PARAMS_ERROR, None
+
     query = {}
     if domain:
         query.update({'strategicEmergingIndustry.domain': domain})
@@ -47,12 +54,9 @@ def logic_strategic_emerging_industry_pagination(domain, first, page_index, page
         StrategicEmergingIndustry, query, None, None, page=page_index, size=page_size
     )
 
-    if result:
-        return 1, None, {
-            'dataList': result,
-            'dataCount': len(result),
-            'dataPage': page_index,
-            'dataTotal': total
-        }
-    else:
-        return 0, Error.GET_DATA_FAIL, None
+    return 1, None, {
+        'dataList': result,
+        'dataCount': len(result),
+        'dataPage': page_index,
+        'dataTotal': total
+    }

@@ -21,6 +21,7 @@ class Error:
 
 
 MAX_PAGE_SIZE = 10
+MAX_PAGE = 10000
 
 
 from . import (
