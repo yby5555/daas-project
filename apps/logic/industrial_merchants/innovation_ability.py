@@ -106,7 +106,8 @@ def logic_merchants_metrics_pagination(
             industry_reputation_grade,
         ]
     ):
-        query.update({field: value})
+        if value:
+            query.update({field: value})
 
     sort = [
         (DaasEnterprise.Field.foundTime, -1),
@@ -119,12 +120,9 @@ def logic_merchants_metrics_pagination(
     for doc in result:
         doc['nameId'] = name_id_to_la_id(doc.pop(DaasEnterprise.Field._id))
 
-    if result:
-        return 1, None, {
-            'dataList': result,
-            'dataCount': len(result),
-            'dataPage': page_index,
-            'dataTotal': total
-        }
-    else:
-        return 0, Error.GET_DATA_FAIL, None
+    return 1, None, {
+        'dataList': result,
+        'dataCount': len(result),
+        'dataPage': page_index,
+        'dataTotal': total
+    }
