@@ -3,8 +3,8 @@ from http import HTTPStatus
 from flask import Blueprint, request
 
 from apps.extensions.flask import jsonify
-from apps.logic.industrial_merchants.innovation_ability import logic_dimension_metrics_search, \
-    logic_merchants_metrics_search, logic_merchants_metrics_pagination
+from apps.logic.industrial_merchants.innovation_ability import logic_merchants_metrics_search, \
+    logic_merchants_metrics_pagination
 from apps.logic.permission import sign_auth
 
 api = Blueprint('innovation_ability', __name__, url_prefix='/innovation_ability')
