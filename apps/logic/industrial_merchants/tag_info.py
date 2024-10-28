@@ -1,4 +1,4 @@
-from apps.api_internal import Error, MAX_PAGE_SIZE
+from apps.api_internal import Error, MAX_PAGE_SIZE, MAX_PAGE
 from apps.logic.industrial_merchants import query_mongo_paginate, validate_params_search_by_enterprise
 from apps.model.industrial_merchants.daas_enterprise import DaasEnterprise
 from apps.model.industrial_merchants.qualification import Qualification
@@ -49,15 +49,12 @@ def logic_ranking_list_search(keyword, keyword_type, page_index, page_size):
         if doc.get(RankList.Field.nameId):
             doc[RankList.Field.nameId] = name_id_to_la_id(doc[RankList.Field.nameId])
 
-    if result:
-        return 1, None, {
-            'dataList': result,
-            'dataCount': len(result),
-            'dataPage': page_index,
-            'dataTotal': total
-        }
-    else:
-        return 0, Error.GET_DATA_FAIL, None
+    return 1, None, {
+        'dataList': result,
+        'dataCount': len(result),
+        'dataPage': page_index,
+        'dataTotal': total
+    }
 
 
 def logic_ranking_list_pagination(rank_list_type, rank_list_year, page_index, page_size):
@@ -66,7 +63,8 @@ def logic_ranking_list_pagination(rank_list_type, rank_list_year, page_index, pa
     """
     # 验证翻页参数
     try:
-        assert page_index > 0 and page_size <= MAX_PAGE_SIZE
+        assert 0 < page_index <= MAX_PAGE
+        assert 0 < page_size <= MAX_PAGE_SIZE
     except (AssertionError, TypeError):
         return 0, Error.PARAMS_ERROR, None
 
@@ -104,15 +102,12 @@ def logic_ranking_list_pagination(rank_list_type, rank_list_year, page_index, pa
         if doc.get(RankList.Field.nameId):
             doc[RankList.Field.nameId] = name_id_to_la_id(doc[RankList.Field.nameId])
 
-    if result:
-        return 1, None, {
-            'dataList': result,
-            'dataCount': len(result),
-            'dataPage': page_index,
-            'dataTotal': total
-        }
-    else:
-        return 0, Error.GET_DATA_FAIL, None
+    return 1, None, {
+        'dataList': result,
+        'dataCount': len(result),
+        'dataPage': page_index,
+        'dataTotal': total
+    }
 
 
 @validate_params_search_by_enterprise
@@ -143,15 +138,13 @@ def logic_qualification_search(keyword, keyword_type, page_index, page_size):
     for doc in result:
         if doc.get(RankList.Field.nameId):
             doc[RankList.Field.nameId] = name_id_to_la_id(doc[RankList.Field.nameId])
-    if result:
-        return 1, None, {
-            'dataList': result,
-            'dataCount': len(result),
-            'dataPage': page_index,
-            'dataTotal': total
-        }
-    else:
-        return 0, Error.GET_DATA_FAIL, None
+
+    return 1, None, {
+        'dataList': result,
+        'dataCount': len(result),
+        'dataPage': page_index,
+        'dataTotal': total
+    }
 
 
 def logic_qualification_pagination(qualification_class, qualification_type, publish_year, page_index, page_size):
@@ -167,6 +160,13 @@ def logic_qualification_pagination(qualification_class, qualification_type, publ
     Returns:
 
     """
+    # 验证翻页参数
+    try:
+        assert 0 < page_index <= MAX_PAGE
+        assert 0 < page_size <= MAX_PAGE_SIZE
+    except (AssertionError, TypeError):
+        return 0, Error.PARAMS_ERROR, None
+
     fields = [
         Qualification.Field.qualificationClasses,
         Qualification.Field.qualificationType,
@@ -199,15 +199,13 @@ def logic_qualification_pagination(qualification_class, qualification_type, publ
     for doc in result:
         if doc.get(RankList.Field.nameId):
             doc[RankList.Field.nameId] = name_id_to_la_id(doc[RankList.Field.nameId])
-    if result:
-        return 1, None, {
-            'dataList': result,
-            'dataCount': len(result),
-            'dataPage': page_index,
-            'dataTotal': total
-        }
-    else:
-        return 0, Error.GET_DATA_FAIL, None
+
+    return 1, None, {
+        'dataList': result,
+        'dataCount': len(result),
+        'dataPage': page_index,
+        'dataTotal': total
+    }
 
 
 def logic_enterprise_scale_pagination(
@@ -228,6 +226,13 @@ def logic_enterprise_scale_pagination(
     Returns:
 
     """
+    # 验证翻页参数
+    try:
+        assert 0 < page_index <= MAX_PAGE
+        assert 0 < page_size <= MAX_PAGE_SIZE
+    except (AssertionError, TypeError):
+        return 0, Error.PARAMS_ERROR, None
+
     fields = [
         DaasEnterprise.Field._id,
         DaasEnterprise.Field.name,
@@ -268,15 +273,12 @@ def logic_enterprise_scale_pagination(
         doc['nameId'] = name_id_to_la_id(doc.pop(DaasEnterprise.Field._id))
         result.append(doc)
 
-    if result:
-        return 1, None, {
-            'dataList': result,
-            'dataCount': len(result),
-            'dataPage': page_index,
-            'dataTotal': total
-        }
-    else:
-        return 0, Error.GET_DATA_FAIL, None
+    return 1, None, {
+        'dataList': result,
+        'dataCount': len(result),
+        'dataPage': page_index,
+        'dataTotal': total
+    }
 
 
 @validate_params_search_by_enterprise
@@ -327,7 +329,8 @@ def logic_merchants_tags_pagination(tag, page_index, page_size):
     """
     # 验证翻页参数
     try:
-        assert page_index > 0 and page_size <= MAX_PAGE_SIZE
+        assert 0 < page_index <= MAX_PAGE
+        assert 0 < page_size <= MAX_PAGE_SIZE
     except (AssertionError, TypeError):
         return 0, Error.PARAMS_ERROR, None
 
@@ -430,15 +433,12 @@ def logic_merchants_tags_pagination(tag, page_index, page_size):
         doc['nameId'] = name_id_to_la_id(doc.pop(DaasEnterprise.Field._id))
         result.append(doc)
 
-    if result:
-        return 1, None, {
-            'dataList': result,
-            'dataCount': len(result),
-            'dataPage': page_index,
-            'dataTotal': total
-        }
-    else:
-        return 0, Error.GET_DATA_FAIL, None
+    return 1, None, {
+        'dataList': result,
+        'dataCount': len(result),
+        'dataPage': page_index,
+        'dataTotal': total
+    }
 
 
 @validate_params_search_by_enterprise
