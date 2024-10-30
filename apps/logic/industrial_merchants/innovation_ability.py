@@ -1,6 +1,7 @@
 from apps.api_internal import Error, MAX_PAGE_SIZE, MAX_PAGE
 from apps.logic.industrial_merchants import validate_params_search_by_enterprise, query_mongo_paginate
 from apps.model.industrial_merchants.daas_enterprise import DaasEnterprise
+from apps.model.industrial_merchants.technical_path import TechnicalPath
 from apps.utils.id_helper import name_id_to_la_id
 
 
@@ -127,3 +128,55 @@ def logic_merchants_metrics_pagination(
         'dataPage': page_index,
         'dataTotal': total
     }
+
+
+@validate_params_search_by_enterprise
+def logic_technical_path(keyword, keyword_type, page_index, page_size):
+    """
+    技术路径查询
+    Args:
+        keyword:
+        keyword_type:
+        page_index:
+        page_size:
+
+    Returns:
+
+    """
+    enterprise_doc = DaasEnterprise.s_col.find_one(
+        {keyword_type: keyword},
+        [
+            DaasEnterprise.Field._id,
+            DaasEnterprise.Field.name,
+            DaasEnterprise.Field.socialCreditCode,
+            DaasEnterprise.Field.regNumber,
+            DaasEnterprise.Field.legalRepresentative,
+            DaasEnterprise.Field.regCapital,
+            DaasEnterprise.Field.foundTime,
+            DaasEnterprise.Field.address,
+        ]
+    )
+    if not enterprise_doc:
+        return 0, Error.GET_DATA_FAIL, None
+
+    query = {
+        TechnicalPath.Field.nameId: enterprise_doc.pop(DaasEnterprise.Field._id)
+    }
+
+    sort = [
+        (TechnicalPath.Field.year, -1),
+    ]
+
+    result, total = query_mongo_paginate(TechnicalPath, query, None, sort, page=page_index, size=page_size)
+    for doc in result:
+        if doc.get(TechnicalPath.Field.nameId):
+            doc[TechnicalPath.Field.nameId] = name_id_to_la_id(doc[TechnicalPath.Field.nameId])
+        doc.update(enterprise_doc)
+
+    return 1, None, {
+        'dataList': result,
+        'dataCount': len(result),
+        'dataPage': page_index,
+        'dataTotal': total
+    }
+
