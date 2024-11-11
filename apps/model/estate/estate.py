@@ -90,3 +90,4 @@ class Estate(Base):
         estateEnterpriseCount = 'estateEnterpriseCount'
         estateLngAndLat = 'estateLngAndLat'
         estateCoords = 'estateCoords'
+        estateEnterpriseIds = 'estateEnterpriseIds'
