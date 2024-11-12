@@ -75,6 +75,7 @@ def common_estate_handle(docs):
         return None
     new_docs = []
     for doc in docs:
+        doc[Estate.Field._id] = name_id_to_la_id(doc[Estate.Field._id])
         estate_enterprise_ids = doc.pop(Estate.Field.estateEnterpriseIds, [])
         if estate_enterprise_ids:
             doc[Estate.Field.estateEnterpriseIds] = [name_id_to_la_id(name_id) for name_id in estate_enterprise_ids]
