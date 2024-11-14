@@ -160,20 +160,23 @@ def logic_technical_path(keyword, keyword_type, page_index, page_size):
         return 0, Error.GET_DATA_FAIL, None
 
     query = {
-        TechnicalPath.Field.nameId: enterprise_doc.pop(DaasEnterprise.Field._id)
+        TechnicalPath.Field.nameId: enterprise_doc[DaasEnterprise.Field._id]
     }
+
+    fields = [
+        TechnicalPath.Field.year,
+        TechnicalPath.Field.techPathList,
+    ]
 
     sort = [
         (TechnicalPath.Field.year, -1),
     ]
 
-    result, total = query_mongo_paginate(TechnicalPath, query, None, sort, page=page_index, size=page_size)
-    for doc in result:
-        if doc.get(TechnicalPath.Field.nameId):
-            doc[TechnicalPath.Field.nameId] = name_id_to_la_id(doc[TechnicalPath.Field.nameId])
-        doc.update(enterprise_doc)
+    result, total = query_mongo_paginate(TechnicalPath, query, fields, sort, page=page_index, size=page_size)
+    enterprise_doc[TechnicalPath.Field.nameId] = name_id_to_la_id(enterprise_doc.pop(DaasEnterprise.Field._id))
 
     return 1, None, {
+        **enterprise_doc,
         'dataList': result,
         'dataCount': len(result),
         'dataPage': page_index,
