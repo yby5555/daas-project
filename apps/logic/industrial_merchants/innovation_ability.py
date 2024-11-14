@@ -165,7 +165,7 @@ def logic_technical_path(keyword, keyword_type, page_index, page_size):
 
     fields = [
         TechnicalPath.Field.year,
-        TechnicalPath.Field.techPathList,
+        TechnicalPath.Field.patentTechCategory,
     ]
 
     sort = [
