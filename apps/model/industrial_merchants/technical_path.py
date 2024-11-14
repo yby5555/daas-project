@@ -7,8 +7,8 @@ class TechnicalPath(Base):
         nameId = StringField()
         # 技术路径
         year = IntegerField()
-        techPathList = ListField(DictField({  # 技术路径列表
-            'name': StringField(),  # 技术路径分类名，subclass.name
+        patentTechCategory = ListField(DictField({  # 专利类别统计
+            'name': StringField(),  # 专利类别名，subclass.name
             'count': IntegerField(),  # 数量
         }))
     """
@@ -18,4 +18,4 @@ class TechnicalPath(Base):
         _id = '_id'
         nameId = 'nameId'  # 企业id
         year = 'year'  # 年份
-        techPathList = 'techPathList'  # 技术路径列表
+        patentTechCategory = 'patentTechCategory'  # 技术路径列表
