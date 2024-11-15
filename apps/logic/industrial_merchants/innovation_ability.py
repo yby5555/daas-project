@@ -1,6 +1,19 @@
+# -*- coding: utf-8 -*-
+"""
+    innovation_ability.py
+    ~~~~~~~
+
+
+
+    :author: YangYongKeng
+    :copyright: (c) 2024, Tungee
+    :date created: 2024-11-14
+    :python version: 3.6
+"""
 from apps.api_internal import Error, MAX_PAGE_SIZE, MAX_PAGE
 from apps.logic.industrial_merchants import validate_params_search_by_enterprise, query_mongo_paginate
 from apps.model.industrial_merchants.daas_enterprise import DaasEnterprise
+from apps.model.industrial_merchants.technical_group import TechnicalGroup
 from apps.model.industrial_merchants.technical_path import TechnicalPath
 from apps.utils.id_helper import name_id_to_la_id
 
@@ -183,3 +196,68 @@ def logic_technical_path(keyword, keyword_type, page_index, page_size):
         'dataTotal': total
     }
 
+
+@validate_params_search_by_enterprise
+def logic_technical_group(keyword, keyword_type, page_index, page_size):
+    """
+    技术族群查询
+    Args:
+        keyword:
+        keyword_type:
+        page_index:
+        page_size:
+
+    Returns:
+
+    """
+    enterprise_doc = DaasEnterprise.s_col.find_one(
+        {keyword_type: keyword},
+        [
+            DaasEnterprise.Field._id,
+            DaasEnterprise.Field.name,
+            DaasEnterprise.Field.socialCreditCode,
+            DaasEnterprise.Field.regNumber,
+            DaasEnterprise.Field.legalRepresentative,
+            DaasEnterprise.Field.regCapital,
+            DaasEnterprise.Field.foundTime,
+            DaasEnterprise.Field.address,
+        ]
+    )
+    if not enterprise_doc:
+        return 0, Error.GET_DATA_FAIL, None
+
+    query = {
+        TechnicalGroup.Field.nameId: enterprise_doc[DaasEnterprise.Field._id]
+    }
+
+    fields = [
+        TechnicalGroup.Field.mainClass,  # 专利大类
+        TechnicalGroup.Field.subClass,    # 专利小类
+        TechnicalGroup.Field.mainGroup,  # 专利大组
+        TechnicalGroup.Field.subGroup,    # 专利小组
+        TechnicalGroup.Field.patentCount,  # 专利数量
+        TechnicalGroup.Field.patentList,    # 专利列表
+    ]
+
+    sort = [
+        (TechnicalGroup.Field.mainClass + '.label', 1),
+        (TechnicalGroup.Field.subClass + '.label', 1),
+        (TechnicalGroup.Field.mainGroup + '.label', 1),
+        (TechnicalGroup.Field.subGroup + '.label', 1),
+    ]
+
+    result, total = query_mongo_paginate(TechnicalGroup, query, fields, sort, page=page_index, size=page_size)
+    for doc in result:
+        for patent in doc.get(TechnicalGroup.Field.patentList, []):
+            patent['patentId'] = '_'.join(
+                map(lambda i: name_id_to_la_id(i), patent['patentId'].split('_'))
+            )
+    enterprise_doc[TechnicalGroup.Field.nameId] = name_id_to_la_id(enterprise_doc.pop(DaasEnterprise.Field._id))
+
+    return 1, None, {
+        **enterprise_doc,
+        'dataList': result,
+        'dataCount': len(result),
+        'dataPage': page_index,
+        'dataTotal': total
+    }
