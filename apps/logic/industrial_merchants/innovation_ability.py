@@ -13,6 +13,7 @@
 from apps.api_internal import Error, MAX_PAGE_SIZE, MAX_PAGE
 from apps.logic.industrial_merchants import validate_params_search_by_enterprise, query_mongo_paginate
 from apps.model.industrial_merchants.daas_enterprise import DaasEnterprise
+from apps.model.industrial_merchants.technical_cooperation import TechnicalCooperation
 from apps.model.industrial_merchants.technical_group import TechnicalGroup
 from apps.model.industrial_merchants.technical_path import TechnicalPath
 from apps.utils.id_helper import name_id_to_la_id
@@ -253,6 +254,61 @@ def logic_technical_group(keyword, keyword_type, page_index, page_size):
                 map(lambda i: name_id_to_la_id(i), patent['patentId'].split('_'))
             )
     enterprise_doc[TechnicalGroup.Field.nameId] = name_id_to_la_id(enterprise_doc.pop(DaasEnterprise.Field._id))
+
+    return 1, None, {
+        **enterprise_doc,
+        'dataList': result,
+        'dataCount': len(result),
+        'dataPage': page_index,
+        'dataTotal': total
+    }
+
+
+@validate_params_search_by_enterprise
+def logic_technical_cooperation(keyword, keyword_type, page_index, page_size):
+    """
+    技术合作查询
+    Args:
+        keyword:
+        keyword_type:
+        page_index:
+        page_size:
+
+    Returns:
+
+    """
+    enterprise_doc = DaasEnterprise.s_col.find_one(
+        {keyword_type: keyword},
+        [
+            DaasEnterprise.Field._id,
+            DaasEnterprise.Field.name,
+            DaasEnterprise.Field.socialCreditCode,
+            DaasEnterprise.Field.regNumber,
+            DaasEnterprise.Field.legalRepresentative,
+            DaasEnterprise.Field.regCapital,
+            DaasEnterprise.Field.foundTime,
+            DaasEnterprise.Field.address,
+        ]
+    )
+    if not enterprise_doc:
+        return 0, Error.GET_DATA_FAIL, None
+
+    query = {
+        TechnicalCooperation.Field.nameId: enterprise_doc[DaasEnterprise.Field._id]
+    }
+
+    fields = [
+        TechnicalCooperation.Field.partnerId,
+        TechnicalCooperation.Field.partnerName,
+        TechnicalCooperation.Field.patentList,
+    ]
+
+    sort = [
+        (TechnicalCooperation.Field.partnerName, 1),
+    ]
+
+    result, total = query_mongo_paginate(TechnicalCooperation, query, fields, sort, page=page_index, size=page_size)
+    enterprise_doc[TechnicalCooperation.Field.nameId] = name_id_to_la_id(enterprise_doc.pop(DaasEnterprise.Field._id))
 
     return 1, None, {
         **enterprise_doc,
