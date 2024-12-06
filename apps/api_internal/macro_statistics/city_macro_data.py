@@ -1,0 +1,34 @@
+# -*- coding: utf-8 -*-
+"""
+    city_macro_data.py
+    ~~~~~~~
+    
+    
+    
+    :author: YangYongKeng
+    :copyright: (c) 2024, Tungee
+    :date created: 2024-11-30
+    :python version: 3.6
+"""
+from http import HTTPStatus
+
+from flask import Blueprint, request
+
+from apps.extensions.flask import jsonify
+from apps.logic.macro_statistics.city_macro_data import logic_base_info
+from apps.logic.permission import sign_auth
+
+api = Blueprint('city_macro_data', __name__, url_prefix='/city_macro_data')
+
+
+@api.route('/base_info')
+@sign_auth
+def base_info():
+    """城市基础信息"""
+    province = request.args.get('province')
+    city = request.args.get('city')
+
+    code, error, result = logic_base_info(province, city)
+    if code != 1:
+        return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
+    return jsonify(stat=1, data=result), HTTPStatus.OK
