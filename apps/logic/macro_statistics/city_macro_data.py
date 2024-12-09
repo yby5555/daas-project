@@ -11,7 +11,9 @@
     :python version: 3.6
 """
 from apps.api_internal import Error
+from apps.logic.industrial_merchants import query_mongo_paginate
 from apps.model.macro_statistics.city_macro_data import CityMacroData
+from apps.model.macro_statistics.yearbook import Yearbook
 
 
 def logic_base_info(province, city):
@@ -106,3 +108,70 @@ def logic_industrial_development(province, city):
         return 1, None, result
     else:
         return 0, Error.GET_DATA_FAIL, None
+
+
+def logic_economic_overview(province, city, year, page_index, page_size):
+    """
+    经济概况
+    Args:
+        province:
+        city:
+        year:
+        page_index:
+        page_size:
+
+    Returns:
+
+    """
+    if province is None and city is None:
+        return 0, Error.PARAMS_ERROR, None
+    if province and city is None:
+        query = {
+            Yearbook.Field.province: province,
+            Yearbook.Field.city: city
+        }
+    else:
+        query = {}
+        if province:
+            query[Yearbook.Field.province] = province
+        if city:
+            query[Yearbook.Field.city] = city
+
+    if year:
+        query.update({Yearbook.Field.year: year})
+
+    fields = [
+        Yearbook.Field.province,
+        Yearbook.Field.city,
+        Yearbook.Field.year,
+        Yearbook.Field.GDP,
+        Yearbook.Field.primaryIndustryPercent,
+        Yearbook.Field.secondaryIndustryPercent,
+        Yearbook.Field.tertiaryIndustryPercent,
+        Yearbook.Field.localBudgetRevenue,
+        Yearbook.Field.localBudgetExpenditure,
+        Yearbook.Field.scienceTechExpenditure,
+        Yearbook.Field.educationExpenditure,
+        Yearbook.Field.totalIndustrialOutput,
+        Yearbook.Field.scaleIndustrialOutput,
+        Yearbook.Field.industrialAddedValue,
+        Yearbook.Field.fixedAssetInvestmentRate,
+        Yearbook.Field.retailSalesConsumerGoods,
+        Yearbook.Field.retailSalesConsumerGoodsRate,
+    ]
+
+    sort = [
+        (Yearbook.Field.year, -1)
+    ]
+    result, total = query_mongo_paginate(Yearbook, query, fields, sort, page_index, page_size)
+
+    if result:
+        return 1, None, {
+            'dataList': result,
+            'dataCount': len(result),
+            'dataPage': page_index,
+            'dataTotal': total
+        }
+    else:
+        return 0, Error.GET_DATA_FAIL, None
+
