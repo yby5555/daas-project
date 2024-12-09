@@ -16,7 +16,7 @@ from flask import Blueprint, request
 
 from apps.extensions.flask import jsonify
 from apps.logic.macro_statistics.city_macro_data import logic_base_info, logic_industrial_development, \
-    logic_economic_overview
+    logic_economic_overview, logic_infrastructure
 from apps.logic.permission import sign_auth
 
 api = Blueprint('city_macro_data', __name__, url_prefix='/city_macro_data')
@@ -59,6 +59,22 @@ def economic_overview():
     page_size = request.args.get('pageSize', default=10, type=int)
 
     code, error, result = logic_economic_overview(province, city, year, page_index, page_size)
+    if code != 1:
+        return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
+    return jsonify(stat=1, data=result), HTTPStatus.OK
+
+
+@api.route('/infrastructure')
+@sign_auth
+def infrastructure():
+    """基础医疗教育"""
+    province = request.args.get('province')
+    city = request.args.get('city')
+    year = request.args.get('year', type=int)
+    page_index = request.args.get('pageIndex', default=1, type=int)
+    page_size = request.args.get('pageSize', default=10, type=int)
+
+    code, error, result = logic_infrastructure(province, city, year, page_index, page_size)
     if code != 1:
         return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
     return jsonify(stat=1, data=result), HTTPStatus.OK

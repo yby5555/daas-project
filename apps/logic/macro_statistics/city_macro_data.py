@@ -175,3 +175,62 @@ def logic_economic_overview(province, city, year, page_index, page_size):
     else:
         return 0, Error.GET_DATA_FAIL, None
 
+
+def logic_infrastructure(province, city, year, page_index, page_size):
+    """
+    基础医疗教育
+    Args:
+        province:
+        city:
+        year:
+        page_index:
+        page_size:
+
+    Returns:
+
+    """
+    if province is None and city is None:
+        return 0, Error.PARAMS_ERROR, None
+    if province and city is None:
+        query = {
+            Yearbook.Field.province: province,
+            Yearbook.Field.city: city
+        }
+    else:
+        query = {}
+        if province:
+            query[Yearbook.Field.province] = province
+        if city:
+            query[Yearbook.Field.city] = city
+
+    if year:
+        query.update({Yearbook.Field.year: year})
+
+    fields = [
+        Yearbook.Field.province,
+        Yearbook.Field.city,
+        Yearbook.Field.year,
+        Yearbook.Field.schoolData,
+        Yearbook.Field.primarySchoolData,
+        Yearbook.Field.middleSchoolData,
+        Yearbook.Field.secVocSchoolData,
+        Yearbook.Field.higherSchoolData,
+        Yearbook.Field.hospitalData,
+        Yearbook.Field.resourceData,
+    ]
+
+    sort = [
+        (Yearbook.Field.year, -1)
+    ]
+    result, total = query_mongo_paginate(Yearbook, query, fields, sort, page_index, page_size)
+
+    if result:
+        return 1, None, {
+            'dataList': result,
+            'dataCount': len(result),
+            'dataPage': page_index,
+            'dataTotal': total
+        }
+    else:
+        return 0, Error.GET_DATA_FAIL, None
+
