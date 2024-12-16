@@ -16,6 +16,7 @@ from flask import Blueprint, request
 
 from apps.api_internal import Error
 from apps.extensions import logger
+from apps.logic.api_limit import limiter
 from apps.extensions.flask import jsonify
 from apps.logic.permission import sign_auth
 from apps.logic.estate.estate import (
@@ -29,6 +30,7 @@ from apps.logic.estate.estate import (
 api = Blueprint('estate', __name__, url_prefix='/estate')
 
 
+@limiter.limit("50 per second")
 @api.route('/estate_basic_name_search', methods=['GET'])
 @sign_auth
 def estate_basic_name_search():
@@ -59,6 +61,7 @@ def estate_basic_name_search():
     return jsonify(stat=1, data=result), HTTPStatus.OK
 
 
+@limiter.limit("50 per second")
 @api.route('/estate_basic_address_search', methods=['GET'])
 @sign_auth
 def estate_basic_address_search():
@@ -87,6 +90,7 @@ def estate_basic_address_search():
     return jsonify(stat=1, data=result), HTTPStatus.OK
 
 
+@limiter.limit("50 per second")
 @api.route('/estate_basic_enterprise_search', methods=['GET'])
 @sign_auth
 def estate_basic_enterprise_search():
@@ -117,6 +121,7 @@ def estate_basic_enterprise_search():
     return jsonify(stat=1, data=result), HTTPStatus.OK
 
 
+@limiter.limit("50 per second")
 @api.route('/estate_analysis_name_search', methods=['GET'])
 @sign_auth
 def estate_analysis_name_search():
@@ -147,6 +152,7 @@ def estate_analysis_name_search():
     return jsonify(stat=1, data=result), HTTPStatus.OK
 
 
+@limiter.limit("50 per second")
 @api.route('/estate_analysis_address_search', methods=['GET'])
 @sign_auth
 def estate_analysis_address_search():
