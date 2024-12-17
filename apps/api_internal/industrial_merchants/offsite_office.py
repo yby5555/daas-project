@@ -3,6 +3,7 @@ from http import HTTPStatus
 from flask import Blueprint, request
 
 from apps.extensions.flask import jsonify
+from apps.logic.api_limit import limiter
 from apps.logic.industrial_merchants.offsite_office import logic_offsite_office_group_pagination, \
     logic_offsite_office_group_search
 from apps.logic.permission import sign_auth
@@ -11,6 +12,7 @@ api = Blueprint('offsite_office', __name__, url_prefix='/offsite_office')
 
 
 @api.route('')
+@limiter.limit("50 per second")
 @sign_auth
 def offsite_office_group():
     """
@@ -32,6 +34,7 @@ def offsite_office_group():
 
 
 @api.route('/search')
+@limiter.limit("50 per second")
 @sign_auth
 def offsite_office_group_search():
     """

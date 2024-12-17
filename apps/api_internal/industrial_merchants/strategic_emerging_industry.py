@@ -3,6 +3,7 @@ from http import HTTPStatus
 from flask import Blueprint, request, make_response
 
 from apps.extensions.flask import jsonify
+from apps.logic.api_limit import limiter
 from apps.logic.industrial_merchants.strategic_emerging_industry import logic_strategic_emerging_industry_search, \
     logic_strategic_emerging_industry_pagination
 from apps.logic.permission import sign_auth
@@ -11,6 +12,7 @@ api = Blueprint('strategic_emerging_industry', __name__, url_prefix='/strategic_
 
 
 @api.route('/search')
+@limiter.limit("50 per second")
 @sign_auth
 def strategic_emerging_industry_search():
     """战略新兴产业企业查询"""
@@ -24,6 +26,7 @@ def strategic_emerging_industry_search():
 
 
 @api.route('')
+@limiter.limit("50 per second")
 @sign_auth
 def strategic_emerging_industry():
     """战略新兴产业领域、一级产业查询"""

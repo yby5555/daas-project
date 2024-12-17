@@ -15,6 +15,7 @@ from http import HTTPStatus
 from flask import Blueprint, request
 
 from apps.extensions.flask import jsonify
+from apps.logic.api_limit import limiter
 from apps.logic.macro_statistics.city_macro_data import logic_base_info, logic_industrial_development, \
     logic_economic_overview, logic_infrastructure
 from apps.logic.permission import sign_auth
@@ -23,6 +24,7 @@ api = Blueprint('city_macro_data', __name__, url_prefix='/city_macro_data')
 
 
 @api.route('/base_info')
+@limiter.limit("50 per second")
 @sign_auth
 def base_info():
     """城市基础信息"""
@@ -36,6 +38,7 @@ def base_info():
 
 
 @api.route('/industrial_development')
+@limiter.limit("50 per second")
 @sign_auth
 def industrial_development():
     """产业发展"""
@@ -49,6 +52,7 @@ def industrial_development():
 
 
 @api.route('/economic_overview')
+@limiter.limit("50 per second")
 @sign_auth
 def economic_overview():
     """经济概况"""
@@ -65,6 +69,7 @@ def economic_overview():
 
 
 @api.route('/infrastructure')
+@limiter.limit("50 per second")
 @sign_auth
 def infrastructure():
     """基础医疗教育"""
