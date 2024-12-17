@@ -3,6 +3,7 @@ from http import HTTPStatus
 from flask import Blueprint, request, make_response
 
 from apps.extensions.flask import jsonify
+from apps.logic.api_limit import limiter
 from apps.logic.industrial_merchants.tag_info import (
     logic_ranking_list_search, logic_ranking_list_pagination,
     logic_qualification_search, logic_qualification_pagination,
@@ -16,6 +17,7 @@ api = Blueprint('tag_info', __name__, url_prefix='/tag_info')
 
 
 @api.route('/ranking_list/search')
+@limiter.limit("50 per second")
 @sign_auth
 def ranking_list_search():
     """企业榜单查询"""
@@ -31,6 +33,7 @@ def ranking_list_search():
 
 
 @api.route('/ranking_list')
+@limiter.limit("50 per second")
 @sign_auth
 def ranking_list():
     """榜单类型&年份查询"""
@@ -46,6 +49,7 @@ def ranking_list():
 
 
 @api.route('/qualification/search')
+@limiter.limit("50 per second")
 @sign_auth
 def qualification_search():
     """企业资质"""
@@ -61,6 +65,7 @@ def qualification_search():
 
 
 @api.route('/qualification')
+@limiter.limit("50 per second")
 @sign_auth
 def qualification():
     """企业资质"""
@@ -78,6 +83,7 @@ def qualification():
 
 
 @api.route('/enterprise_scale')
+@limiter.limit("50 per second")
 @sign_auth
 def enterprise_scale():
     """企业规模"""
@@ -98,6 +104,7 @@ def enterprise_scale():
 
 
 @api.route('/enterprise_scale/search')
+@limiter.limit("50 per second")
 @sign_auth
 def enterprise_scale_search():
     """企业规模"""
@@ -111,6 +118,7 @@ def enterprise_scale_search():
 
 
 @api.route('/merchants_tags/<string:tag>')
+@limiter.limit("50 per second")
 @sign_auth
 def merchants_tags(tag):
     """商机指标"""
@@ -124,6 +132,7 @@ def merchants_tags(tag):
 
 
 @api.route('/merchants_tags/search')
+@limiter.limit("50 per second")
 @sign_auth
 def merchants_tags_search():
     """企业商机指标搜索"""

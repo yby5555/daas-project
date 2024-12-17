@@ -3,6 +3,7 @@ from http import HTTPStatus
 from flask import Blueprint, request
 
 from apps.extensions.flask import jsonify
+from apps.logic.api_limit import limiter
 from apps.logic.industrial_merchants.high_potential import logic_high_potential_group_pagination, \
     logic_high_potential_group_search
 from apps.logic.permission import sign_auth
@@ -11,6 +12,7 @@ api = Blueprint('high_potential', __name__, url_prefix='/high_potential')
 
 
 @api.route('/<potential_tag>')
+@limiter.limit("50 per second")
 @sign_auth
 def high_potential_group(potential_tag):
     """高潜客群查询"""
@@ -29,6 +31,7 @@ def high_potential_group(potential_tag):
 
 
 @api.route('/search')
+@limiter.limit("50 per second")
 @sign_auth
 def high_potential_group_search():
     """高潜客群企业搜索"""

@@ -15,6 +15,7 @@ from http import HTTPStatus
 from flask import Blueprint, request
 
 from apps.extensions.flask import jsonify
+from apps.logic.api_limit import limiter
 from apps.logic.industrial_merchants.innovation_ability import logic_merchants_metrics_search, \
     logic_merchants_metrics_pagination, logic_technical_path, logic_technical_group, logic_technical_cooperation, \
     logic_technical_transfer, logic_technical_assigned
@@ -24,6 +25,7 @@ api = Blueprint('innovation_ability', __name__, url_prefix='/innovation_ability'
 
 
 @api.route('/merchants_metrics/search')
+@limiter.limit("50 per second")
 @sign_auth
 def merchants_metrics_search():
     """
@@ -41,6 +43,7 @@ def merchants_metrics_search():
 
 
 @api.route('/merchants_metrics')
+@limiter.limit("50 per second")
 @sign_auth
 def merchants_metrics():
     """
@@ -74,6 +77,7 @@ def merchants_metrics():
 
 
 @api.route('/technical_path')
+@limiter.limit("50 per second")
 @sign_auth
 def technical_path():
     """
@@ -95,6 +99,7 @@ def technical_path():
 
 
 @api.route('/technical_group')
+@limiter.limit("50 per second")
 @sign_auth
 def technical_group():
     """
@@ -116,6 +121,7 @@ def technical_group():
 
 
 @api.route('/technical_cooperation')
+@limiter.limit("50 per second")
 @sign_auth
 def technical_cooperation():
     """
@@ -137,6 +143,7 @@ def technical_cooperation():
 
 
 @api.route('/technical_transfer')
+@limiter.limit("50 per second")
 @sign_auth
 def technical_transfer():
     """
@@ -158,6 +165,7 @@ def technical_transfer():
 
 
 @api.route('/technical_assigned')
+@limiter.limit("50 per second")
 @sign_auth
 def technical_assigned():
     """
