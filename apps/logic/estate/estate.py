@@ -70,7 +70,7 @@ def logic_estate_search(keyword, address, property_type, page_index, page_size):
     """
     # 验证查询参数
     try:
-        assert keyword
+        assert (keyword or address)
     except AssertionError:
         return 0, Error.PARAMS_ERROR, None
 
@@ -80,13 +80,16 @@ def logic_estate_search(keyword, address, property_type, page_index, page_size):
     except (AssertionError, TypeError):
         return 0, Error.PARAMS_ERROR, None
 
+    search_query = {}
     # 模糊搜索条件
-    search_query = {
-        "$or": [
-            {Estate.Field.estateName: {"$regex": keyword, "$options": "i"}},
-            {Estate.Field.estateAliasName: {"$regex": keyword, "$options": "i"}}
-        ]
-    }
+    if keyword:
+        search_query.update({
+            "$or": [
+                {Estate.Field.estateName: {"$regex": keyword, "$options": "i"}},
+                {Estate.Field.estateAliasName: {"$regex": keyword, "$options": "i"}}
+            ]
+        })
+
     if address:
         address_parts = address.split(',')
         if len(address_parts) == 1:
@@ -104,6 +107,88 @@ def logic_estate_search(keyword, address, property_type, page_index, page_size):
         search_query.update(
             {Estate.Field.estatePropertyType: property_type}
         )
+
+    # 导出字段
+    fields = [
+        Estate.Field.estateName,
+        Estate.Field.estateAliasName,
+        Estate.Field.estateAddress,
+        Estate.Field.estatePropertyType,
+        Estate.Field.estateEnterpriseCount,
+    ]
+
+    total, result_list = common_estate_search(Estate, search_query, page_index, page_size, fields)
+    if result_list:
+        return 1, None, {
+            'dataList': result_list,
+            'dataCount': len(result_list),
+            'dataTotal': total
+        }
+
+    return 0, Error.GET_DATA_FAIL, None
+
+
+def enterprise_id_search(search_query):
+    """
+    企业id搜索
+    Args:
+        search_query:
+
+    Returns:
+    """
+    ent_id = (DaasEnterprise.s_col.find_one(search_query, []) or {}).get(DaasEnterprise.Field._id)
+    return ent_id
+
+
+def logic_estate_enterprise_search(keyword, keyword_type, address, page_index, page_size):
+    """
+    企业检索楼盘
+    Args:
+        keyword:
+        keyword_type:
+        address:
+        page_index:
+        page_size:
+
+    Returns:
+    """
+    try:
+        assert keyword
+        assert keyword_type in [
+            'nameId',
+            DaasEnterprise.Field.name,
+            DaasEnterprise.Field.socialCreditCode,
+            DaasEnterprise.Field.regNumber,
+        ]
+    except AssertionError:
+        return 0, Error.PARAMS_ERROR, None
+
+    # 验证翻页参数
+    try:
+        assert page_index > 0 and page_size <= MAX_PAGE_SIZE
+    except (AssertionError, TypeError):
+        return 0, Error.PARAMS_ERROR, None
+
+    # nameId转换
+    try:
+        if keyword_type == 'nameId':
+            keyword = la_id_to_name_id(keyword)
+    except:
+        return 0, Error.PARAMS_ERROR, None
+
+    # 获取企业nameId
+    if keyword_type == 'nameId':
+        name_id = keyword
+    else:
+        name_id = enterprise_id_search({keyword_type: keyword})
+
+    if not name_id:
+        return 0, Error.GET_DATA_FAIL, None
+
+    # 搜索条件
+    search_query = {
+        Estate.Field.estateEnterpriseIds: name_id
+    }
 
     # 导出字段
     fields = [
