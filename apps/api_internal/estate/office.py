@@ -24,7 +24,7 @@ from apps.logic.estate.office import (
     logic_office_search,
 )
 
-api = Blueprint('office', __name__, url_prefix='/estate')
+api = Blueprint('office', __name__, url_prefix='/office')
 
 
 @limiter.limit("50 per second")
