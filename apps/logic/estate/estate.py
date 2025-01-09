@@ -108,6 +108,8 @@ def logic_estate_search(keyword, address, property_type, page_index, page_size):
             {Estate.Field.estatePropertyType: property_type}
         )
 
+    if not search_query:
+        return 0, Error.PARAMS_ERROR, None
     # 导出字段
     fields = [
         Estate.Field.estateName,

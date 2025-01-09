@@ -14,6 +14,7 @@
 from apps.api_internal import Error, MAX_PAGE_SIZE
 from apps.utils.id_helper import la_id_to_name_id, name_id_to_la_id
 from apps.model.estate.office import Office
+from apps.model.estate.office_stats import OfficeStats
 from apps.model.industrial_merchants.daas_enterprise import DaasEnterprise
 
 
@@ -74,7 +75,7 @@ def enterprise_id_search(search_query):
 
 def logic_office_search(keyword, keyword_type, page_index, page_size):
     """
-    检索办公地
+    检索办公地址
     Args:
         keyword:
         keyword_type:
@@ -133,6 +134,72 @@ def logic_office_search(keyword, keyword_type, page_index, page_size):
     ]
 
     total, result_list = common_office_search(Office, search_query, page_index, page_size, fields)
+    if result_list:
+        return 1, None, {
+            'dataList': result_list,
+            'dataCount': len(result_list),
+            'dataTotal': total
+        }
+
+    return 0, Error.GET_DATA_FAIL, None
+
+
+def logic_enterprise_office_stats(keyword, keyword_type, page_index, page_size):
+    """
+    企业办公地址统计
+    Args:
+        keyword:
+        keyword_type:
+        page_index:
+        page_size:
+
+    Returns:
+    """
+    # 验证查询参数
+    try:
+        assert keyword
+        assert keyword_type in [
+            'nameId',
+            DaasEnterprise.Field.name,
+            DaasEnterprise.Field.socialCreditCode,
+            DaasEnterprise.Field.regNumber,
+        ]
+    except AssertionError:
+        return 0, Error.PARAMS_ERROR, None
+
+    # 验证翻页参数
+    try:
+        assert page_index > 0 and page_size <= MAX_PAGE_SIZE
+    except (AssertionError, TypeError):
+        return 0, Error.PARAMS_ERROR, None
+
+    # nameId转换
+    try:
+        if keyword_type == 'nameId':
+            keyword = la_id_to_name_id(keyword)
+    except:
+        return 0, Error.PARAMS_ERROR, None
+
+    # 获取企业nameId
+    if keyword_type == 'nameId':
+        name_id = keyword
+    else:
+        name_id = enterprise_id_search({keyword_type: keyword})
+
+    if not name_id:
+        return 0, Error.GET_DATA_FAIL, None
+
+    # 搜索条件
+    search_query = {
+        OfficeStats.Field._id: name_id
+    }
+
+    # 导出字段
+    fields = [
+        OfficeStats.Field.officeCityStats
+    ]
+
+    total, result_list = common_office_search(OfficeStats, search_query, page_index, page_size, fields)
     if result_list:
         return 1, None, {
             'dataList': result_list,

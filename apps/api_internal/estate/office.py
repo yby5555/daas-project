@@ -22,6 +22,7 @@ from apps.extensions.flask import jsonify
 from apps.logic.permission import sign_auth
 from apps.logic.estate.office import (
     logic_office_search,
+    logic_enterprise_office_stats
 )
 
 api = Blueprint('office', __name__, url_prefix='/office')
@@ -32,7 +33,7 @@ api = Blueprint('office', __name__, url_prefix='/office')
 @sign_auth
 def office_search():
     """
-    ## 楼盘检索
+    ## 办公地址检索
 
         GET `/internal_api/daas/estate/office/office_search`
 
@@ -52,6 +53,36 @@ def office_search():
     page_index = request.args.get('pageIndex', default=1, type=int)
     page_size = request.args.get('pageSize', default=10, type=int)
     code, error, result = logic_office_search(keyword, keyword_type, page_index, page_size)
+    if code != 1:
+        return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
+    return jsonify(stat=1, data=result), HTTPStatus.OK
+
+
+@limiter.limit("50 per second")
+@api.route('/enterprise_office_stats', methods=['GET'])
+@sign_auth
+def enterprise_office_stats():
+    """
+    ## 企业办公地址统计
+
+        GET `/internal_api/daas/estate/office/enterprise_office_stats`
+
+    Params:
+    * `matchKeyword`
+    * `keywordType`
+    * `pageIndex`
+    * `pageSize`
+
+    Returns:
+    * `value`
+
+    ---
+    """
+    keyword = request.args.get('matchKeyword')
+    keyword_type = request.args.get('keywordType', default='name')
+    page_index = request.args.get('pageIndex', default=1, type=int)
+    page_size = request.args.get('pageSize', default=10, type=int)
+    code, error, result = logic_enterprise_office_stats(keyword, keyword_type, page_index, page_size)
     if code != 1:
         return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
     return jsonify(stat=1, data=result), HTTPStatus.OK
