@@ -57,7 +57,6 @@ def common_office_search(model, search_query, page_index, page_size, fields):
     cursor = model.s_col.find(search_query, fields)
     total = model.s_col.count_documents(search_query)
     result_list = list(cursor.skip(skip).limit(page_size))
-    result_list = common_office_handle(result_list)
     return total, result_list
 
 
@@ -134,6 +133,7 @@ def logic_office_search(keyword, keyword_type, page_index, page_size):
     ]
 
     total, result_list = common_office_search(Office, search_query, page_index, page_size, fields)
+    result_list = common_office_handle(result_list)
     if result_list:
         return 1, None, {
             'dataList': result_list,
@@ -201,9 +201,13 @@ def logic_enterprise_office_stats(keyword, keyword_type, page_index, page_size):
 
     total, result_list = common_office_search(OfficeStats, search_query, page_index, page_size, fields)
     if result_list:
+        new_result_list = []
+        for result in result_list:
+            result[Office.Field._id] = name_id_to_la_id(result[Office.Field._id])
+            new_result_list.append(result)
         return 1, None, {
-            'dataList': result_list,
-            'dataCount': len(result_list),
+            'dataList': new_result_list,
+            'dataCount': len(new_result_list),
             'dataTotal': total
         }
 
