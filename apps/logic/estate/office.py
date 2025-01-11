@@ -269,6 +269,7 @@ def logic_settle_in_enterprise(keyword, page_index, page_size):
 
     total, result_list = common_office_search(Office, search_query, page_index, page_size, fields)
     if result_list:
+        result_list = common_office_handle(result_list)
         result_list = handle_settle_in_enterprise(result_list)
         return 1, None, {
             'dataList': result_list,
