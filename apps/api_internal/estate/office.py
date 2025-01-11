@@ -22,7 +22,8 @@ from apps.extensions.flask import jsonify
 from apps.logic.permission import sign_auth
 from apps.logic.estate.office import (
     logic_office_search,
-    logic_enterprise_office_stats
+    logic_enterprise_office_stats,
+    logic_settle_in_enterprise
 )
 
 api = Blueprint('office', __name__, url_prefix='/office')
