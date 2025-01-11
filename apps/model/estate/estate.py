@@ -66,6 +66,62 @@ class Estate(Base):
     * `estateCoords` (dict) - 电子围栏
         * `gridType` (str) 电子围栏类型-polygon/multipolygon
         * `coords` (list of list of list of list of float) 坐标点
+
+    * `estateEnterpriseSettleInByEnterpriseCount` (int) - 工商注册入驻企业数量
+    * `estateEnterpriseSettleInByOfficeAddressCount` (int) - 办公地址入企业数量
+    * `estateEnterpriseStaffGrowthGrade` (list of dict) - 人员增长评级
+        * `type` (str) 评级-S/A
+        * `count` (int) 企业数量
+    * `estateEnterpriseLocationMotivationGrade` (list of dict) - 迁址动力评级
+        * `type` (str) 评级-S/A
+        * `count` (int) 企业数量
+    * `estateAbnormalOperationEnterpriseCount` (int) - 非正常经营企业数量
+    * `estateActiveEnterpriseStats` (dict) - 入驻企业活跃分布统计
+        * `enterpriseCount` (int) 注册入驻企业
+        * `officeAddressCount` (int) 办公地址企业
+    * `estateOpenEnterpriseStats` (dict) - 入驻企业现存分布统计
+        * `enterpriseCount` (int) 注册入驻企业
+        * `officeAddressCount` (int) 办公地址企业
+    * `estateTopIndustriesDistributionStats` (list of dict) - 入驻企业一级行业分布统计
+        * `type` (str) 类型
+        * `enterpriseCount` (int) 注册入驻企业
+        * `officeAddressCount` (int) 办公地址企业
+    * `estateListEnterpriseStats` (list of dict) - 入驻企业榜单类型分布统计
+        * `type` (str) 类型
+        * `enterpriseCount` (int) 注册入驻企业
+        * `officeAddressCount` (int) 办公地址企业
+    * `estateRegCapitalDistributionStats` (list of dict) - 入驻企注册资本分布统计
+        * `type` (str) 类型
+        * `enterpriseCount` (int) 注册入驻企业
+        * `officeAddressCount` (int) 办公地址企业
+    * `estateRegDurationDistributionStats` (list of dict) - 入驻企业注册时长分布统计
+        * `type` (str) 类型
+        * `enterpriseCount` (int) 注册入驻企业
+        * `officeAddressCount` (int) 办公地址企业
+    * `estateChangeStat` (list of dict) - 迁移趋势分析
+        * `year` (str) 年份
+        * `foundCount` (int) 新增企业数
+        * `settleInCount` (int) 迁入企业数
+        * `moveOutCount` (int) 迁出企业数
+        * `lossCount` (int) 灭失企业数
+    * `estateEnterpriseMoveOutDestinationStats` (list of dict) - 迁出去向统计
+        * `date` (str) 日期
+        * `address` (dict) 地址
+            * `province` (str) 省
+            * `city` (str) 市
+            * `district` (str) 区
+            * `value` (str)
+        * `estateName` (str) 楼盘名称
+    * `estateEnterpriseSettleInSourceStats` (list of dict) - 迁入来源统计
+        * `date` (str) 日期
+        * `address` (dict) 地址
+            * `province` (str) 省
+            * `city` (str) 市
+            * `district` (str) 区
+            * `value` (str)
+        * `estateName` (str) 楼盘名称
+    * `estateEnterpriseActiveCount` (int) - 注册地址入驻企业活跃数量
+    * `estateOfficeAddressActiveCount` (int) - 办公地址入驻企业活跃数量
     """
 
     COL_NAME = 'daas_estate'
@@ -91,3 +147,20 @@ class Estate(Base):
         estateLngAndLat = 'estateLngAndLat'
         estateCoords = 'estateCoords'
         estateEnterpriseIds = 'estateEnterpriseIds'
+
+        estateEnterpriseSettleInByEnterpriseCount = 'estateEnterpriseSettleInByEnterpriseCount'
+        estateEnterpriseSettleInByOfficeAddressCount = 'estateEnterpriseSettleInByOfficeAddressCount'
+        estateEnterpriseStaffGrowthGrade = 'estateEnterpriseStaffGrowthGrade'
+        estateEnterpriseLocationMotivationGrade = 'estateEnterpriseLocationMotivationGrade'
+        estateAbnormalOperationEnterpriseCount = 'estateAbnormalOperationEnterpriseCount'
+        estateActiveEnterpriseStats = 'estateActiveEnterpriseStats'
+        estateOpenEnterpriseStats = 'estateOpenEnterpriseStats'
+        estateTopIndustriesDistributionStats = 'estateTopIndustriesDistributionStats'
+        estateListEnterpriseStats = 'estateListEnterpriseStats'
+        estateRegCapitalDistributionStats = 'estateRegCapitalDistributionStats'
+        estateRegDurationDistributionStats = 'estateRegDurationDistributionStats'
+        estateChangeStat = 'estateChangeStat'
+        estateEnterpriseMoveOutDestinationStats = 'estateEnterpriseMoveOutDestinationStats'
+        estateEnterpriseSettleInSourceStats = 'estateEnterpriseSettleInSourceStats'
+        estateEnterpriseActiveCount = 'estateEnterpriseActiveCount'
+        estateOfficeAddressActiveCount = 'estateOfficeAddressActiveCount'

@@ -86,3 +86,32 @@ def enterprise_office_stats():
     if code != 1:
         return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
     return jsonify(stat=1, data=result), HTTPStatus.OK
+
+
+@limiter.limit("50 per second")
+@api.route('/settle_in_enterprise', methods=['GET'])
+@sign_auth
+def settle_in_enterprise():
+    """
+    ## 入驻企业
+
+        GET `/internal_api/daas/estate/office/settle_in_enterprise`
+
+    Params:
+    * `matchKeyword`
+    * `keywordType`
+    * `pageIndex`
+    * `pageSize`
+
+    Returns:
+    * `value`
+
+    ---
+    """
+    keyword = request.args.get('matchKeyword')
+    page_index = request.args.get('pageIndex', default=1, type=int)
+    page_size = request.args.get('pageSize', default=10, type=int)
+    code, error, result = logic_settle_in_enterprise(keyword, page_index, page_size)
+    if code != 1:
+        return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
+    return jsonify(stat=1, data=result), HTTPStatus.OK

@@ -128,3 +128,184 @@ def logic_estate_search(keyword, address, property_type, page_index, page_size):
         }
 
     return 0, Error.GET_DATA_FAIL, None
+
+
+def logic_estate_basic(keyword):
+    """
+    楼盘基础数据
+    Args:
+        keyword:
+
+    Returns:
+    """
+    # 验证查询参数
+    try:
+        assert keyword
+        keyword = la_id_to_name_id(keyword)
+    except AssertionError:
+        return 0, Error.PARAMS_ERROR, None
+
+    search_query = {Estate.Field._id: keyword}
+
+    # 导出字段
+    fields = [
+        Estate.Field.estateName,
+        Estate.Field.estateDeveloper,
+        Estate.Field.estatePropertyEnterprise,
+        Estate.Field.estateBusinessCircle,
+        Estate.Field.estateBuildingArea,
+        Estate.Field.estateCompletionTime,
+        Estate.Field.estateTotalLayer,
+        Estate.Field.estateParkingSpace,
+        Estate.Field.estatePropertyCosts,
+        Estate.Field.estateLiftQuantity,
+        Estate.Field.estateAverageRentPrice,
+        Estate.Field.estateRentAreaRange,
+    ]
+
+    total, result_list = common_estate_search(Estate, search_query, 1, 1, fields)
+    if result_list:
+        return 1, None, result_list[0]
+
+    return 0, Error.GET_DATA_FAIL, None
+
+
+def logic_estate_coords(keyword):
+    """
+    楼盘电子围栏
+    Args:
+        keyword:
+
+    Returns:
+    """
+    # 验证查询参数
+    try:
+        assert keyword
+        keyword = la_id_to_name_id(keyword)
+    except AssertionError:
+        return 0, Error.PARAMS_ERROR, None
+
+    search_query = {Estate.Field._id: keyword}
+
+    # 导出字段
+    fields = [
+        Estate.Field.estateCoords,
+        Estate.Field.estateLngAndLat,
+    ]
+
+    total, result_list = common_estate_search(Estate, search_query, 1, 1, fields)
+    if result_list:
+        return 1, None, result_list[0]
+
+    return 0, Error.GET_DATA_FAIL, None
+
+
+def logic_estate_enterprise_distribution(keyword):
+    """
+    楼盘企业分布
+    Args:
+        keyword:
+
+    Returns:
+    """
+    # 验证查询参数
+    try:
+        assert keyword
+        keyword = la_id_to_name_id(keyword)
+    except AssertionError:
+        return 0, Error.PARAMS_ERROR, None
+
+    search_query = {Estate.Field._id: keyword}
+
+    # 导出字段
+    fields = [
+        Estate.Field.estateTopIndustriesDistributionStats,
+        Estate.Field.estateListEnterpriseStats,
+        Estate.Field.estateRegCapitalDistributionStats,
+        Estate.Field.estateRegDurationDistributionStats,
+    ]
+
+    total, result_list = common_estate_search(Estate, search_query, 1, 1, fields)
+    if result_list:
+        return 1, None, result_list[0]
+
+    return 0, Error.GET_DATA_FAIL, None
+
+
+def handle_estate_active_enterprise_stats(doc):
+    """
+    处理楼盘活跃企业统计
+    Args:
+        doc:
+
+    Returns:
+    """
+    estate_active_enterprise_stats = doc.pop(Estate.Field.estateActiveEnterpriseStats, {})
+    doc[Estate.Field.estateEnterpriseActiveCount] = estate_active_enterprise_stats.get('enterpriseCount') or 0
+    doc[Estate.Field.estateOfficeAddressActiveCount] = estate_active_enterprise_stats.get('officeAddressCount') or 0
+
+    return doc
+
+
+def logic_estate_enterprise_settle_in_stats(keyword):
+    """
+    楼盘企业入驻统计
+    Args:
+        keyword:
+
+    Returns:
+    """
+    # 验证查询参数
+    try:
+        assert keyword
+        keyword = la_id_to_name_id(keyword)
+    except AssertionError:
+        return 0, Error.PARAMS_ERROR, None
+
+    search_query = {Estate.Field._id: keyword}
+
+    # 导出字段
+    fields = [
+        Estate.Field.estateEnterpriseCount,
+        Estate.Field.estateEnterpriseSettleInByEnterpriseCount,
+        Estate.Field.estateEnterpriseSettleInByOfficeAddressCount,
+        Estate.Field.estateAbnormalOperationEnterpriseCount,
+        Estate.Field.estateActiveEnterpriseStats,
+    ]
+
+    total, result_list = common_estate_search(Estate, search_query, 1, 1, fields)
+    if result_list:
+        result = result_list[0]
+        result = handle_estate_active_enterprise_stats(result)
+        return 1, None, result
+
+    return 0, Error.GET_DATA_FAIL, None
+
+
+def logic_estate_yearbook(keyword):
+    """
+    楼盘年鉴
+    Args:
+        keyword:
+
+    Returns:
+    """
+    # 验证查询参数
+    try:
+        assert keyword
+        keyword = la_id_to_name_id(keyword)
+    except AssertionError:
+        return 0, Error.PARAMS_ERROR, None
+
+    search_query = {Estate.Field._id: keyword}
+
+    # 导出字段
+    fields = [
+        Estate.Field.estateChangeStat,
+    ]
+
+    total, result_list = common_estate_search(Estate, search_query, 1, 1, fields)
+    if result_list:
+        return 1, None, result_list[0]
+
+    return 0, Error.GET_DATA_FAIL, None

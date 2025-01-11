@@ -212,3 +212,68 @@ def logic_enterprise_office_stats(keyword, keyword_type, page_index, page_size):
         }
 
     return 0, Error.GET_DATA_FAIL, None
+
+
+def handle_settle_in_enterprise(results):
+    """
+    楼盘年鉴
+    Args:
+        results:
+    Returns:
+    """
+    for result in results:
+        name_id = result[Office.Field.nameId]
+        ent_doc = DaasEnterprise.s_col.find_one({'_id': name_id}, [
+            DaasEnterprise.Field.name,
+            DaasEnterprise.Field.address,
+        ])
+        ent_doc.pop('_id')
+        if ent_doc.get(DaasEnterprise.Field.address):
+            ent_doc['regAddress'] = ent_doc.pop(DaasEnterprise.Field.address)
+        result.update(ent_doc)
+
+    return results
+
+
+def logic_settle_in_enterprise(keyword, page_index, page_size):
+    """
+    楼盘年鉴
+    Args:
+        keyword:
+        page_index:
+        page_size:
+
+    Returns:
+    """
+    # 验证查询参数
+    try:
+        assert keyword
+        keyword = la_id_to_name_id(keyword)
+    except AssertionError:
+        return 0, Error.PARAMS_ERROR, None
+    # 验证翻页参数
+    try:
+        assert page_index > 0 and page_size <= MAX_PAGE_SIZE
+    except (AssertionError, TypeError):
+        return 0, Error.PARAMS_ERROR, None
+
+    search_query = {Office.Field.estateId: keyword}
+
+    # 导出字段
+    fields = [
+        Office.Field.nameId,
+        Office.Field.officeAddress,
+        Office.Field.officeSettleType,
+        Office.Field.officeSourceType,
+    ]
+
+    total, result_list = common_office_search(Office, search_query, page_index, page_size, fields)
+    if result_list:
+
+        return 1, None, {
+            'dataList': result_list,
+            'dataCount': len(result_list),
+            'dataTotal': total
+        }
+
+    return 0, Error.GET_DATA_FAIL, None
