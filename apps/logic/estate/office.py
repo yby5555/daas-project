@@ -227,10 +227,11 @@ def handle_settle_in_enterprise(results):
             DaasEnterprise.Field.name,
             DaasEnterprise.Field.address,
         ])
-        ent_doc.pop('_id')
-        if ent_doc.get(DaasEnterprise.Field.address):
-            ent_doc['regAddress'] = ent_doc.pop(DaasEnterprise.Field.address)
-        result.update(ent_doc)
+        if ent_doc:
+            ent_doc.pop('_id')
+            if ent_doc.get(DaasEnterprise.Field.address):
+                ent_doc['regAddress'] = ent_doc.pop(DaasEnterprise.Field.address)
+            result.update(ent_doc)
 
     return results
 
