@@ -72,12 +72,13 @@ def enterprise_id_search(search_query):
     return ent_id
 
 
-def logic_office_search(keyword, keyword_type, page_index, page_size):
+def logic_office_search(keyword, keyword_type, address, page_index, page_size):
     """
     检索办公地址
     Args:
         keyword:
         keyword_type:
+        address:
         page_index:
         page_size:
 
@@ -121,6 +122,20 @@ def logic_office_search(keyword, keyword_type, page_index, page_size):
     search_query = {
         Office.Field.nameId: name_id
     }
+
+    if address:
+        address_parts = address.split(',')
+        if len(address_parts) == 1:
+            search_query.update(
+                {'officeAddress.province': address_parts[0]}
+            )
+        elif len(address_parts) == 2:
+            search_query.update(
+                {
+                    'officeAddress.province': address_parts[0],
+                    'officeAddress.city': address_parts[1],
+                }
+            )
 
     # 导出字段
     fields = [
@@ -201,15 +216,9 @@ def logic_enterprise_office_stats(keyword, keyword_type, page_index, page_size):
 
     total, result_list = common_office_search(OfficeStats, search_query, page_index, page_size, fields)
     if result_list:
-        new_result_list = []
-        for result in result_list:
-            result[Office.Field._id] = name_id_to_la_id(result[Office.Field._id])
-            new_result_list.append(result)
-        return 1, None, {
-            'dataList': new_result_list,
-            'dataCount': len(new_result_list),
-            'dataTotal': total
-        }
+        result = result_list[0]
+        result[Office.Field._id] = name_id_to_la_id(result[Office.Field._id])
+        return 1, None, result
 
     return 0, Error.GET_DATA_FAIL, None
 
@@ -229,7 +238,7 @@ def handle_settle_in_enterprise(results):
         ])
         if ent_doc:
             ent_doc.pop('_id')
-            if ent_doc.get(DaasEnterprise.Field.address):
+            if ent_doc.get(DaasEnterprise.Field.address) and ent_doc.get(Office.Field.officeSettleType) == '办公地址入驻':
                 ent_doc['regAddress'] = ent_doc.pop(DaasEnterprise.Field.address)
             result.update(ent_doc)
 
