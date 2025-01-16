@@ -230,6 +230,7 @@ def handle_settle_in_enterprise(results):
         results:
     Returns:
     """
+    new_results = []
     for result in results:
         name_id = result[Office.Field.nameId]
         ent_doc = DaasEnterprise.s_col.find_one({'_id': name_id}, [
@@ -238,11 +239,13 @@ def handle_settle_in_enterprise(results):
         ])
         if ent_doc:
             ent_doc.pop('_id')
-            if ent_doc.get(DaasEnterprise.Field.address) and ent_doc.get(Office.Field.officeSettleType) == '办公地址入驻':
-                ent_doc['regAddress'] = ent_doc.pop(DaasEnterprise.Field.address)
+            address = ent_doc.pop(DaasEnterprise.Field.address, None)
+            if address and result.get(Office.Field.officeSettleType) == '办公地址入驻':
+                ent_doc['regAddress'] = address
             result.update(ent_doc)
+        new_results.append(result)
 
-    return results
+    return new_results
 
 
 def logic_settle_in_enterprise(keyword, page_index, page_size):
@@ -279,8 +282,8 @@ def logic_settle_in_enterprise(keyword, page_index, page_size):
 
     total, result_list = common_office_search(Office, search_query, page_index, page_size, fields)
     if result_list:
-        result_list = common_office_handle(result_list)
         result_list = handle_settle_in_enterprise(result_list)
+        result_list = common_office_handle(result_list)
         return 1, None, {
             'dataList': result_list,
             'dataCount': len(result_list),
