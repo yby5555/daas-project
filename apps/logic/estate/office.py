@@ -242,7 +242,7 @@ def handle_settle_in_enterprise(results):
             if ent_doc.get(DaasEnterprise.Field.address) and result.get(Office.Field.officeSettleType) == '办公地址入驻':
                 ent_doc['regAddress'] = ent_doc.pop(DaasEnterprise.Field.address)
             result.update(ent_doc)
-            new_results.append(result)
+        new_results.append(result)
 
     return new_results
 
