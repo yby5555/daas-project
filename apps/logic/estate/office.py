@@ -238,7 +238,7 @@ def handle_settle_in_enterprise(results):
         ])
         if ent_doc:
             ent_doc.pop('_id')
-            if ent_doc.get(DaasEnterprise.Field.address) and ent_doc.get(Office.Field.officeSettleType) == '办公地址入驻':
+            if ent_doc.get(DaasEnterprise.Field.address) and result.get(Office.Field.officeSettleType) == '办公地址入驻':
                 ent_doc['regAddress'] = ent_doc.pop(DaasEnterprise.Field.address)
             result.update(ent_doc)
 
