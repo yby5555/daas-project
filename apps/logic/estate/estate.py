@@ -150,6 +150,10 @@ def logic_estate_basic(keyword):
     # 导出字段
     fields = [
         Estate.Field.estateName,
+        Estate.Field.estateAliasName,
+        Estate.Field.estateAddress,
+        Estate.Field.estatePropertyType,
+        Estate.Field.estateEnterpriseCount,
         Estate.Field.estateDeveloper,
         Estate.Field.estatePropertyEnterprise,
         Estate.Field.estateBusinessCircle,
