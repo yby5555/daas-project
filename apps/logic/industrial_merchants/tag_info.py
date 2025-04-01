@@ -208,6 +208,68 @@ def logic_qualification_pagination(qualification_class, qualification_type, publ
     }
 
 
+@validate_params_search_by_enterprise
+def logic_enterprise_qualification_search(keyword, keyword_type):
+    """
+    企业榜单资质查询
+    Args:
+        keyword:
+        keyword_type:
+
+    Returns:
+
+    """
+    fields = [
+        DaasEnterprise.Field._id,
+        DaasEnterprise.Field.name,
+        DaasEnterprise.Field.socialCreditCode,
+        DaasEnterprise.Field.regNumber,
+        # 资质标签
+        DaasEnterprise.Field.qualificationTagList,
+        DaasEnterprise.Field.isHighTechEnterprise,
+        DaasEnterprise.Field.highTechIndustryList,
+        DaasEnterprise.Field.isInnovativeSMEnterprise,
+        DaasEnterprise.Field.isTechInnovationEnterprise,
+        # 榜单标签
+        DaasEnterprise.Field.isSpecializedAndNew,
+        DaasEnterprise.Field.isSpecializedAndNewGiant,
+        DaasEnterprise.Field.isUnicornEnterprise,
+        DaasEnterprise.Field.isGazelleEnterprise,
+        DaasEnterprise.Field.isTopEnterprise,
+        DaasEnterprise.Field.isTopEnterpriseChina,
+        DaasEnterprise.Field.isTopEnterpriseGlobal,
+        DaasEnterprise.Field.isManufacturing500,
+        DaasEnterprise.Field.isFactory500,
+        DaasEnterprise.Field.isPrivate500,
+        DaasEnterprise.Field.isTopEconomic500,
+        DaasEnterprise.Field.isGreenFactory,
+        DaasEnterprise.Field.isGreenProduct,
+        DaasEnterprise.Field.isManufacturingChamp,
+        DaasEnterprise.Field.isTechInnovateModel,
+        DaasEnterprise.Field.isEnterpriseTechCenter,
+        DaasEnterprise.Field.isEaglet,
+        DaasEnterprise.Field.isMakerSpace,
+        DaasEnterprise.Field.isTechnologySMEs,
+        # 榜单明细
+        DaasEnterprise.Field.f500PublishList,
+        DaasEnterprise.Field.manufacturing500PublishList,
+        DaasEnterprise.Field.factory500PublishList,
+        DaasEnterprise.Field.private500PublishList,
+        DaasEnterprise.Field.topNewEconomicPublishList
+    ]
+
+    if keyword_type == 'nameId':
+        keyword_type = DaasEnterprise.Field._id
+
+    result = DaasEnterprise.s_col.find_one({keyword_type: keyword}, fields)
+
+    if result:
+        result['nameId'] = name_id_to_la_id(result.pop(DaasEnterprise.Field._id))
+        return 1, None, result
+    else:
+        return 0, Error.GET_DATA_FAIL, None
+
+
 def logic_enterprise_scale_pagination(
         enterprise_size, is_industry, is_service, is_wholesale_retail, is_acmd_catering,
         page_index, page_size
@@ -297,6 +359,7 @@ def logic_enterprise_scale_search(keyword, keyword_type):
         DaasEnterprise.Field.name,
         DaasEnterprise.Field.socialCreditCode,
         DaasEnterprise.Field.regNumber,
+        DaasEnterprise.Field.isMicroEnterprise,
         DaasEnterprise.Field.enterpriseSize,
         DaasEnterprise.Field.isAboveScaleIndustry,
         DaasEnterprise.Field.isAboveScaleService,

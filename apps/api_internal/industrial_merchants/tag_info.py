@@ -8,7 +8,7 @@ from apps.logic.industrial_merchants.tag_info import (
     logic_ranking_list_search, logic_ranking_list_pagination,
     logic_qualification_search, logic_qualification_pagination,
     logic_enterprise_scale_pagination, logic_enterprise_scale_search,
-    logic_merchants_tags_pagination, logic_merchants_tags_search
+    logic_merchants_tags_pagination, logic_merchants_tags_search, logic_enterprise_qualification_search
 )
 from apps.logic.permission import sign_auth
 from apps.model.industrial_merchants.daas_enterprise import DaasEnterprise
@@ -77,6 +77,24 @@ def qualification():
 
     code, error, result = logic_qualification_pagination(qualification_class, qualification_type, publish_year,
                                                          page_index, page_size)
+    if code != 1:
+        return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
+    return jsonify(stat=1, data=result), HTTPStatus.OK
+
+
+@api.route('/enterprise_scale')
+@limiter.limit("50 per second")
+@sign_auth
+def enterprise_qualification_search():
+    """
+    企业榜单资质
+    Returns:
+
+    """
+    keyword = request.args.get('matchKeyword')
+    keyword_type = request.args.get('keywordType', default='name')
+
+    code, error, result = logic_enterprise_qualification_search(keyword, keyword_type)
     if code != 1:
         return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
     return jsonify(stat=1, data=result), HTTPStatus.OK
