@@ -82,7 +82,7 @@ def qualification():
     return jsonify(stat=1, data=result), HTTPStatus.OK
 
 
-@api.route('/enterprise_scale')
+@api.route('/enterprise_qualification/search')
 @limiter.limit("50 per second")
 @sign_auth
 def enterprise_qualification_search():
