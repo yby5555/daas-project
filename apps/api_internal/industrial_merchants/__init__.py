@@ -16,3 +16,6 @@ industrial_merchants_api.register_blueprint(offsite_office.api)
 
 from . import innovation_ability
 industrial_merchants_api.register_blueprint(innovation_ability.api)
+
+from . import industry_chain
+industrial_merchants_api.register_blueprint(industry_chain.api)
