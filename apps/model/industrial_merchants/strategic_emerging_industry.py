@@ -1,47 +1,60 @@
+#!/usr/bin/env python
+# -*- coding:utf-8 -*-
+"""
+    strategic_emerging_industry.py
+    ~~~~~~~~~~~~~~~~~~~~~~~
+
+
+
+    :author: MartinFang
+    :copyright: (c) 2025, Tungee
+    :date created: 2025-04-10, 15:51:52
+    :python version: 3.7
+"""
+
 from apps.model.base import Base
 
 
 class StrategicEmergingIndustry(Base):
     """
-    _id = StringField()
-    name = StringField()
-    socialCreditCode = StringField()
-    regNumber = StringField()
-    regCapital = DictField({
-        "value": FloatField(),
-        "coinType": StringField(),
-        "unit": StringField(),
-        "origin": StringField(),
-    })
-    address = DictField({
-        'value': StringField(),
-        'province': StringField(),
-        'city': StringField(),
-        'district': StringField(),
-        'subdistrict': StringField(),
-    })
-    foundTime = StringField()
-    strategicEmergingIndustry = ListField(DictField({  # 战略新兴产业链
-        "domain": StringField(),  # 新一代信息技术产业、高端装备制造产业、新材料产业、生物产业、新能源汽车产业、新能源产业、节能环保产业、数字创意产业、相关服务业等9大领域
-        "domainCode": StringField(),
-        "first": StringField(),  # 一级分类
-        "firstCode": StringField(),   # 一级分类代码
-        "second": StringField(),  # 二级分类
-        "secondCode": StringField(),   # 二级分类代码
-        "third": StringField(),  # 三级分类
-        "thirdCode": StringField(),   # 三级分类代码
-        "fourth": StringField(),  # 四级分类
-        "fourthCode": StringField(),   # 四级分类代码
-    }))
+    战略新兴产业链
+    * `_id` (str)
+    * `nameId` (str) - 企业id
+    * `name` (str) - 企业名
+    * `socialCreditCode` (str) - 统一社会信用代码
+    * `regNumber` (str) - 注册号
+    * `regCapitalValue` (float) - 注册资本金额
+    * `regCapitalCoinType` (str) - 注册资本币种
+    * `province` (str) - 省份
+    * `city` (str) - 城市
+    * `district` (str) - 区域
+    * `addressValue` (str) - 注册地址
+    * `foundTime` (str) - 成立时间
+    * `industryClassification` (str) - 产业分类
+    * `industryId` (str) - 产业链id
+    * `industryName` (str) - 产业名称
+    * `industryFirstLevel` (str) - 一级产业层级
+    * `industrySecondLevel` (str) - 二级产业层级
+    * `industryThirdLevel` (str) - 三级产业层级
     """
-    COL_NAME = 'strategic_emerging_industry'
+    COL_NAME = 'daas_strategic_emerging_industry'
 
     class Field:
         _id = '_id'
+        nameId = 'nameId'
         name = 'name'  # 企业名称
         socialCreditCode = 'socialCreditCode'  # 统一社会信用代码
         regNumber = 'regNumber'  # 注册号
-        regCapital = 'regCapital'
-        address = 'address'
+        regCapitalValue = 'regCapitalValue'
+        regCapitalCoinType = 'regCapitalCoinType'
         foundTime = 'foundTime'
-        strategicEmergingIndustry = 'strategicEmergingIndustry'
+        province = 'province'
+        city = 'city'
+        district = 'district'
+        addressValue = 'addressValue'
+        industryClassification = 'industryClassification'
+        industryId = 'industryId'
+        industryName = 'industryName'
+        industryFirstLevel = 'industryFirstLevel'
+        industrySecondLevel = 'industrySecondLevel'
+        industryThirdLevel = 'industryThirdLevel'
