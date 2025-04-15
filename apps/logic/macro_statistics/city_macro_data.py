@@ -176,35 +176,30 @@ def logic_economic_overview(province, city, year, page_index, page_size):
         return 0, Error.GET_DATA_FAIL, None
 
 
-def logic_infrastructure(province, city, year, page_index, page_size):
+def logic_infrastructure(match_keyword, keyword_type):
     """
-    基础医疗教育
+    基础建设
     Args:
-        province:
-        city:
-        year:
-        page_index:
-        page_size:
+        match_keyword:
+        keyword_type:
 
     Returns:
 
     """
-    if province is None and city is None:
+    try:
+        assert keyword_type in ['province', 'city']
+    except:
         return 0, Error.PARAMS_ERROR, None
-    if province and city is None:
+
+    if keyword_type == 'province':
         query = {
-            Yearbook.Field.province: province,
-            Yearbook.Field.city: city
+            Yearbook.Field.province: match_keyword,
+            Yearbook.Field.city: None
         }
     else:
-        query = {}
-        if province:
-            query[Yearbook.Field.province] = province
-        if city:
-            query[Yearbook.Field.city] = city
-
-    if year:
-        query.update({Yearbook.Field.year: year})
+        query = {
+            keyword_type: match_keyword,
+        }
 
     fields = [
         Yearbook.Field.province,
@@ -219,18 +214,70 @@ def logic_infrastructure(province, city, year, page_index, page_size):
         Yearbook.Field.resourceData,
     ]
 
-    sort = [
-        (Yearbook.Field.year, -1)
-    ]
-    result, total = query_mongo_paginate(Yearbook, query, fields, sort, page_index, page_size)
+    province = ''
+    city = ''
+    school_data_list = []
+    primary_school_data_list = []
+    middle_school_data_list = []
+    sec_voc_school_data_list = []
+    higher_school_data_list = []
+    hospital_data_list = []
+    resource_data_list = []
+    for doc in Yearbook.s_col.find(query, fields).sort([(Yearbook.Field.year, -1)]):
+        if doc.get(Yearbook.Field.province):
+            province = doc[Yearbook.Field.province]
+        if doc.get(Yearbook.Field.city):
+            city = doc[Yearbook.Field.city]
+        if doc.get(Yearbook.Field.schoolData):
+            school_data_list.append({
+                **doc[Yearbook.Field.schoolData],
+                Yearbook.Field.year: doc[Yearbook.Field.year]
+            })
+        if doc.get(Yearbook.Field.primarySchoolData):
+            primary_school_data_list.append({
+                **doc[Yearbook.Field.primarySchoolData],
+                Yearbook.Field.year: doc[Yearbook.Field.year]
+            })
+        if doc.get(Yearbook.Field.middleSchoolData):
+            middle_school_data_list.append({
+                **doc[Yearbook.Field.middleSchoolData],
+                Yearbook.Field.year: doc[Yearbook.Field.year]
+            })
+        if doc.get(Yearbook.Field.secVocSchoolData):
+            sec_voc_school_data_list.append({
+                **doc[Yearbook.Field.secVocSchoolData],
+                Yearbook.Field.year: doc[Yearbook.Field.year]
+            })
+        if doc.get(Yearbook.Field.higherSchoolData):
+            higher_school_data_list.append({
+                **doc[Yearbook.Field.higherSchoolData],
+                Yearbook.Field.year: doc[Yearbook.Field.year]
+            })
+        if doc.get(Yearbook.Field.hospitalData):
+            hospital_data_list.append({
+                **doc[Yearbook.Field.hospitalData],
+                Yearbook.Field.year: doc[Yearbook.Field.year]
+            })
+        if doc.get(Yearbook.Field.resourceData):
+            resource_data_list.append({
+                **doc[Yearbook.Field.resourceData],
+                Yearbook.Field.year: doc[Yearbook.Field.year]
+            })
+
+    result = {
+        Yearbook.Field.province: province,
+        Yearbook.Field.city: city,
+        Yearbook.Field.schoolData: school_data_list,
+        Yearbook.Field.primarySchoolData: primary_school_data_list,
+        Yearbook.Field.middleSchoolData: middle_school_data_list,
+        Yearbook.Field.secVocSchoolData: sec_voc_school_data_list,
+        Yearbook.Field.higherSchoolData: higher_school_data_list,
+        Yearbook.Field.hospitalData: hospital_data_list,
+        Yearbook.Field.resourceData: resource_data_list
+    }
 
     if result:
-        return 1, None, {
-            'dataList': result,
-            'dataCount': len(result),
-            'dataPage': page_index,
-            'dataTotal': total
-        }
+        return 1, None, result
     else:
         return 0, Error.GET_DATA_FAIL, None
 
