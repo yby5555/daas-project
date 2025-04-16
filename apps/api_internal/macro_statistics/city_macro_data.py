@@ -17,7 +17,7 @@ from flask import Blueprint, request
 from apps.extensions.flask import jsonify
 from apps.logic.api_limit import limiter
 from apps.logic.macro_statistics.city_macro_data import logic_base_info, logic_industrial_development, \
-    logic_economic_overview, logic_infrastructure
+    logic_economic_overview, logic_infrastructure, logic_population
 from apps.logic.permission import sign_auth
 
 api = Blueprint('city_macro_data', __name__, url_prefix='/city_macro_data')
@@ -42,10 +42,10 @@ def base_info():
 @sign_auth
 def industrial_development():
     """产业发展"""
-    province = request.args.get('province')
-    city = request.args.get('city')
+    match_keyword = request.args.get('matchKeyword')
+    keyword_type = request.args.get('keywordType', default='province')
 
-    code, error, result = logic_industrial_development(province, city)
+    code, error, result = logic_industrial_development(match_keyword, keyword_type)
     if code != 1:
         return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
     return jsonify(stat=1, data=result), HTTPStatus.OK
@@ -56,13 +56,10 @@ def industrial_development():
 @sign_auth
 def economic_overview():
     """经济概况"""
-    province = request.args.get('province')
-    city = request.args.get('city')
-    year = request.args.get('year', type=int)
-    page_index = request.args.get('pageIndex', default=1, type=int)
-    page_size = request.args.get('pageSize', default=10, type=int)
+    match_keyword = request.args.get('matchKeyword')
+    keyword_type = request.args.get('keywordType', default='province')
 
-    code, error, result = logic_economic_overview(province, city, year, page_index, page_size)
+    code, error, result = logic_economic_overview(match_keyword, keyword_type)
     if code != 1:
         return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
     return jsonify(stat=1, data=result), HTTPStatus.OK
@@ -72,14 +69,25 @@ def economic_overview():
 @limiter.limit("50 per second")
 @sign_auth
 def infrastructure():
-    """基础医疗教育"""
-    province = request.args.get('province')
-    city = request.args.get('city')
-    year = request.args.get('year', type=int)
-    page_index = request.args.get('pageIndex', default=1, type=int)
-    page_size = request.args.get('pageSize', default=10, type=int)
+    """基础建设"""
+    match_keyword = request.args.get('matchKeyword')
+    keyword_type = request.args.get('keywordType', default='province')
 
-    code, error, result = logic_infrastructure(province, city, year, page_index, page_size)
+    code, error, result = logic_infrastructure(match_keyword, keyword_type)
+    if code != 1:
+        return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
+    return jsonify(stat=1, data=result), HTTPStatus.OK
+
+
+@api.route('/population')
+@limiter.limit("50 per second")
+@sign_auth
+def population():
+    """人口数据"""
+    match_keyword = request.args.get('matchKeyword')
+    keyword_type = request.args.get('keywordType', default='province')
+
+    code, error, result = logic_population(match_keyword, keyword_type)
     if code != 1:
         return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
     return jsonify(stat=1, data=result), HTTPStatus.OK
