@@ -56,13 +56,10 @@ def industrial_development():
 @sign_auth
 def economic_overview():
     """经济概况"""
-    province = request.args.get('province')
-    city = request.args.get('city')
-    year = request.args.get('year', type=int)
-    page_index = request.args.get('pageIndex', default=1, type=int)
-    page_size = request.args.get('pageSize', default=10, type=int)
+    match_keyword = request.args.get('matchKeyword')
+    keyword_type = request.args.get('keywordType', default='province')
 
-    code, error, result = logic_economic_overview(province, city, year, page_index, page_size)
+    code, error, result = logic_economic_overview(match_keyword, keyword_type)
     if code != 1:
         return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
     return jsonify(stat=1, data=result), HTTPStatus.OK

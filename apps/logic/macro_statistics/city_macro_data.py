@@ -110,39 +110,55 @@ def logic_industrial_development(province, city):
         return 0, Error.GET_DATA_FAIL, None
 
 
-def logic_economic_overview(province, city, year, page_index, page_size):
+def logic_economic_overview(match_keyword, keyword_type):
     """
     经济概况
     Args:
-        province:
-        city:
-        year:
-        page_index:
-        page_size:
+        match_keyword:
+        keyword_type:
 
     Returns:
 
     """
-    if province is None and city is None:
+    try:
+        assert keyword_type in ['province', 'city']
+    except:
         return 0, Error.PARAMS_ERROR, None
-    if province and city is None:
+
+    if keyword_type == 'province':
         query = {
-            Yearbook.Field.province: province,
-            Yearbook.Field.city: city
+            Yearbook.Field.province: match_keyword,
+            Yearbook.Field.city: None
         }
     else:
-        query = {}
-        if province:
-            query[Yearbook.Field.province] = province
-        if city:
-            query[Yearbook.Field.city] = city
+        query = {
+            keyword_type: match_keyword,
+        }
 
-    if year:
-        query.update({Yearbook.Field.year: year})
-
+    # 城市宏观数据
     fields = [
-        Yearbook.Field.province,
-        Yearbook.Field.city,
+        CityMacroData.Field.province,
+        CityMacroData.Field.city,
+        CityMacroData.Field.GDP,
+        CityMacroData.Field.totalCount,
+        CityMacroData.Field.listedEnterpriseCount,
+        CityMacroData.Field.specializedAndNewCount,
+        CityMacroData.Field.highTechEnterpriseCount,
+        CityMacroData.Field.investInOtherCityCount,
+        CityMacroData.Field.patentGrantCount,
+        CityMacroData.Field.patentInventionCount,
+    ]
+
+    result = CityMacroData.s_col.find_one(query, fields)
+
+    # 年鉴数据
+    gdp_list = []
+    industrial_structure_list = []
+    local_finance_list = []
+    industrial_output_list = []
+    fixed_asset_invest_list = []
+    social_retail_list = []
+    for doc in Yearbook.s_col.find(query, [
         Yearbook.Field.year,
         Yearbook.Field.GDP,
         Yearbook.Field.primaryIndustryPercent,
@@ -158,20 +174,94 @@ def logic_economic_overview(province, city, year, page_index, page_size):
         Yearbook.Field.fixedAssetInvestmentRate,
         Yearbook.Field.retailSalesConsumerGoods,
         Yearbook.Field.retailSalesConsumerGoodsRate,
-    ]
+    ]).sort([(Yearbook.Field.year, -1)]):
+        # GDP
+        if doc.get(Yearbook.Field.GDP):
+            gdp_list.append({
+                Yearbook.Field.GDP: doc[Yearbook.Field.GDP],
+                Yearbook.Field.year: doc[Yearbook.Field.year]
+            })
 
-    sort = [
-        (Yearbook.Field.year, -1)
-    ]
-    result, total = query_mongo_paginate(Yearbook, query, fields, sort, page_index, page_size)
+        # 产业结构
+        industrial_structure = {}
+        if doc.get(Yearbook.Field.primaryIndustryPercent):
+            industrial_structure[Yearbook.Field.primaryIndustryPercent] = doc[Yearbook.Field.primaryIndustryPercent]
+            if doc.get(Yearbook.Field.GDP):
+                industrial_structure['primaryIndustryGDP'] = (doc[Yearbook.Field.GDP] * doc[Yearbook.Field.primaryIndustryPercent]) / 100
+        if doc.get(Yearbook.Field.secondaryIndustryPercent):
+            industrial_structure[Yearbook.Field.secondaryIndustryPercent] = doc[Yearbook.Field.secondaryIndustryPercent]
+            if doc.get(Yearbook.Field.GDP):
+                industrial_structure['secondIndustryGDP'] = (doc[Yearbook.Field.GDP] * doc[Yearbook.Field.secondaryIndustryPercent]) / 100
+        if doc.get(Yearbook.Field.tertiaryIndustryPercent):
+            industrial_structure[Yearbook.Field.tertiaryIndustryPercent] = doc[Yearbook.Field.tertiaryIndustryPercent]
+            if doc.get(Yearbook.Field.GDP):
+                industrial_structure['tertiaryIndustryGDP'] = (doc[Yearbook.Field.GDP] * doc[Yearbook.Field.tertiaryIndustryPercent]) / 100
+        if industrial_structure:
+            industrial_structure_list.append({
+                Yearbook.Field.year: doc[Yearbook.Field.year],
+                **industrial_structure
+            })
+
+        # 地方财政
+        local_finance = {}
+        if doc.get(Yearbook.Field.localBudgetRevenue):
+            local_finance[Yearbook.Field.localBudgetRevenue] = doc[Yearbook.Field.localBudgetRevenue]
+        if doc.get(Yearbook.Field.localBudgetExpenditure):
+            local_finance[Yearbook.Field.localBudgetExpenditure] = doc[Yearbook.Field.localBudgetExpenditure]
+        if doc.get(Yearbook.Field.scienceTechExpenditure):
+            local_finance[Yearbook.Field.scienceTechExpenditure] = doc[Yearbook.Field.scienceTechExpenditure]
+        if doc.get(Yearbook.Field.educationExpenditure):
+            local_finance[Yearbook.Field.educationExpenditure] = doc[Yearbook.Field.educationExpenditure]
+        if local_finance:
+            local_finance_list.append({
+                Yearbook.Field.year: doc[Yearbook.Field.year],
+                **local_finance,
+            })
+
+        # 工业产值
+        industrial_output = {}
+        if doc.get(Yearbook.Field.totalIndustrialOutput):
+            industrial_output[Yearbook.Field.totalIndustrialOutput] = doc[Yearbook.Field.totalIndustrialOutput]
+        if doc.get(Yearbook.Field.scaleIndustrialOutput):
+            industrial_output[Yearbook.Field.scaleIndustrialOutput] = doc[Yearbook.Field.scaleIndustrialOutput]
+        if doc.get(Yearbook.Field.industrialAddedValue):
+            industrial_output[Yearbook.Field.industrialAddedValue] = doc[Yearbook.Field.industrialAddedValue]
+        if industrial_output:
+            industrial_output_list.append({
+                Yearbook.Field.year: doc[Yearbook.Field.year],
+                **industrial_output
+            })
+
+        # 固定资产投资
+        if doc.get(Yearbook.Field.fixedAssetInvestmentRate):
+            fixed_asset_invest_list.append({
+                Yearbook.Field.year: doc[Yearbook.Field.year],
+                Yearbook.Field.fixedAssetInvestmentRate: doc[Yearbook.Field.fixedAssetInvestmentRate],
+            })
+
+        # 社会消费品零售
+        social_retail = {}
+        if doc.get(Yearbook.Field.retailSalesConsumerGoods):
+            social_retail[Yearbook.Field.retailSalesConsumerGoods] = doc[Yearbook.Field.retailSalesConsumerGoods]
+        if doc.get(Yearbook.Field.retailSalesConsumerGoodsRate):
+            social_retail[Yearbook.Field.retailSalesConsumerGoodsRate] = doc[Yearbook.Field.retailSalesConsumerGoodsRate]
+        if social_retail:
+            social_retail_list.append({
+                Yearbook.Field.year: doc[Yearbook.Field.year],
+                **social_retail
+            })
+
+    result.update({
+        'gdpList': gdp_list,
+        'industrialStructureList': industrial_structure_list,
+        'localFinanceList': local_finance_list,
+        'industrialOutputList': industrial_output_list,
+        'fixedAssetInvestList': fixed_asset_invest_list,
+        'socialRetailList': social_retail_list,
+    })
 
     if result:
-        return 1, None, {
-            'dataList': result,
-            'dataCount': len(result),
-            'dataPage': page_index,
-            'dataTotal': total
-        }
+        return 1, None, result
     else:
         return 0, Error.GET_DATA_FAIL, None
 
