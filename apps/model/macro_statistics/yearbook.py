@@ -33,6 +33,15 @@ class Yearbook(Base):
         fixedAssetInvestmentRate = FloatField()  # 固定资产投资增长（%）
         retailSalesConsumerGoods = FloatField()  # 社会消费品零售总额（万元）
         retailSalesConsumerGoodsRate = FloatField()  # 社会消费品零售总额增长（%）
+        registeredPopulation = FloatField()  # 户籍人口（万人）
+        registeredPopulationRate = FloatField()  # 户籍人口（万人）增长率（%）
+        yearEndEmployeeNumber = FloatField()  # 年末单位从业人员数（万人）
+        workingEmployeeAverageNumber = FloatField()  # 在岗职工平均人数（万人）
+        workingEmployeeTotalSalary = FloatField()  # 在岗职工工资总额（万人）
+        workingEmployeeAverageSalary = FloatField()  # 职工平均工资（万人）
+        pensionInsuranceNumber = FloatField()  # 城镇职工基本养老保险参保人数（人）
+        medicalInsuranceNumber = FloatField()  # 城镇职工基本医疗保险参保人数（人）
+        unemploymentInsuranceNumber = FloatField()  # 失业保险参保人数（人）
 
         # 教育数据
         schoolData = DictField({  # 学校数
@@ -89,6 +98,15 @@ class Yearbook(Base):
         fixedAssetInvestmentRate = 'fixedAssetInvestmentRate'  # 固定资产投资增长（%）
         retailSalesConsumerGoods = 'retailSalesConsumerGoods'  # 社会消费品零售总额（万元）
         retailSalesConsumerGoodsRate = 'retailSalesConsumerGoodsRate'  # 社会消费品零售总额增长（%）
+        registeredPopulation = 'registeredPopulation'  # 户籍人口（万人）
+        registeredPopulationRate = 'registeredPopulationRate'  # 户籍人口（万人）增长率（%）
+        yearEndEmployeeNumber = 'yearEndEmployeeNumber'  # 年末单位从业人员数（万人）
+        workingEmployeeAverageNumber = 'workingEmployeeAverageNumber'  # 在岗职工平均人数（万人）
+        workingEmployeeTotalSalary = 'workingEmployeeTotalSalary'  # 在岗职工工资总额（万人）
+        workingEmployeeAverageSalary = 'workingEmployeeAverageSalary'  # 职工平均工资（万人）
+        pensionInsuranceNumber = 'pensionInsuranceNumber'  # 城镇职工基本养老保险参保人数（人）
+        medicalInsuranceNumber = 'medicalInsuranceNumber'  # 城镇职工基本医疗保险参保人数（人）
+        unemploymentInsuranceNumber = 'unemploymentInsuranceNumber'  # 失业保险参保人数（人）
 
         # 教育数据
         schoolData = 'schoolData'  # 学校数

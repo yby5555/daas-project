@@ -373,3 +373,120 @@ def logic_infrastructure(match_keyword, keyword_type):
     else:
         return 0, Error.GET_DATA_FAIL, None
 
+
+def logic_population(match_keyword, keyword_type):
+    """
+    人口数据
+    Args:
+        match_keyword:
+        keyword_type:
+
+    Returns:
+
+    """
+    try:
+        assert keyword_type in ['province', 'city']
+    except:
+        return 0, Error.PARAMS_ERROR, None
+
+    if keyword_type == 'province':
+        query = {
+            Yearbook.Field.province: match_keyword,
+            Yearbook.Field.city: None
+        }
+    else:
+        query = {
+            keyword_type: match_keyword,
+        }
+
+    fields = [
+        Yearbook.Field.province,
+        Yearbook.Field.city,
+        Yearbook.Field.year,
+        Yearbook.Field.registeredPopulation,
+        Yearbook.Field.registeredPopulationRate,
+        Yearbook.Field.yearEndEmployeeNumber,
+        Yearbook.Field.workingEmployeeAverageNumber,
+        Yearbook.Field.workingEmployeeTotalSalary,
+        Yearbook.Field.workingEmployeeAverageSalary,
+        Yearbook.Field.pensionInsuranceNumber,
+        Yearbook.Field.medicalInsuranceNumber,
+        Yearbook.Field.unemploymentInsuranceNumber,
+    ]
+
+    province = ''
+    city = ''
+    registered_population_list = []
+    employee_number_list = []
+    employee_salary_list = []
+    social_security_list = []
+    for doc in Yearbook.s_col.find(query, fields).sort([(Yearbook.Field.year, -1)]):
+        if doc.get(Yearbook.Field.province):
+            province = doc[Yearbook.Field.province]
+        if doc.get(Yearbook.Field.city):
+            city = doc[Yearbook.Field.city]
+
+        # 户籍人口
+        registered_population = {}
+        if doc.get(Yearbook.Field.registeredPopulation):
+            registered_population[Yearbook.Field.registeredPopulation] = doc[Yearbook.Field.registeredPopulation]
+        if doc.get(Yearbook.Field.registeredPopulationRate):
+            registered_population[Yearbook.Field.registeredPopulationRate] = doc[Yearbook.Field.registeredPopulationRate]
+        if registered_population:
+            registered_population_list.append({
+                Yearbook.Field.year: doc[Yearbook.Field.year],
+                **registered_population
+            })
+
+        # 劳动人口
+        employee_number = {}
+        if doc.get(Yearbook.Field.yearEndEmployeeNumber):
+            employee_number[Yearbook.Field.yearEndEmployeeNumber] = doc[Yearbook.Field.yearEndEmployeeNumber]
+        if doc.get(Yearbook.Field.workingEmployeeAverageNumber):
+            employee_number[Yearbook.Field.workingEmployeeAverageNumber] = doc[Yearbook.Field.workingEmployeeAverageNumber]
+        if employee_number:
+            employee_number_list.append({
+                Yearbook.Field.year: doc[Yearbook.Field.year],
+                **employee_number
+            })
+
+        # 工资情况
+        employee_salary = {}
+        if doc.get(Yearbook.Field.workingEmployeeTotalSalary):
+            employee_salary[Yearbook.Field.workingEmployeeTotalSalary] = doc[Yearbook.Field.workingEmployeeTotalSalary]
+        if doc.get(Yearbook.Field.workingEmployeeAverageSalary):
+            employee_salary[Yearbook.Field.workingEmployeeAverageSalary] = doc[Yearbook.Field.workingEmployeeAverageSalary]
+        if employee_salary:
+            employee_salary_list.append({
+                Yearbook.Field.year: doc[Yearbook.Field.year],
+                **employee_salary
+            })
+
+        # 社会保障
+        social_security = {}
+        if doc.get(Yearbook.Field.pensionInsuranceNumber):
+            social_security[Yearbook.Field.pensionInsuranceNumber] = doc[Yearbook.Field.pensionInsuranceNumber]
+        if doc.get(Yearbook.Field.medicalInsuranceNumber):
+            social_security[Yearbook.Field.medicalInsuranceNumber] = doc[Yearbook.Field.medicalInsuranceNumber]
+        if doc.get(Yearbook.Field.unemploymentInsuranceNumber):
+            social_security[Yearbook.Field.unemploymentInsuranceNumber] = doc[Yearbook.Field.unemploymentInsuranceNumber]
+        if social_security:
+            social_security_list.append({
+                Yearbook.Field.year: doc[Yearbook.Field.year],
+                **social_security
+            })
+
+    result = {
+        Yearbook.Field.province: province,
+        Yearbook.Field.city: city,
+        'registeredPopulationList': registered_population_list,
+        'employeeNumberList': employee_number_list,
+        'employeeSalaryList': employee_salary_list,
+        'socialSecurityList': social_security_list,
+    }
+
+    if result:
+        return 1, None, result
+    else:
+        return 0, Error.GET_DATA_FAIL, None
+

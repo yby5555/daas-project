@@ -17,7 +17,7 @@ from flask import Blueprint, request
 from apps.extensions.flask import jsonify
 from apps.logic.api_limit import limiter
 from apps.logic.macro_statistics.city_macro_data import logic_base_info, logic_industrial_development, \
-    logic_economic_overview, logic_infrastructure
+    logic_economic_overview, logic_infrastructure, logic_population
 from apps.logic.permission import sign_auth
 
 api = Blueprint('city_macro_data', __name__, url_prefix='/city_macro_data')
@@ -74,6 +74,20 @@ def infrastructure():
     keyword_type = request.args.get('keywordType', default='province')
 
     code, error, result = logic_infrastructure(match_keyword, keyword_type)
+    if code != 1:
+        return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
+    return jsonify(stat=1, data=result), HTTPStatus.OK
+
+
+@api.route('/population')
+@limiter.limit("50 per second")
+@sign_auth
+def population():
+    """人口数据"""
+    match_keyword = request.args.get('matchKeyword')
+    keyword_type = request.args.get('keywordType', default='province')
+
+    code, error, result = logic_population(match_keyword, keyword_type)
     if code != 1:
         return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
     return jsonify(stat=1, data=result), HTTPStatus.OK
