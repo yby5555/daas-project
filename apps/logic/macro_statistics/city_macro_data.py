@@ -61,29 +61,30 @@ def logic_base_info(province, city):
         return 0, Error.GET_DATA_FAIL, None
 
 
-def logic_industrial_development(province, city):
+def logic_industrial_development(match_keyword, keyword_type):
     """
     产业发展
     Args:
-        province:
-        city:
+        match_keyword:
+        keyword_type:
 
     Returns:
 
     """
-    if province is None and city is None:
+    try:
+        assert keyword_type in ['province', 'city']
+    except:
         return 0, Error.PARAMS_ERROR, None
-    if province and city is None:
+
+    if keyword_type == 'province':
         query = {
-            CityMacroData.Field.province: province,
-            CityMacroData.Field.city: city
+            Yearbook.Field.province: match_keyword,
+            Yearbook.Field.city: None
         }
     else:
-        query = {}
-        if province:
-            query[CityMacroData.Field.province] = province
-        if city:
-            query[CityMacroData.Field.city] = city
+        query = {
+            keyword_type: match_keyword,
+        }
 
     fields = [
         CityMacroData.Field.province,
@@ -150,6 +151,7 @@ def logic_economic_overview(match_keyword, keyword_type):
     ]
 
     result = CityMacroData.s_col.find_one(query, fields)
+    result.pop('_id', None)
 
     # 年鉴数据
     gdp_list = []

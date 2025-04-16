@@ -42,10 +42,10 @@ def base_info():
 @sign_auth
 def industrial_development():
     """产业发展"""
-    province = request.args.get('province')
-    city = request.args.get('city')
+    match_keyword = request.args.get('matchKeyword')
+    keyword_type = request.args.get('keywordType', default='province')
 
-    code, error, result = logic_industrial_development(province, city)
+    code, error, result = logic_industrial_development(match_keyword, keyword_type)
     if code != 1:
         return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
     return jsonify(stat=1, data=result), HTTPStatus.OK
