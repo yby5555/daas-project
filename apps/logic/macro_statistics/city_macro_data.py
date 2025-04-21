@@ -11,7 +11,6 @@
     :python version: 3.6
 """
 from apps.api_internal import Error
-from apps.logic.industrial_merchants import query_mongo_paginate
 from apps.model.macro_statistics.city_macro_data import CityMacroData
 from apps.model.macro_statistics.yearbook import Yearbook
 
@@ -96,10 +95,8 @@ def logic_industrial_development(match_keyword, keyword_type):
         CityMacroData.Field.listTypeDistribution,
         CityMacroData.Field.regCapitalStats,
         CityMacroData.Field.enterpriseAgeStats,
-        CityMacroData.Field.firstIndustryStats,
-        CityMacroData.Field.secondIndustryStats,
-        CityMacroData.Field.strategicEmergingFirstIndustryStats,
-        CityMacroData.Field.strategicEmergingSecondIndustryStats,
+        CityMacroData.Field.secondIndustryDistribution,
+        CityMacroData.Field.strategicEmergingIndustryDistribution,
         CityMacroData.Field.strategicEmergingIndustryGrowthTrend,
     ]
 
