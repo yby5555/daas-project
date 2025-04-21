@@ -11,7 +11,6 @@
     :python version: 3.6
 """
 from apps.api_internal import Error
-from apps.logic.industrial_merchants import query_mongo_paginate
 from apps.model.macro_statistics.city_macro_data import CityMacroData
 from apps.model.macro_statistics.yearbook import Yearbook
 
@@ -96,10 +95,8 @@ def logic_industrial_development(match_keyword, keyword_type):
         CityMacroData.Field.listTypeDistribution,
         CityMacroData.Field.regCapitalStats,
         CityMacroData.Field.enterpriseAgeStats,
-        CityMacroData.Field.firstIndustryStats,
-        CityMacroData.Field.secondIndustryStats,
-        CityMacroData.Field.strategicEmergingFirstIndustryStats,
-        CityMacroData.Field.strategicEmergingSecondIndustryStats,
+        CityMacroData.Field.secondIndustryDistribution,
+        CityMacroData.Field.strategicEmergingIndustryDistribution,
         CityMacroData.Field.strategicEmergingIndustryGrowthTrend,
     ]
 
@@ -432,11 +429,10 @@ def logic_population(match_keyword, keyword_type):
             registered_population[Yearbook.Field.registeredPopulation] = doc[Yearbook.Field.registeredPopulation]
         if doc.get(Yearbook.Field.registeredPopulationRate):
             registered_population[Yearbook.Field.registeredPopulationRate] = doc[Yearbook.Field.registeredPopulationRate]
-        if registered_population:
-            registered_population_list.append({
-                Yearbook.Field.year: doc[Yearbook.Field.year],
-                **registered_population
-            })
+        registered_population_list.append({
+            Yearbook.Field.year: doc[Yearbook.Field.year],
+            **registered_population
+        })
 
         # 劳动人口
         employee_number = {}
@@ -444,11 +440,10 @@ def logic_population(match_keyword, keyword_type):
             employee_number[Yearbook.Field.yearEndEmployeeNumber] = doc[Yearbook.Field.yearEndEmployeeNumber]
         if doc.get(Yearbook.Field.workingEmployeeAverageNumber):
             employee_number[Yearbook.Field.workingEmployeeAverageNumber] = doc[Yearbook.Field.workingEmployeeAverageNumber]
-        if employee_number:
-            employee_number_list.append({
-                Yearbook.Field.year: doc[Yearbook.Field.year],
-                **employee_number
-            })
+        employee_number_list.append({
+            Yearbook.Field.year: doc[Yearbook.Field.year],
+            **employee_number
+        })
 
         # 工资情况
         employee_salary = {}
@@ -456,11 +451,10 @@ def logic_population(match_keyword, keyword_type):
             employee_salary[Yearbook.Field.workingEmployeeTotalSalary] = doc[Yearbook.Field.workingEmployeeTotalSalary]
         if doc.get(Yearbook.Field.workingEmployeeAverageSalary):
             employee_salary[Yearbook.Field.workingEmployeeAverageSalary] = doc[Yearbook.Field.workingEmployeeAverageSalary]
-        if employee_salary:
-            employee_salary_list.append({
-                Yearbook.Field.year: doc[Yearbook.Field.year],
-                **employee_salary
-            })
+        employee_salary_list.append({
+            Yearbook.Field.year: doc[Yearbook.Field.year],
+            **employee_salary
+        })
 
         # 社会保障
         social_security = {}
@@ -470,11 +464,10 @@ def logic_population(match_keyword, keyword_type):
             social_security[Yearbook.Field.medicalInsuranceNumber] = doc[Yearbook.Field.medicalInsuranceNumber]
         if doc.get(Yearbook.Field.unemploymentInsuranceNumber):
             social_security[Yearbook.Field.unemploymentInsuranceNumber] = doc[Yearbook.Field.unemploymentInsuranceNumber]
-        if social_security:
-            social_security_list.append({
-                Yearbook.Field.year: doc[Yearbook.Field.year],
-                **social_security
-            })
+        social_security_list.append({
+            Yearbook.Field.year: doc[Yearbook.Field.year],
+            **social_security
+        })
 
     result = {
         Yearbook.Field.province: province,
@@ -483,6 +476,116 @@ def logic_population(match_keyword, keyword_type):
         'employeeNumberList': employee_number_list,
         'employeeSalaryList': employee_salary_list,
         'socialSecurityList': social_security_list,
+    }
+
+    if result:
+        return 1, None, result
+    else:
+        return 0, Error.GET_DATA_FAIL, None
+
+
+def logic_financial_data(match_keyword, keyword_type):
+    """
+    金融数据
+    Args:
+        match_keyword:
+        keyword_type:
+
+    Returns:
+
+    """
+    try:
+        assert keyword_type in ['province', 'city']
+    except:
+        return 0, Error.PARAMS_ERROR, None
+
+    if keyword_type == 'province':
+        query = {
+            Yearbook.Field.province: match_keyword,
+            Yearbook.Field.city: None
+        }
+    else:
+        query = {
+            keyword_type: match_keyword,
+        }
+
+    fields = [
+        Yearbook.Field.province,
+        Yearbook.Field.city,
+        Yearbook.Field.year,
+        Yearbook.Field.financialInstitutionDeposit,
+        Yearbook.Field.financialInstitutionDepositRate,
+        Yearbook.Field.financialInstitutionLoan,
+        Yearbook.Field.financialInstitutionLoanRate,
+        Yearbook.Field.goodsImportValue,
+        Yearbook.Field.goodsImportValueRate,
+        Yearbook.Field.goodsExportValue,
+        Yearbook.Field.goodsExportValueRate,
+    ]
+
+    province = ''
+    city = ''
+    deposit_list = []
+    loan_list = []
+    import_value_list = []
+    export_value_list = []
+    for doc in Yearbook.s_col.find(query, fields).sort([(Yearbook.Field.year, -1)]):
+        if doc.get(Yearbook.Field.province):
+            province = doc[Yearbook.Field.province]
+        if doc.get(Yearbook.Field.city):
+            city = doc[Yearbook.Field.city]
+
+        # 金融机构存款
+        deposit = {}
+        if doc.get(Yearbook.Field.financialInstitutionDeposit):
+            deposit[Yearbook.Field.financialInstitutionDeposit] = doc[Yearbook.Field.financialInstitutionDeposit]
+        if doc.get(Yearbook.Field.financialInstitutionDepositRate):
+            deposit[Yearbook.Field.financialInstitutionDepositRate] = doc[Yearbook.Field.financialInstitutionDepositRate]
+        deposit_list.append({
+            Yearbook.Field.year: doc[Yearbook.Field.year],
+            **deposit
+        })
+
+        # 金融机构贷款
+        loan = {}
+        if doc.get(Yearbook.Field.financialInstitutionLoan):
+            loan[Yearbook.Field.financialInstitutionLoan] = doc[Yearbook.Field.financialInstitutionLoan]
+        if doc.get(Yearbook.Field.financialInstitutionLoanRate):
+            loan[Yearbook.Field.financialInstitutionLoanRate] = doc[Yearbook.Field.financialInstitutionLoanRate]
+        loan_list.append({
+            Yearbook.Field.year: doc[Yearbook.Field.year],
+            **loan
+        })
+
+        # 货物进口额
+        import_value = {}
+        if doc.get(Yearbook.Field.goodsImportValue):
+            import_value[Yearbook.Field.goodsImportValue] = doc[Yearbook.Field.goodsImportValue]
+        if doc.get(Yearbook.Field.goodsImportValueRate):
+            import_value[Yearbook.Field.goodsImportValueRate] = doc[Yearbook.Field.goodsImportValueRate]
+        import_value_list.append({
+            Yearbook.Field.year: doc[Yearbook.Field.year],
+            **import_value
+        })
+
+        # 货物出口额
+        export_value = {}
+        if doc.get(Yearbook.Field.goodsExportValue):
+            export_value[Yearbook.Field.goodsExportValue] = doc[Yearbook.Field.goodsExportValue]
+        if doc.get(Yearbook.Field.goodsExportValueRate):
+            export_value[Yearbook.Field.goodsExportValueRate] = doc[Yearbook.Field.goodsExportValueRate]
+        export_value_list.append({
+            Yearbook.Field.year: doc[Yearbook.Field.year],
+            **export_value
+        })
+
+    result = {
+        Yearbook.Field.province: province,
+        Yearbook.Field.city: city,
+        'financialInstitutionDepositList': deposit_list,
+        'financialInstitutionLoanList': loan_list,
+        'goodsImportValueList': import_value_list,
+        'goodsExportValueList': export_value_list,
     }
 
     if result:

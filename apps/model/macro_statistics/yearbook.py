@@ -42,6 +42,14 @@ class Yearbook(Base):
         pensionInsuranceNumber = FloatField()  # 城镇职工基本养老保险参保人数（人）
         medicalInsuranceNumber = FloatField()  # 城镇职工基本医疗保险参保人数（人）
         unemploymentInsuranceNumber = FloatField()  # 失业保险参保人数（人）
+        financialInstitutionDeposit = FloatField()  # 年末金融机构存款余额（万元）
+        financialInstitutionDepositRate = FloatField()  # 年末金融机构存款余额增长率（%）
+        financialInstitutionLoan = FloatField()  # 年末金融机构各项贷款余额（万元）
+        financialInstitutionLoanRate = FloatField()  # 年末金融机构各项贷款余额增长率（%）
+        goodsImportValue = FloatField()  # 货物进口额（万元）
+        goodsImportValueRate = FloatField()  # 货物进口额增长率（%）
+        goodsExportValue = FloatField()  # 货物出口额（万元）
+        goodsExportValueRate = FloatField()  # 货物出口额增长率（%）
 
         # 教育数据
         schoolData = DictField({  # 学校数
@@ -107,6 +115,14 @@ class Yearbook(Base):
         pensionInsuranceNumber = 'pensionInsuranceNumber'  # 城镇职工基本养老保险参保人数（人）
         medicalInsuranceNumber = 'medicalInsuranceNumber'  # 城镇职工基本医疗保险参保人数（人）
         unemploymentInsuranceNumber = 'unemploymentInsuranceNumber'  # 失业保险参保人数（人）
+        financialInstitutionDeposit = 'financialInstitutionDeposit'  # 年末金融机构存款余额（万元）
+        financialInstitutionDepositRate = 'financialInstitutionDepositRate'  # 年末金融机构存款余额增长率（%）
+        financialInstitutionLoan = 'financialInstitutionLoan'  # 年末金融机构各项贷款余额（万元）
+        financialInstitutionLoanRate = 'financialInstitutionLoanRate'  # 年末金融机构各项贷款余额增长率（%）
+        goodsImportValue = 'goodsImportValue'  # 货物进口额（万元）
+        goodsImportValueRate = 'goodsImportValueRate'  # 货物进口额增长率（%）
+        goodsExportValue = 'goodsExportValue'  # 货物出口额（万元）
+        goodsExportValueRate = 'goodsExportValueRate'  # 货物出口额增长率（%）
 
         # 教育数据
         schoolData = 'schoolData'  # 学校数

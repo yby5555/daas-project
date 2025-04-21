@@ -54,10 +54,15 @@ class CityMacroData(Base):
         })
         regCapitalStats = MapField(StringField(), IntegerField())  # 注册资本分析
         enterpriseAgeStats = MapField(StringField(), IntegerField())  # 企业年龄分布
-        firstIndustryStats = MapField(StringField(), IntegerField())  # 一级行业分布
-        secondIndustryStats = MapField(StringField(), IntegerField())  # 二级行业分布
-        strategicEmergingFirstIndustryStats = MapField(StringField(), IntegerField())  # 战新一级行业分布
-        strategicEmergingSecondIndustryStats = MapField(StringField(), IntegerField())  # 战新二级行业分布
+        secondIndustryDistribution = ListField(DictField({  # 国标二级行业分布
+            'firstIndustry': StringField(),
+            'secondIndustry': StringField(),
+            'count': IntegerField()
+        }))
+        strategicEmergingIndustryDistribution = ListField(DictField({  # 战略新兴产业链分布
+            'label': StringField(),
+            'count': IntegerField()
+        }))
         strategicEmergingIndustryGrowthTrend = ListField(DictField({  # 战新产业总量增长率
             'year': IntegerField(),  # 年份
             'count': IntegerField(),  # 企业数
@@ -87,8 +92,6 @@ class CityMacroData(Base):
         listTypeDistribution = 'listTypeDistribution'
         regCapitalStats = 'regCapitalStats'  # 注册资本分析
         enterpriseAgeStats = 'enterpriseAgeStats'  # 企业年龄分布
-        firstIndustryStats = 'firstIndustryStats'  # 一级行业分布
-        secondIndustryStats = 'secondIndustryStats'  # 二级行业分布
-        strategicEmergingFirstIndustryStats = 'strategicEmergingFirstIndustryStats'  # 战新一级行业分布
-        strategicEmergingSecondIndustryStats = 'strategicEmergingSecondIndustryStats'  # 战新二级行业分布
+        secondIndustryDistribution = 'secondIndustryDistribution'  # 国标二级行业分布
+        strategicEmergingIndustryDistribution = 'strategicEmergingIndustryDistribution'  # 战略新兴产业链分布
         strategicEmergingIndustryGrowthTrend = 'strategicEmergingIndustryGrowthTrend'  # 战新产业总量增长率
