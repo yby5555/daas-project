@@ -38,8 +38,8 @@ def high_potential_group_search():
     keyword = request.args.get('matchKeyword')
     keyword_type = request.args.get('keywordType', default='name')
 
-    code, error, result = logic_high_potential_group_search(keyword, keyword_type)
+    code, error, result, req_info = logic_high_potential_group_search(keyword, keyword_type)
     if code != 1:
         return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
-    return jsonify(stat=1, data=result), HTTPStatus.OK
+    return jsonify(stat=1, data=result, reqInfo=req_info), HTTPStatus.OK
 

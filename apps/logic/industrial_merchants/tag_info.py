@@ -265,9 +265,10 @@ def logic_enterprise_qualification_search(keyword, keyword_type):
 
     if result:
         result['nameId'] = name_id_to_la_id(result.pop(DaasEnterprise.Field._id))
-        return 1, None, result
+        req_info = {'nameId': result['nameId']}
+        return 1, None, result, req_info
     else:
-        return 0, Error.GET_DATA_FAIL, None
+        return 0, Error.GET_DATA_FAIL, None, None
 
 
 def logic_enterprise_scale_pagination(
@@ -374,9 +375,10 @@ def logic_enterprise_scale_search(keyword, keyword_type):
 
     if result:
         result['nameId'] = name_id_to_la_id(result.pop(DaasEnterprise.Field._id))
-        return 1, None, result
+        req_info = {'nameId': result['nameId']}
+        return 1, None, result, req_info
     else:
-        return 0, Error.GET_DATA_FAIL, None
+        return 0, Error.GET_DATA_FAIL, None, None
 
 
 def logic_merchants_tags_pagination(tag, page_index, page_size):
@@ -559,6 +561,7 @@ def logic_merchants_tags_search(keyword, keyword_type):
 
     if result:
         result['nameId'] = name_id_to_la_id(result.pop(DaasEnterprise.Field._id))
-        return 1, None, result
+        req_info = {'nameId': result['nameId']}
+        return 1, None, result, req_info
     else:
-        return 0, Error.GET_DATA_FAIL, None
+        return 0, Error.GET_DATA_FAIL, None, None

@@ -119,6 +119,7 @@ def logic_high_potential_group_search(keyword, keyword_type):
 
     if result:
         result['nameId'] = name_id_to_la_id(result.pop(HighPotentialGroup.Field._id))
-        return 1, None, result
+        req_info = {'nameId': result['nameId']}
+        return 1, None, result, req_info
     else:
-        return 0, Error.GET_DATA_FAIL, None
+        return 0, Error.GET_DATA_FAIL, None, None
