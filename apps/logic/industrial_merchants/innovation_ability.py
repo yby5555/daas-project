@@ -51,9 +51,10 @@ def logic_merchants_metrics_search(keyword, keyword_type):
 
     if result and result.get(DaasEnterprise.Field.innovationAbility):
         result['nameId'] = name_id_to_la_id(result.pop(DaasEnterprise.Field._id))
-        return 1, None, result
+        req_info = {'nameId': result['nameId']}
+        return 1, None, result, req_info
     else:
-        return 0, Error.GET_DATA_FAIL, None
+        return 0, Error.GET_DATA_FAIL, None, None
 
 
 def logic_merchants_metrics_pagination(

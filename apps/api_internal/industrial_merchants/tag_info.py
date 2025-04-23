@@ -94,10 +94,10 @@ def enterprise_qualification_search():
     keyword = request.args.get('matchKeyword')
     keyword_type = request.args.get('keywordType', default='name')
 
-    code, error, result = logic_enterprise_qualification_search(keyword, keyword_type)
+    code, error, result, req_info = logic_enterprise_qualification_search(keyword, keyword_type)
     if code != 1:
         return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
-    return jsonify(stat=1, data=result), HTTPStatus.OK
+    return jsonify(stat=1, data=result, reqInfo=req_info), HTTPStatus.OK
 
 
 @api.route('/enterprise_scale')
@@ -129,10 +129,10 @@ def enterprise_scale_search():
     keyword = request.args.get('matchKeyword')
     keyword_type = request.args.get('keywordType', default='name')
 
-    code, error, result = logic_enterprise_scale_search(keyword, keyword_type)
+    code, error, result, req_info = logic_enterprise_scale_search(keyword, keyword_type)
     if code != 1:
         return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
-    return jsonify(stat=1, data=result), HTTPStatus.OK
+    return jsonify(stat=1, data=result, reqInfo=req_info), HTTPStatus.OK
 
 
 @api.route('/merchants_tags/<string:tag>')
@@ -157,7 +157,7 @@ def merchants_tags_search():
     keyword = request.args.get('matchKeyword')
     keyword_type = request.args.get('keywordType', default='name')
 
-    code, error, result = logic_merchants_tags_search(keyword, keyword_type)
+    code, error, result, req_info = logic_merchants_tags_search(keyword, keyword_type)
     if code != 1:
         return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
-    return jsonify(stat=1, data=result), HTTPStatus.OK
+    return jsonify(stat=1, data=result, reqInfo=req_info), HTTPStatus.OK
