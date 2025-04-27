@@ -21,6 +21,7 @@ class Error:
 
 
 MAX_PAGE_SIZE = 10
+ES_MAX_PAGE_SIZE = 50
 MAX_PAGE = 10000
 
 
@@ -39,3 +40,6 @@ api.register_blueprint(industrial_merchants_api)
 
 from .macro_statistics import macro_statistics_api
 api.register_blueprint(macro_statistics_api)
+
+from .enterprise import enterprise_api
+api.register_blueprint(enterprise_api)
