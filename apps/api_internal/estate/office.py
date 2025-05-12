@@ -55,10 +55,10 @@ def office_search():
     address = request.args.get('address')
     page_index = request.args.get('pageIndex', default=1, type=int)
     page_size = request.args.get('pageSize', default=10, type=int)
-    code, error, result = logic_office_search(keyword, keyword_type, address, page_index, page_size)
+    code, error, result, req_info = logic_office_search(keyword, keyword_type, address, page_index, page_size)
     if code != 1:
         return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
-    return jsonify(stat=1, data=result), HTTPStatus.OK
+    return jsonify(stat=1, data=result, reqInfo=req_info), HTTPStatus.OK
 
 
 @limiter.limit("50 per second")
@@ -85,10 +85,10 @@ def enterprise_office_stats():
     keyword_type = request.args.get('keywordType', default='name')
     page_index = request.args.get('pageIndex', default=1, type=int)
     page_size = request.args.get('pageSize', default=10, type=int)
-    code, error, result = logic_enterprise_office_stats(keyword, keyword_type, page_index, page_size)
+    code, error, result, req_info = logic_enterprise_office_stats(keyword, keyword_type, page_index, page_size)
     if code != 1:
         return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
-    return jsonify(stat=1, data=result), HTTPStatus.OK
+    return jsonify(stat=1, data=result, reqInfo=req_info), HTTPStatus.OK
 
 
 @limiter.limit("50 per second")

@@ -94,20 +94,20 @@ def logic_office_search(keyword, keyword_type, address, page_index, page_size):
             DaasEnterprise.Field.regNumber,
         ]
     except AssertionError:
-        return 0, Error.PARAMS_ERROR, None
+        return 0, Error.PARAMS_ERROR, None, None
 
     # 验证翻页参数
     try:
         assert page_index > 0 and page_size <= MAX_PAGE_SIZE
     except (AssertionError, TypeError):
-        return 0, Error.PARAMS_ERROR, None
+        return 0, Error.PARAMS_ERROR, None, None
 
     # nameId转换
     try:
         if keyword_type == 'nameId':
             keyword = la_id_to_name_id(keyword)
     except:
-        return 0, Error.PARAMS_ERROR, None
+        return 0, Error.PARAMS_ERROR, None, None
 
     # 获取企业nameId
     if keyword_type == 'nameId':
@@ -116,7 +116,7 @@ def logic_office_search(keyword, keyword_type, address, page_index, page_size):
         name_id = enterprise_id_search({keyword_type: keyword})
 
     if not name_id:
-        return 0, Error.GET_DATA_FAIL, None
+        return 0, Error.GET_DATA_FAIL, None, None
 
     # 搜索条件
     search_query = {
@@ -150,13 +150,14 @@ def logic_office_search(keyword, keyword_type, address, page_index, page_size):
     total, result_list = common_office_search(Office, search_query, page_index, page_size, fields)
     result_list = common_office_handle(result_list)
     if result_list:
+        req_info = {'nameId': name_id_to_la_id(name_id)}
         return 1, None, {
             'dataList': result_list,
             'dataCount': len(result_list),
             'dataTotal': total
-        }
+        }, req_info
 
-    return 0, Error.GET_DATA_FAIL, None
+    return 0, Error.GET_DATA_FAIL, None, None
 
 
 def logic_enterprise_office_stats(keyword, keyword_type, page_index, page_size):
@@ -186,14 +187,14 @@ def logic_enterprise_office_stats(keyword, keyword_type, page_index, page_size):
     try:
         assert page_index > 0 and page_size <= MAX_PAGE_SIZE
     except (AssertionError, TypeError):
-        return 0, Error.PARAMS_ERROR, None
+        return 0, Error.PARAMS_ERROR, None, None
 
     # nameId转换
     try:
         if keyword_type == 'nameId':
             keyword = la_id_to_name_id(keyword)
     except:
-        return 0, Error.PARAMS_ERROR, None
+        return 0, Error.PARAMS_ERROR, None, None
 
     # 获取企业nameId
     if keyword_type == 'nameId':
@@ -202,7 +203,7 @@ def logic_enterprise_office_stats(keyword, keyword_type, page_index, page_size):
         name_id = enterprise_id_search({keyword_type: keyword})
 
     if not name_id:
-        return 0, Error.GET_DATA_FAIL, None
+        return 0, Error.GET_DATA_FAIL, None, None
 
     # 搜索条件
     search_query = {
@@ -217,10 +218,11 @@ def logic_enterprise_office_stats(keyword, keyword_type, page_index, page_size):
     total, result_list = common_office_search(OfficeStats, search_query, page_index, page_size, fields)
     if result_list:
         result = result_list[0]
+        req_info = {'nameId': name_id_to_la_id(name_id)}
         result[Office.Field._id] = name_id_to_la_id(result[Office.Field._id])
-        return 1, None, result
+        return 1, None, result, req_info
 
-    return 0, Error.GET_DATA_FAIL, None
+    return 0, Error.GET_DATA_FAIL, None, None
 
 
 def handle_settle_in_enterprise(results):
