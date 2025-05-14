@@ -145,7 +145,7 @@ def handle_es_query(conf):
         cert_status_list = conf['cert_status'].split(',')
         filter_list.append({
             'terms': {
-                EnterpriseCertificate.Field.certId: cert_status_list
+                EnterpriseCertificate.Field.certStatus: cert_status_list
             }
         })
 
