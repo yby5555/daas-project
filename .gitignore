@@ -50,6 +50,7 @@ logs/
 cluster.configs.yaml
 nacos-data/
 configs.py
+supplier_config.yaml
 
 # wiki
 wiki/
