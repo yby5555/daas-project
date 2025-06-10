@@ -10,7 +10,7 @@ from typing import Dict
 from gmssl import func, sm2, sm3, sm4
 from gmssl.sm2 import default_ecc_table
 
-from ...configs.supplier_config import langchao_config
+from ...configs.third_party_config import langchao_config
 
 
 class EncryptDecryptUtil:

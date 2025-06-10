@@ -13,7 +13,7 @@ from datetime import datetime
 import requests
 
 from .encrypt_decrypt_util import EncryptDecryptUtil
-from ...configs.supplier_config import langchao_config
+from ...configs.third_party_config import langchao_config
 
 
 class EncryptedRequest:
