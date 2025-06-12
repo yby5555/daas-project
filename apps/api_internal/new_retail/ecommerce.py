@@ -1,22 +1,25 @@
 """电商模块"""
 
-from datetime import datetime
 from http import HTTPStatus
-
 
 from flask import Blueprint, request
 
-from apps.api_internal import Error
 from apps.extensions.flask import jsonify
-from apps.logic.new_retail.ecommerce import logic_get_ecommerce_store_reviews, logic_get_enterprise_cumulative_sales, logic_get_enterprise_monthly_sales, logic_get_enterprise_store_details, logic_get_store_basic_info, logic_get_store_cumulative_sales, logic_get_store_monthly_sales, logic_get_store_sales_brand, logic_get_store_top50_items
-from apps.model.industrial_merchants.daas_enterprise import DaasEnterprise
-from apps.third_party.langchao import langchao_api
-
+from apps.logic.api_limit import limiter
+from apps.logic.new_retail.ecommerce import (
+    logic_get_ecommerce_store_reviews, logic_get_enterprise_cumulative_sales,
+    logic_get_enterprise_monthly_sales, logic_get_enterprise_store_details,
+    logic_get_store_basic_info, logic_get_store_cumulative_sales,
+    logic_get_store_monthly_sales, logic_get_store_sales_brand,
+    logic_get_store_top50_items)
+from apps.logic.permission import sign_auth
 
 api = Blueprint('ecommerce', __name__, url_prefix='/ecommerce')
 
 
 @api.route("/enterprise_store_details")
+@limiter.limit("50 per second")
+@sign_auth
 def get_enterprise_store_details():
     """
     企业店铺明细
@@ -33,6 +36,8 @@ def get_enterprise_store_details():
 
 
 @api.route("/enterprise_monthly_sales")
+@limiter.limit("50 per second")
+@sign_auth
 def get_enterprise_monthly_sales():
     """
     企业月销售情况
@@ -49,6 +54,8 @@ def get_enterprise_monthly_sales():
 
 
 @api.route("/enterprise_cumulative_sales")
+@limiter.limit("50 per second")
+@sign_auth
 def get_enterprise_cumulative_sales():
     """
     企业累计销售情况
@@ -65,6 +72,8 @@ def get_enterprise_cumulative_sales():
 
 
 @api.route("/store_basic_info")
+@limiter.limit("50 per second")
+@sign_auth
 def get_store_basic_info():
     """
     店铺基本信息
@@ -81,6 +90,8 @@ def get_store_basic_info():
 
 
 @api.route("/store_monthly_sales")
+@limiter.limit("50 per second")
+@sign_auth
 def get_store_monthly_sales():
     """
     店铺月销售情况
@@ -97,6 +108,8 @@ def get_store_monthly_sales():
 
 
 @api.route("/store_cumulative_sales")
+@limiter.limit("50 per second")
+@sign_auth
 def get_store_cumulative_sales():
     """
     店铺累计销售情况
@@ -113,6 +126,8 @@ def get_store_cumulative_sales():
 
 
 @api.route("/ecommerce_store_reviews")
+@limiter.limit("50 per second")
+@sign_auth
 def get_ecommerce_store_reviews():
     """
     店铺评价信息
@@ -129,6 +144,8 @@ def get_ecommerce_store_reviews():
 
 
 @api.route("/store_top50_items")
+@limiter.limit("50 per second")
+@sign_auth
 def get_store_top50_items():
     """
     店铺评价信息
@@ -145,6 +162,8 @@ def get_store_top50_items():
 
 
 @api.route("/store_sales_brand")
+@limiter.limit("50 per second")
+@sign_auth
 def get_store_sales_brand():
     """
     店铺品牌信息
@@ -158,4 +177,3 @@ def get_store_sales_brand():
     if code != 1:
         return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
     return jsonify(stat=1, data=result, reqInfo=req_info), HTTPStatus.OK
-
