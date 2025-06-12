@@ -1,0 +1,29 @@
+"""电商模块"""
+
+from datetime import datetime
+from http import HTTPStatus
+
+
+from flask import Blueprint, request
+
+from apps.api_internal import Error
+from apps.extensions.flask import jsonify
+from apps.logic.new_retail.ecommerce import logic_get_enterprise_store_details
+from apps.model.industrial_merchants.daas_enterprise import DaasEnterprise
+from apps.third_party.langchao import langchao_api
+
+
+api = Blueprint('ecommerce', __name__, url_prefix='/ecommerce')
+
+
+@api.route("/enterprise_store_details")
+def get_enterprise_store_details():
+    keyword = request.args.get('matchKeyword')
+    keyword_type = request.args.get('keywordType', default='name')
+    stats_month = request.args.get('statsMonth')
+    
+    code, error, result, req_info = logic_get_enterprise_store_details(keyword, keyword_type, stats_month)
+
+    if code != 1:
+        return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
+    return jsonify(stat=1, data=result, reqInfo=req_info), HTTPStatus.OK

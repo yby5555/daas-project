@@ -43,3 +43,6 @@ api.register_blueprint(macro_statistics_api)
 
 from .enterprise import enterprise_api
 api.register_blueprint(enterprise_api)
+
+from .new_retail import new_retail_api
+api.register_blueprint(new_retail_api)
