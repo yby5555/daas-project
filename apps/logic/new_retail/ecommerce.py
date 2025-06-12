@@ -20,18 +20,49 @@ from apps.utils.common import strQ2B
 from apps.utils.id_helper import name_id_to_la_id
 
 
-def validate_month_format(month: str) -> bool:
-    try:
-        # 尝试解析日期
-        datetime.strptime(month, '%Y-%m-%d')
-        return True
-    except ValueError:
-        try:
-            # 尝试解析月份
-            datetime.strptime(month, '%Y-%m')
-            return True
-        except ValueError:
-            return False
+# 电商平台映射
+PLATFORM_MAP = {
+    "天猫商城": "1",
+    "苏宁易购": "2",
+    "京东商城": "3",
+    "淘宝网": "4",
+    "国美在线": "5",
+    "当当网": "6",
+    "亚马逊(中国)": "7",
+    "拼多多": "8",
+    "唯品会": "9",
+    "贝贝网": "10",
+    "国网商城": "11",
+    "环球捕手": "12",
+    "卷皮网": "13",
+    "融e购": "14",
+    "邮乐购": "15",
+    "e城e品": "17",
+    "供销e家": "18",
+    "乐村淘": "19",
+    "速卖通": "20",
+    "聚美优品": "21",
+    "建行善融": "22",
+    "寺库网": "23",
+    "汽车之家": "24",
+    "顺丰优选": "25",
+    "云集": "26",
+    "值点商城": "27",
+    "考拉海购": "28",
+    "兴盛优选": "29",
+    "必要商城": "30",
+    "有赞": "31",
+    "微店": "32",
+    "京东到家": "33",
+    "小米有品": "34",
+    "淘菜菜": "35",
+    "千乘优品": "36",
+    "酒仙网": "37",
+    "12306扶贫商城": "42",
+    "蘑菇街": "57",
+    "快手小店": "58",
+    "华为商城": "59"
+}
 
 
 def logic_get_enterprise_store_details(keyword, keyword_type, stats_month):
@@ -84,7 +115,6 @@ def logic_get_enterprise_store_details(keyword, keyword_type, stats_month):
         return 0, Error.GET_DATA_FAIL, None, None
     
     enterprise_doc['nameId'] = name_id_to_la_id(enterprise_doc.pop(DaasEnterprise.Field._id))
-    req_info = {'nameId': enterprise_doc['nameId']}
     
     # 查询电商库
     enterprise_store_details = langchao_api.get_enterprise_store_details(
@@ -92,10 +122,8 @@ def logic_get_enterprise_store_details(keyword, keyword_type, stats_month):
         credit_code=enterprise_doc[DaasEnterprise.Field.socialCreditCode], 
         data_month=stats_month
     )
-
-    company_name = enterprise_doc[DaasEnterprise.Field.name].replace("(", "（").replace(")", "）")
     ecommerce_enterprise_score = langchao_api.get_ecommerce_enterprise_score(
-        company_name=company_name,
+        company_name=enterprise_doc[DaasEnterprise.Field.name].replace("(", "（").replace(")", "）"),
         credit_code=enterprise_doc[DaasEnterprise.Field.socialCreditCode]
     )
     
@@ -112,6 +140,49 @@ def logic_get_enterprise_store_details(keyword, keyword_type, stats_month):
         **enterprise_store_details['data'],
         **ecommerce_enterprise_score['data'],
     }
+    if result:
+        req_info = {'nameId': enterprise_doc['nameId']}
+        return 1, None, result, req_info
+    else:
+        return 0, Error.GET_DATA_FAIL, None, None
+
+
+def logic_get_store_basic_info(platform, shop_id, stats_month):
+    """店铺基础信息
+
+    Args:
+        platform (str): 电商平台
+        shop_id (str): 店铺ID
+        stats_month (str): 统计月份
+    """
+    try:
+        stats_month = datetime.strptime(stats_month, '%Y%m').strftime('%Y-%m')
+    except (AssertionError, TypeError):
+        return 0, Error.PARAMS_ERROR, None, None
+    
+    try:
+        platform_id = PLATFORM_MAP[platform]
+    except:
+        return 0, Error.PARAMS_ERROR, None, None
+    
+    store_basic_info = langchao_api.get_store_basic_info(platform_id, shop_id, stats_month)
+
+    # 结果处理
+    result = {}
+    req_info = {}
+    for key, value in store_basic_info['data'].items():
+        if key in ['platformId']:
+            continue
+
+        if key == 'dataMonth':
+            result['statsMonth'] = datetime.strptime(value, '%Y-%m-%d').strftime('%Y%m')
+            continue
+
+        if key in ['shopId', 'shopName']:
+            req_info[key] = value
+
+        result[key] = value
+
     if result:
         return 1, None, result, req_info
     else:
