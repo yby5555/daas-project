@@ -141,10 +141,74 @@ def logic_get_enterprise_store_details(keyword, keyword_type, stats_month):
         **ecommerce_enterprise_score['data'],
     }
     if result:
-        req_info = {'nameId': enterprise_doc['nameId']}
+        req_info = {**enterprise_doc}
         return 1, None, result, req_info
     else:
         return 0, Error.GET_DATA_FAIL, None, None
+    
+
+def logic_get_enterprise_monthly_sales(keyword, keyword_type, stats_month):
+    """企业月销售情况
+
+    Args:
+        keyword (str): 企业名称/企业id/统一社会信用代码/注册号
+        keyword_type (str): name/nameId/socialCreditCode/regNumber
+        stats_month (str): 统计月份
+    """
+    try:
+        stats_month = datetime.strptime(stats_month, '%Y%m').strftime('%Y-%m')
+    except (AssertionError, TypeError):
+        return 0, Error.PARAMS_ERROR, None, None
+    
+    # 名称中文括号转换成英文括号
+    if keyword_type == 'name':
+        keyword = strQ2B(keyword)
+
+    # 查询企业库
+    enterprise_doc = DaasEnterprise.s_col.find_one(
+        {keyword_type: keyword},
+        [
+            DaasEnterprise.Field._id,
+            DaasEnterprise.Field.name,
+            DaasEnterprise.Field.socialCreditCode,
+            DaasEnterprise.Field.regNumber,
+        ]
+    )
+    if not enterprise_doc:
+        return 0, Error.PARAMS_ERROR, None, None
+    if not enterprise_doc.get(DaasEnterprise.Field.socialCreditCode):
+        return 0, Error.GET_DATA_FAIL, None, None
+    
+    enterprise_doc['nameId'] = name_id_to_la_id(enterprise_doc.pop(DaasEnterprise.Field._id))
+    
+    # 查询电商库
+    enterprise_monthly_sales = langchao_api.get_enterprise_monthly_sales(
+        company_name="",
+        credit_code=enterprise_doc[DaasEnterprise.Field.socialCreditCode], 
+        data_month=stats_month
+    )
+
+    # 结果处理
+    result = {}
+    for key, value in enterprise_monthly_sales['data'].items():
+        if key == 'companyName':
+            result['name'] = value
+            continue
+        if key == 'creditcode':
+            result['socialCreditCode'] = value
+            continue
+        if key == 'dataMonth':
+            result['statsMonth'] = datetime.strptime(value, '%Y-%m-%d').strftime('%Y%m')
+            continue
+        
+        result[key] = value
+
+    if result:
+        req_info = {**enterprise_doc}
+        return 1, None, result, req_info
+    else:
+        return 0, Error.GET_DATA_FAIL, None, None
+
 
 
 def logic_get_store_basic_info(platform, shop_id, stats_month):

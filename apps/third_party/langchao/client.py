@@ -292,7 +292,6 @@ class LangChaoClient:
 
         return response_data
 
-
     def get_store_basic_info(self, platform_id: str, shop_id: str, data_month: str) -> dict:
         """店铺基本信息
 
@@ -576,16 +575,16 @@ def main():
     # response_data = langchao_api.get_ecommerce_enterprise_info(
     #     company_name="上海震曦汽配有限公司", credit_code=None
     # )
-    # response_data = langchao_api.get_enterprise_store_details(
-    #     company_name="", credit_code="91320594660088829J", data_month="2025-05"
-    # )
+    response_data = langchao_api.get_enterprise_monthly_sales(
+        company_name="", credit_code="91320594660088829J", data_month="2025-05"
+    )
     # {'companyName': '', 'creditCode': '91320594660088829J', 'dataMonth': '2025-05'}
     # response_data = langchao_api.get_store_basic_info(
     #     platform_id='1', shop_id='2211842372764', data_month='2025-03-01'
     # )
-    response_data = langchao_api.get_ecommerce_enterprise_score(
-        company_name="阿迪达斯体育（中国）有限公司", credit_code="91320594660088829J"
-    )
+    # response_data = langchao_api.get_ecommerce_enterprise_score(
+    #     company_name="阿迪达斯体育（中国）有限公司", credit_code="91320594660088829J"
+    # )
 
     # 处理响应
     print(response_data)
