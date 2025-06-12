@@ -575,7 +575,7 @@ def main():
     # response_data = langchao_api.get_ecommerce_enterprise_info(
     #     company_name="上海震曦汽配有限公司", credit_code=None
     # )
-    response_data = langchao_api.get_enterprise_monthly_sales(
+    response_data = langchao_api.get_enterprise_cumulative_sales(
         company_name="", credit_code="91320594660088829J", data_month="2025-05"
     )
     # {'companyName': '', 'creditCode': '91320594660088829J', 'dataMonth': '2025-05'}

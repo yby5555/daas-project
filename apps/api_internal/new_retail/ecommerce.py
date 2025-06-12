@@ -8,7 +8,7 @@ from flask import Blueprint, request
 
 from apps.api_internal import Error
 from apps.extensions.flask import jsonify
-from apps.logic.new_retail.ecommerce import logic_get_enterprise_monthly_sales, logic_get_enterprise_store_details, logic_get_store_basic_info
+from apps.logic.new_retail.ecommerce import logic_get_enterprise_cumulative_sales, logic_get_enterprise_monthly_sales, logic_get_enterprise_store_details, logic_get_store_basic_info
 from apps.model.industrial_merchants.daas_enterprise import DaasEnterprise
 from apps.third_party.langchao import langchao_api
 
@@ -42,6 +42,22 @@ def get_enterprise_monthly_sales():
     stats_month = request.args.get('statsMonth')
     
     code, error, result, req_info = logic_get_enterprise_monthly_sales(keyword, keyword_type, stats_month)
+
+    if code != 1:
+        return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
+    return jsonify(stat=1, data=result, reqInfo=req_info), HTTPStatus.OK
+
+
+@api.route("/enterprise_cumulative_sales")
+def get_enterprise_cumulative_sales():
+    """
+    企业累计销售情况
+    """
+    keyword = request.args.get('matchKeyword')
+    keyword_type = request.args.get('keywordType', default='name')
+    stats_month = request.args.get('statsMonth')
+    
+    code, error, result, req_info = logic_get_enterprise_cumulative_sales(keyword, keyword_type, stats_month)
 
     if code != 1:
         return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
