@@ -479,3 +479,64 @@ def logic_get_ecommerce_store_reviews(platform, shop_id, stats_month):
         return 1, None, result, req_info
     else:
         return 0, Error.GET_DATA_FAIL, None, None
+
+
+def logic_get_store_top50_items(platform, shop_id, stats_month):
+    """店铺TOP50热销商品
+
+    Args:
+        platform (str): 电商平台
+        shop_id (str): 店铺ID
+        stats_month (str): 统计月份
+    """
+    try:
+        stats_month = datetime.strptime(stats_month, '%Y%m').strftime('%Y-%m')
+    except (AssertionError, TypeError):
+        return 0, Error.PARAMS_ERROR, None, None
+    
+    try:
+        platform_id = PLATFORM_MAP[platform]
+    except:
+        return 0, Error.PARAMS_ERROR, None, None
+    
+    store_top50_items = langchao_api.get_store_top50_items(platform_id, shop_id, stats_month)
+
+    # 字段转换映射
+    field_conversion_mapping = {
+        'dataMonth': 'statsMonth',  # "dataMonth":"2025-01-01"，转为："statisticalMonth":"202501"
+        'companyName': 'name',
+        'zmxyCinfoList': 'top50ItemList',
+    }
+    item_field_conversion_mapping = {
+        'statCateNameLv1': 'statCateClass1',
+        'statCateNameLv2': 'statCateClass2',
+        'statCateNameLv3': 'statCateClass3',
+        'rk': 'rank',
+    }
+    result = {}
+    req_info = {}
+    for key, value in store_top50_items['data'].items():
+        if key == "zmxyCinfoList":
+            new_value = []
+            for item in value:
+                new_item = {}
+                for k, v in item.items():
+                    # 字段转换
+                    field = item_field_conversion_mapping.get(k) or k
+                    new_item[field] = v
+                new_value.append(new_item)
+            value = new_value
+
+        # 字段转换
+        field = field_conversion_mapping.get(key) or key
+        result[field] = value
+
+        if key in ['shopId', 'shopName']:
+            req_info[key] = value
+
+    result.pop('platformId', None)
+
+    if result:
+        return 1, None, result, req_info
+    else:
+        return 0, Error.GET_DATA_FAIL, None, None

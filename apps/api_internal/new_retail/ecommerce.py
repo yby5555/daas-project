@@ -8,7 +8,7 @@ from flask import Blueprint, request
 
 from apps.api_internal import Error
 from apps.extensions.flask import jsonify
-from apps.logic.new_retail.ecommerce import logic_get_ecommerce_store_reviews, logic_get_enterprise_cumulative_sales, logic_get_enterprise_monthly_sales, logic_get_enterprise_store_details, logic_get_store_basic_info, logic_get_store_cumulative_sales, logic_get_store_monthly_sales
+from apps.logic.new_retail.ecommerce import logic_get_ecommerce_store_reviews, logic_get_enterprise_cumulative_sales, logic_get_enterprise_monthly_sales, logic_get_enterprise_store_details, logic_get_store_basic_info, logic_get_store_cumulative_sales, logic_get_store_monthly_sales, logic_get_store_top50_items
 from apps.model.industrial_merchants.daas_enterprise import DaasEnterprise
 from apps.third_party.langchao import langchao_api
 
@@ -122,6 +122,22 @@ def get_ecommerce_store_reviews():
     stats_month = request.args.get('statsMonth')
 
     code, error, result, req_info = logic_get_ecommerce_store_reviews(platform, shop_id, stats_month)
+
+    if code != 1:
+        return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
+    return jsonify(stat=1, data=result, reqInfo=req_info), HTTPStatus.OK
+
+
+@api.route("/store_top50_items")
+def get_store_top50_items():
+    """
+    店铺评价信息
+    """
+    platform = request.args.get('platform')
+    shop_id = request.args.get('shopId')
+    stats_month = request.args.get('statsMonth')
+
+    code, error, result, req_info = logic_get_store_top50_items(platform, shop_id, stats_month)
 
     if code != 1:
         return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
