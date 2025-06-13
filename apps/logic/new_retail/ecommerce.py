@@ -87,9 +87,13 @@ def logic_get_enterprise_store_details(keyword, keyword_type, stats_month):
         score Float 电商企业评分
         level String 电商企业评级
     """
+    # 参数校验
+    if not keyword:
+        return 0, Error.PARAMS_ERROR, None, None
+
     try:
         stats_month = datetime.strptime(stats_month, '%Y%m').strftime('%Y-%m')
-    except (AssertionError, TypeError):
+    except:
         return 0, Error.PARAMS_ERROR, None, None
     
     # 名称中文括号转换成英文括号
@@ -110,7 +114,7 @@ def logic_get_enterprise_store_details(keyword, keyword_type, stats_month):
         ]
     )
     if not enterprise_doc:
-        return 0, Error.PARAMS_ERROR, None, None
+        return 0, Error.GET_DATA_FAIL, None, None
     if not enterprise_doc.get(DaasEnterprise.Field.socialCreditCode) or not enterprise_doc.get(DaasEnterprise.Field.name):
         return 0, Error.GET_DATA_FAIL, None, None
     
@@ -122,26 +126,40 @@ def logic_get_enterprise_store_details(keyword, keyword_type, stats_month):
         credit_code=enterprise_doc[DaasEnterprise.Field.socialCreditCode], 
         data_month=stats_month
     )
-    ecommerce_enterprise_score = langchao_api.get_ecommerce_enterprise_score(
-        company_name=enterprise_doc[DaasEnterprise.Field.name].replace("(", "（").replace(")", "）"),
-        credit_code=enterprise_doc[DaasEnterprise.Field.socialCreditCode]
-    )
-    
-    # 结果处理
-    for item in enterprise_store_details['data'].get('shopList', []):
-        item['statsMonth'] = datetime.strptime(item['dataMonth'], '%Y-%m-%d').strftime('%Y%m')
-        item.pop('dataMonth', None)
-        item.pop('platformId', None)
-        item.pop('creditcode', None)
-        item.pop('companyName', None)
 
-    result = {
-        **enterprise_doc,
-        **enterprise_store_details['data'],
-        **ecommerce_enterprise_score['data'],
-    }
+    # 结果处理
+    result = {**enterprise_doc}
+    if enterprise_store_details.get('data') and enterprise_store_details['data'].get('shopList', []):
+        for item in enterprise_store_details['data']['shopList']:
+            item['statsMonth'] = datetime.strptime(item['dataMonth'], '%Y-%m-%d').strftime('%Y%m')
+            item.pop('dataMonth', None)
+            item.pop('platformId', None)
+            item.pop('creditcode', None)
+            item.pop('companyName', None)
+            
+        result.update(enterprise_store_details['data'])
+
+        # 如果有店铺数据，才请求电商企业评分接口
+        ecommerce_enterprise_score = langchao_api.get_ecommerce_enterprise_score(
+            company_name=enterprise_doc[DaasEnterprise.Field.name].replace("(", "（").replace(")", "）"),
+            credit_code=enterprise_doc[DaasEnterprise.Field.socialCreditCode]
+        )
+        
+        if ecommerce_enterprise_score.get('data'):
+            result.update(ecommerce_enterprise_score['data'])
+    
+    else:
+        return 0, Error.GET_DATA_FAIL, None, None
+
     if result:
-        req_info = {**enterprise_doc}
+        req_info = {
+            k: enterprise_doc[k] for k in [
+                'nameId',
+                DaasEnterprise.Field.name,
+                DaasEnterprise.Field.socialCreditCode,
+                DaasEnterprise.Field.regNumber,
+            ]
+        }
         return 1, None, result, req_info
     else:
         return 0, Error.GET_DATA_FAIL, None, None
@@ -155,9 +173,13 @@ def logic_get_enterprise_monthly_sales(keyword, keyword_type, stats_month):
         keyword_type (str): name/nameId/socialCreditCode/regNumber
         stats_month (str): 统计月份
     """
+    # 参数校验
+    if not keyword:
+        return 0, Error.PARAMS_ERROR, None, None
+
     try:
         stats_month = datetime.strptime(stats_month, '%Y%m').strftime('%Y-%m')
-    except (AssertionError, TypeError):
+    except:
         return 0, Error.PARAMS_ERROR, None, None
     
     # 名称中文括号转换成英文括号
@@ -187,7 +209,9 @@ def logic_get_enterprise_monthly_sales(keyword, keyword_type, stats_month):
         credit_code=enterprise_doc[DaasEnterprise.Field.socialCreditCode], 
         data_month=stats_month
     )
-
+    if enterprise_monthly_sales.get('data') is None:
+        return 0, Error.GET_DATA_FAIL, None, None
+    
     # 结果处理
     # 字段转换映射
     field_conversion_mapping = {
@@ -225,9 +249,13 @@ def logic_get_enterprise_cumulative_sales(keyword, keyword_type, stats_month):
         keyword_type (str): name/nameId/socialCreditCode/regNumber
         stats_month (str): 统计月份
     """
+    # 参数校验
+    if not keyword:
+        return 0, Error.PARAMS_ERROR, None, None
+    
     try:
         stats_month = datetime.strptime(stats_month, '%Y%m').strftime('%Y-%m')
-    except (AssertionError, TypeError):
+    except:
         return 0, Error.PARAMS_ERROR, None, None
     
     # 名称中文括号转换成英文括号
@@ -245,7 +273,7 @@ def logic_get_enterprise_cumulative_sales(keyword, keyword_type, stats_month):
         ]
     )
     if not enterprise_doc:
-        return 0, Error.PARAMS_ERROR, None, None
+        return 0, Error.GET_DATA_FAIL, None, None
     if not enterprise_doc.get(DaasEnterprise.Field.socialCreditCode):
         return 0, Error.GET_DATA_FAIL, None, None
     
@@ -257,6 +285,8 @@ def logic_get_enterprise_cumulative_sales(keyword, keyword_type, stats_month):
         credit_code=enterprise_doc[DaasEnterprise.Field.socialCreditCode], 
         data_month=stats_month
     )
+    if enterprise_cumulative_sales.get('data') is None:
+        return 0, Error.GET_DATA_FAIL, None, None
 
     # 结果处理
     # 字段转换映射
@@ -299,9 +329,13 @@ def logic_get_store_basic_info(platform, shop_id, stats_month):
         shop_id (str): 店铺ID
         stats_month (str): 统计月份
     """
+    # 参数校验
+    if not platform or not shop_id or not stats_month:
+        return 0, Error.PARAMS_ERROR, None, None
+
     try:
         stats_month = datetime.strptime(stats_month, '%Y%m').strftime('%Y-%m')
-    except (AssertionError, TypeError):
+    except:
         return 0, Error.PARAMS_ERROR, None, None
     
     try:
@@ -309,7 +343,10 @@ def logic_get_store_basic_info(platform, shop_id, stats_month):
     except:
         return 0, Error.PARAMS_ERROR, None, None
     
+    # 查询电商库
     store_basic_info = langchao_api.get_store_basic_info(platform_id, shop_id, stats_month)
+    if store_basic_info.get('data') is None:
+        return 0, Error.GET_DATA_FAIL, None, None
 
     # 结果处理
     result = {}
@@ -341,9 +378,13 @@ def logic_get_store_monthly_sales(platform, shop_id, stats_month):
         shop_id (str): 店铺ID
         stats_month (str): 统计月份
     """
+    # 参数校验
+    if not platform or not shop_id or not stats_month:
+        return 0, Error.PARAMS_ERROR, None, None
+
     try:
         stats_month = datetime.strptime(stats_month, '%Y%m').strftime('%Y-%m')
-    except (AssertionError, TypeError):
+    except:
         return 0, Error.PARAMS_ERROR, None, None
     
     try:
@@ -351,7 +392,10 @@ def logic_get_store_monthly_sales(platform, shop_id, stats_month):
     except:
         return 0, Error.PARAMS_ERROR, None, None
     
+    # 查询电商库
     store_monthly_sales = langchao_api.get_store_monthly_sales(platform_id, shop_id, stats_month)
+    if store_monthly_sales.get('data') is None:
+        return 0, Error.GET_DATA_FAIL, None, None
 
     # 字段转换映射
     field_conversion_mapping = {
@@ -392,6 +436,10 @@ def logic_get_store_cumulative_sales(platform, shop_id, stats_month):
         shop_id (str): 店铺ID
         stats_month (str): 统计月份
     """
+    # 参数校验
+    if not platform or not shop_id or not stats_month:
+        return 0, Error.PARAMS_ERROR, None, None
+
     try:
         stats_month = datetime.strptime(stats_month, '%Y%m').strftime('%Y-%m')
     except (AssertionError, TypeError):
@@ -402,7 +450,10 @@ def logic_get_store_cumulative_sales(platform, shop_id, stats_month):
     except:
         return 0, Error.PARAMS_ERROR, None, None
     
+    # 查询电商库
     store_cumulative_sales = langchao_api.get_store_cumulative_sales(platform_id, shop_id, stats_month)
+    if store_cumulative_sales.get('data') is None:
+        return 0, Error.GET_DATA_FAIL, None, None
 
     # 字段转换映射
     field_conversion_mapping = {
@@ -443,6 +494,10 @@ def logic_get_ecommerce_store_reviews(platform, shop_id, stats_month):
         shop_id (str): 店铺ID
         stats_month (str): 统计月份
     """
+    # 参数校验
+    if not platform or not shop_id or not stats_month:
+        return 0, Error.PARAMS_ERROR, None, None
+
     try:
         stats_month = datetime.strptime(stats_month, '%Y%m').strftime('%Y-%m')
     except (AssertionError, TypeError):
@@ -453,7 +508,10 @@ def logic_get_ecommerce_store_reviews(platform, shop_id, stats_month):
     except:
         return 0, Error.PARAMS_ERROR, None, None
     
+    # 查询电商库
     ecommerce_store_reviews = langchao_api.get_ecommerce_store_reviews(platform_id, shop_id, stats_month)
+    if ecommerce_store_reviews.get('data') is None:
+        return 0, Error.GET_DATA_FAIL, None, None
 
     # 字段转换映射
     field_conversion_mapping = {
@@ -489,17 +547,24 @@ def logic_get_store_top50_items(platform, shop_id, stats_month):
         shop_id (str): 店铺ID
         stats_month (str): 统计月份
     """
+    # 参数校验
+    if not platform or not shop_id or not stats_month:
+        return 0, Error.PARAMS_ERROR, None, None
+
     try:
         stats_month = datetime.strptime(stats_month, '%Y%m').strftime('%Y-%m')
-    except (AssertionError, TypeError):
+    except:
         return 0, Error.PARAMS_ERROR, None, None
     
     try:
         platform_id = PLATFORM_MAP[platform]
     except:
         return 0, Error.PARAMS_ERROR, None, None
-    
+
+    # 查询电商库
     store_top50_items = langchao_api.get_store_top50_items(platform_id, shop_id, stats_month)
+    if store_top50_items.get('data') is None:
+        return 0, Error.GET_DATA_FAIL, None, None
 
     # 字段转换映射
     field_conversion_mapping = {
@@ -551,9 +616,13 @@ def logic_get_store_sales_brand(platform, shop_id, stats_month):
         shop_id (str): 店铺ID
         stats_month (str): 统计月份
     """
+    # 参数校验
+    if not platform or not shop_id or not stats_month:
+        return 0, Error.PARAMS_ERROR, None, None
+
     try:
         stats_month = datetime.strptime(stats_month, '%Y%m').strftime('%Y-%m')
-    except (AssertionError, TypeError):
+    except:
         return 0, Error.PARAMS_ERROR, None, None
     
     try:
@@ -561,7 +630,10 @@ def logic_get_store_sales_brand(platform, shop_id, stats_month):
     except:
         return 0, Error.PARAMS_ERROR, None, None
     
+    # 查询电商库
     store_sales_brand = langchao_api.get_store_sales_brand(platform_id, shop_id, stats_month)
+    if store_sales_brand.get('data') is None:
+        return 0, Error.GET_DATA_FAIL, None, None
 
     # 字段转换映射
     field_conversion_mapping = {

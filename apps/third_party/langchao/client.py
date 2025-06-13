@@ -75,24 +75,42 @@ class LangChaoClient:
             "Accept": "application/json",
         })
 
-        response = requests.post(
-            self.url,
-            json=request_data,
-            headers=headers,
-            timeout=60,
-        )
-        response_data = response.json()
+        try:
+            response = requests.post(
+                self.url,
+                json=request_data,
+                headers=headers,
+                timeout=60,
+            )
+            response_data = response.json()
 
-        # 解密响应数据
-        result = response_data.get("result", {})
-        encrypted_result = result.get("encryptedData")
-        sm4_key = result.get("key")
-        signature_data = result.get("signatureData")
+            # 基础数据校验
+            if not response_data:
+                return {"code": -1, "message": "响应数据为空"}
 
-        # 解密和验证签名
-        decrypted_result = EncryptDecryptUtil.decrypt_data(
-            encrypted_result, sm4_key, signature_data
-        )
+            # 解密响应数据
+            result = response_data.get("result", {})
+            if not result:
+                return response_data
+
+            encrypted_result = result.get("encryptedData")
+            sm4_key = result.get("key")
+            signature_data = result.get("signatureData")
+
+            # 解密和验证签名
+            try:
+                decrypted_result = EncryptDecryptUtil.decrypt_data(
+                    encrypted_result, sm4_key, signature_data
+                )
+            except Exception as e:
+                return {"code": -1, "message": f"数据解密失败: {str(e)}"}
+                
+        except requests.Timeout:
+            return {"code": -1, "message": "请求超时"}
+        except requests.ConnectionError:
+            return {"code": -1, "message": "网络连接失败"}
+        except Exception as e:
+            return {"code": -1, "message": f"请求异常: {str(e)}"}
 
         return decrypted_result
     
@@ -572,26 +590,37 @@ def main():
     # 发送请求
     print("发送请求时间")
     print(datetime.now())
-    # response_data = langchao_api.get_ecommerce_enterprise_info(
-    #     company_name="上海震曦汽配有限公司", credit_code=None
-    # )
+
+    request_params = {
+        "companyName": "广州探迹科技有限公司",
+        "creditCode": "",
+        "dataMonth": "2025-03"
+    }
+    print("请求参数：")
+    print(json.dumps(request_params, separators=(",", ":"), ensure_ascii=False))
+
+    response_data = langchao_api.get_enterprise_store_details(
+        company_name=request_params['companyName'], 
+        credit_code=request_params['creditCode'], 
+        data_month=request_params['dataMonth']
+    )
     # response_data = langchao_api.get_enterprise_cumulative_sales(
     #     company_name="", credit_code="91320594660088829J", data_month="2025-05"
     # )
     # {'companyName': '', 'creditCode': '91320594660088829J', 'dataMonth': '2025-05'}
-    response_data = langchao_api.get_store_sales_brand(
-        platform_id='1', shop_id='2211842372764', data_month='2025-03-01'
-    )
+    # response_data = langchao_api.get_store_sales_brand(
+    #     platform_id='1', shop_id='2211842372764', data_month='2025-03-01'
+    # )
     # response_data = langchao_api.get_ecommerce_enterprise_score(
     #     company_name="阿迪达斯体育（中国）有限公司", credit_code="91320594660088829J"
     # )
 
     # 处理响应
-    print(response_data)
     print("收到结果时间")
     print(datetime.now())
 
     print("解密后的结果：")
+    print(response_data)
     print(json.dumps(response_data, ensure_ascii=False, indent=4))
 
 

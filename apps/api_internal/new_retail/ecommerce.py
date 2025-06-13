@@ -24,9 +24,9 @@ def get_enterprise_store_details():
     """
     企业店铺明细
     """
-    keyword = request.args.get('matchKeyword')
+    keyword = request.args.get('matchKeyword', default="")
     keyword_type = request.args.get('keywordType', default='name')
-    stats_month = request.args.get('statsMonth')
+    stats_month = request.args.get('statsMonth', default="")
     
     code, error, result, req_info = logic_get_enterprise_store_details(keyword, keyword_type, stats_month)
 
@@ -42,9 +42,9 @@ def get_enterprise_monthly_sales():
     """
     企业月销售情况
     """
-    keyword = request.args.get('matchKeyword')
+    keyword = request.args.get('matchKeyword', default="")
     keyword_type = request.args.get('keywordType', default='name')
-    stats_month = request.args.get('statsMonth')
+    stats_month = request.args.get('statsMonth', default="")
     
     code, error, result, req_info = logic_get_enterprise_monthly_sales(keyword, keyword_type, stats_month)
 
@@ -60,9 +60,9 @@ def get_enterprise_cumulative_sales():
     """
     企业累计销售情况
     """
-    keyword = request.args.get('matchKeyword')
+    keyword = request.args.get('matchKeyword', default="")
     keyword_type = request.args.get('keywordType', default='name')
-    stats_month = request.args.get('statsMonth')
+    stats_month = request.args.get('statsMonth', default="")
     
     code, error, result, req_info = logic_get_enterprise_cumulative_sales(keyword, keyword_type, stats_month)
 
@@ -78,9 +78,9 @@ def get_store_basic_info():
     """
     店铺基本信息
     """
-    platform = request.args.get('platform')
-    shop_id = request.args.get('shopId')
-    stats_month = request.args.get('statsMonth')
+    platform = request.args.get('platform', default="")
+    shop_id = request.args.get('shopId', default="")
+    stats_month = request.args.get('statsMonth', default="")
 
     code, error, result, req_info = logic_get_store_basic_info(platform, shop_id, stats_month)
 
@@ -96,9 +96,9 @@ def get_store_monthly_sales():
     """
     店铺月销售情况
     """
-    platform = request.args.get('platform')
-    shop_id = request.args.get('shopId')
-    stats_month = request.args.get('statsMonth')
+    platform = request.args.get('platform', default="")
+    shop_id = request.args.get('shopId', default="")
+    stats_month = request.args.get('statsMonth', default="")
 
     code, error, result, req_info = logic_get_store_monthly_sales(platform, shop_id, stats_month)
 
@@ -114,9 +114,9 @@ def get_store_cumulative_sales():
     """
     店铺累计销售情况
     """
-    platform = request.args.get('platform')
-    shop_id = request.args.get('shopId')
-    stats_month = request.args.get('statsMonth')
+    platform = request.args.get('platform', default="")
+    shop_id = request.args.get('shopId', default="")
+    stats_month = request.args.get('statsMonth', default="")
 
     code, error, result, req_info = logic_get_store_cumulative_sales(platform, shop_id, stats_month)
 
@@ -132,9 +132,9 @@ def get_ecommerce_store_reviews():
     """
     店铺评价信息
     """
-    platform = request.args.get('platform')
-    shop_id = request.args.get('shopId')
-    stats_month = request.args.get('statsMonth')
+    platform = request.args.get('platform', default="")
+    shop_id = request.args.get('shopId', default="")
+    stats_month = request.args.get('statsMonth', default="")
 
     code, error, result, req_info = logic_get_ecommerce_store_reviews(platform, shop_id, stats_month)
 
@@ -150,9 +150,9 @@ def get_store_top50_items():
     """
     店铺评价信息
     """
-    platform = request.args.get('platform')
-    shop_id = request.args.get('shopId')
-    stats_month = request.args.get('statsMonth')
+    platform = request.args.get('platform', default="")
+    shop_id = request.args.get('shopId', default="")
+    stats_month = request.args.get('statsMonth', default="")
 
     code, error, result, req_info = logic_get_store_top50_items(platform, shop_id, stats_month)
 
@@ -168,9 +168,9 @@ def get_store_sales_brand():
     """
     店铺品牌信息
     """
-    platform = request.args.get('platform')
-    shop_id = request.args.get('shopId')
-    stats_month = request.args.get('statsMonth')
+    platform = request.args.get('platform', default="")
+    shop_id = request.args.get('shopId', default="")
+    stats_month = request.args.get('statsMonth', default="")
 
     code, error, result, req_info = logic_get_store_sales_brand(platform, shop_id, stats_month)
 
