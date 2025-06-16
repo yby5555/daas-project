@@ -10,6 +10,7 @@
     :date created: 2024-11-30
     :python version: 3.6
 """
+from collections import defaultdict
 from apps.api_internal import Error
 from apps.model.macro_statistics.city_macro_data import CityMacroData
 from apps.model.macro_statistics.yearbook import Yearbook
@@ -78,7 +79,6 @@ def logic_industrial_development(match_keyword, keyword_type):
     if keyword_type == 'province':
         query = {
             Yearbook.Field.province: match_keyword,
-            Yearbook.Field.city: None
         }
     else:
         query = {
@@ -100,10 +100,20 @@ def logic_industrial_development(match_keyword, keyword_type):
         CityMacroData.Field.strategicEmergingIndustryGrowthTrend,
     ]
 
-    result = CityMacroData.s_col.find_one(query, fields)
-    if result:
-        result.pop('_id', None)
-        return 1, None, result
+    result_list = list(
+        CityMacroData.s_col.find(
+            query, 
+            {
+                CityMacroData.Field._id: 0, 
+                **{field: 1 for field in fields}
+            }
+        )
+    )
+    if result_list:
+        return 1, None, {
+            'dataList': result_list,
+            'dataCount': len(result_list)
+        }
     else:
         return 0, Error.GET_DATA_FAIL, None
 
@@ -126,12 +136,13 @@ def logic_economic_overview(match_keyword, keyword_type):
     if keyword_type == 'province':
         query = {
             Yearbook.Field.province: match_keyword,
-            Yearbook.Field.city: None
         }
     else:
         query = {
             keyword_type: match_keyword,
         }
+
+    result_map = defaultdict(dict)
 
     # 城市宏观数据
     fields = [
@@ -147,17 +158,15 @@ def logic_economic_overview(match_keyword, keyword_type):
         CityMacroData.Field.patentInventionCount,
     ]
 
-    result = CityMacroData.s_col.find_one(query, fields)
-    result.pop('_id', None)
+    for doc in CityMacroData.s_col.find(query, fields):
+        doc.pop('_id', None)
+        key = f'{doc.get(Yearbook.Field.province)}-{doc.get(Yearbook.Field.city)}'
+        result_map[key].update(doc)
 
     # 年鉴数据
-    gdp_list = []
-    industrial_structure_list = []
-    local_finance_list = []
-    industrial_output_list = []
-    fixed_asset_invest_list = []
-    social_retail_list = []
     for doc in Yearbook.s_col.find(query, [
+        Yearbook.Field.province,
+        Yearbook.Field.city,
         Yearbook.Field.year,
         Yearbook.Field.GDP,
         Yearbook.Field.primaryIndustryPercent,
@@ -174,9 +183,10 @@ def logic_economic_overview(match_keyword, keyword_type):
         Yearbook.Field.retailSalesConsumerGoods,
         Yearbook.Field.retailSalesConsumerGoodsRate,
     ]).sort([(Yearbook.Field.year, -1)]):
+        key = f'{doc.get(Yearbook.Field.province)}-{doc.get(Yearbook.Field.city)}'
         # GDP
         if doc.get(Yearbook.Field.GDP):
-            gdp_list.append({
+            result_map[key].setdefault('gdpList', []).append({
                 Yearbook.Field.GDP: doc[Yearbook.Field.GDP],
                 Yearbook.Field.year: doc[Yearbook.Field.year]
             })
@@ -196,7 +206,7 @@ def logic_economic_overview(match_keyword, keyword_type):
             if doc.get(Yearbook.Field.GDP):
                 industrial_structure['tertiaryIndustryGDP'] = (doc[Yearbook.Field.GDP] * doc[Yearbook.Field.tertiaryIndustryPercent]) / 100
         if industrial_structure:
-            industrial_structure_list.append({
+            result_map[key].setdefault('industrialStructureList', []).append({
                 Yearbook.Field.year: doc[Yearbook.Field.year],
                 **industrial_structure
             })
@@ -212,7 +222,7 @@ def logic_economic_overview(match_keyword, keyword_type):
         if doc.get(Yearbook.Field.educationExpenditure):
             local_finance[Yearbook.Field.educationExpenditure] = doc[Yearbook.Field.educationExpenditure]
         if local_finance:
-            local_finance_list.append({
+            result_map[key].setdefault('localFinanceList', []).append({
                 Yearbook.Field.year: doc[Yearbook.Field.year],
                 **local_finance,
             })
@@ -226,14 +236,14 @@ def logic_economic_overview(match_keyword, keyword_type):
         if doc.get(Yearbook.Field.industrialAddedValue):
             industrial_output[Yearbook.Field.industrialAddedValue] = doc[Yearbook.Field.industrialAddedValue]
         if industrial_output:
-            industrial_output_list.append({
+            result_map[key].setdefault('industrialOutputList', []).append({
                 Yearbook.Field.year: doc[Yearbook.Field.year],
                 **industrial_output
             })
 
         # 固定资产投资
         if doc.get(Yearbook.Field.fixedAssetInvestmentRate):
-            fixed_asset_invest_list.append({
+            result_map[key].setdefault('fixedAssetInvestList', []).append({
                 Yearbook.Field.year: doc[Yearbook.Field.year],
                 Yearbook.Field.fixedAssetInvestmentRate: doc[Yearbook.Field.fixedAssetInvestmentRate],
             })
@@ -245,22 +255,18 @@ def logic_economic_overview(match_keyword, keyword_type):
         if doc.get(Yearbook.Field.retailSalesConsumerGoodsRate):
             social_retail[Yearbook.Field.retailSalesConsumerGoodsRate] = doc[Yearbook.Field.retailSalesConsumerGoodsRate]
         if social_retail:
-            social_retail_list.append({
+            result_map[key].setdefault('socialRetailList', []).append({
                 Yearbook.Field.year: doc[Yearbook.Field.year],
                 **social_retail
             })
 
-    result.update({
-        'gdpList': gdp_list,
-        'industrialStructureList': industrial_structure_list,
-        'localFinanceList': local_finance_list,
-        'industrialOutputList': industrial_output_list,
-        'fixedAssetInvestList': fixed_asset_invest_list,
-        'socialRetailList': social_retail_list,
-    })
+    result_list = list(result_map.values())
 
-    if result:
-        return 1, None, result
+    if result_list:
+        return 1, None, {
+            'dataList': result_list,
+            'dataCount': len(result_list)
+        }
     else:
         return 0, Error.GET_DATA_FAIL, None
 
@@ -283,7 +289,6 @@ def logic_infrastructure(match_keyword, keyword_type):
     if keyword_type == 'province':
         query = {
             Yearbook.Field.province: match_keyword,
-            Yearbook.Field.city: None
         }
     else:
         query = {
@@ -303,70 +308,59 @@ def logic_infrastructure(match_keyword, keyword_type):
         Yearbook.Field.resourceData,
     ]
 
-    province = ''
-    city = ''
-    school_data_list = []
-    primary_school_data_list = []
-    middle_school_data_list = []
-    sec_voc_school_data_list = []
-    higher_school_data_list = []
-    hospital_data_list = []
-    resource_data_list = []
+    result_map = defaultdict(dict)
+
     for doc in Yearbook.s_col.find(query, fields).sort([(Yearbook.Field.year, -1)]):
-        if doc.get(Yearbook.Field.province):
-            province = doc[Yearbook.Field.province]
-        if doc.get(Yearbook.Field.city):
-            city = doc[Yearbook.Field.city]
+        key = f'{doc.get(Yearbook.Field.province)}-{doc.get(Yearbook.Field.city)}'
+        result = result_map[key]
+        result.update({
+            'province': doc.get(Yearbook.Field.province),
+            'city': doc.get(Yearbook.Field.city),
+        })
+
         if doc.get(Yearbook.Field.schoolData):
-            school_data_list.append({
+            result.setdefault('schoolData', []).append({
                 **doc[Yearbook.Field.schoolData],
                 Yearbook.Field.year: doc[Yearbook.Field.year]
             })
         if doc.get(Yearbook.Field.primarySchoolData):
-            primary_school_data_list.append({
+            result.setdefault('primarySchoolData', []).append({
                 **doc[Yearbook.Field.primarySchoolData],
                 Yearbook.Field.year: doc[Yearbook.Field.year]
             })
         if doc.get(Yearbook.Field.middleSchoolData):
-            middle_school_data_list.append({
+            result.setdefault('middleSchoolData', []).append({
                 **doc[Yearbook.Field.middleSchoolData],
                 Yearbook.Field.year: doc[Yearbook.Field.year]
             })
         if doc.get(Yearbook.Field.secVocSchoolData):
-            sec_voc_school_data_list.append({
+            result.setdefault('secVocSchoolData', []).append({
                 **doc[Yearbook.Field.secVocSchoolData],
                 Yearbook.Field.year: doc[Yearbook.Field.year]
             })
         if doc.get(Yearbook.Field.higherSchoolData):
-            higher_school_data_list.append({
+            result.setdefault('higherSchoolData', []).append({
                 **doc[Yearbook.Field.higherSchoolData],
                 Yearbook.Field.year: doc[Yearbook.Field.year]
             })
         if doc.get(Yearbook.Field.hospitalData):
-            hospital_data_list.append({
+            result.setdefault('hospitalData', []).append({
                 **doc[Yearbook.Field.hospitalData],
                 Yearbook.Field.year: doc[Yearbook.Field.year]
             })
         if doc.get(Yearbook.Field.resourceData):
-            resource_data_list.append({
+            result.setdefault('resourceData', []).append({
                 **doc[Yearbook.Field.resourceData],
                 Yearbook.Field.year: doc[Yearbook.Field.year]
             })
 
-    result = {
-        Yearbook.Field.province: province,
-        Yearbook.Field.city: city,
-        Yearbook.Field.schoolData: school_data_list,
-        Yearbook.Field.primarySchoolData: primary_school_data_list,
-        Yearbook.Field.middleSchoolData: middle_school_data_list,
-        Yearbook.Field.secVocSchoolData: sec_voc_school_data_list,
-        Yearbook.Field.higherSchoolData: higher_school_data_list,
-        Yearbook.Field.hospitalData: hospital_data_list,
-        Yearbook.Field.resourceData: resource_data_list
-    }
+    result_list = list(result_map.values())
 
-    if result:
-        return 1, None, result
+    if result_list:
+        return 1, None, {
+            'dataList': result_list,
+            'dataCount': len(result_list)
+        }
     else:
         return 0, Error.GET_DATA_FAIL, None
 
@@ -389,7 +383,6 @@ def logic_population(match_keyword, keyword_type):
     if keyword_type == 'province':
         query = {
             Yearbook.Field.province: match_keyword,
-            Yearbook.Field.city: None
         }
     else:
         query = {
@@ -411,17 +404,16 @@ def logic_population(match_keyword, keyword_type):
         Yearbook.Field.unemploymentInsuranceNumber,
     ]
 
-    province = ''
-    city = ''
-    registered_population_list = []
-    employee_number_list = []
-    employee_salary_list = []
-    social_security_list = []
+
+    result_map = defaultdict(dict)
+
     for doc in Yearbook.s_col.find(query, fields).sort([(Yearbook.Field.year, -1)]):
-        if doc.get(Yearbook.Field.province):
-            province = doc[Yearbook.Field.province]
-        if doc.get(Yearbook.Field.city):
-            city = doc[Yearbook.Field.city]
+        key = f'{doc.get(Yearbook.Field.province)}-{doc.get(Yearbook.Field.city)}'
+        result = result_map[key]
+        result.update({
+            'province': doc.get(Yearbook.Field.province),
+            'city': doc.get(Yearbook.Field.city),
+        })
 
         # 户籍人口
         registered_population = {}
@@ -429,7 +421,7 @@ def logic_population(match_keyword, keyword_type):
             registered_population[Yearbook.Field.registeredPopulation] = doc[Yearbook.Field.registeredPopulation]
         if doc.get(Yearbook.Field.registeredPopulationRate):
             registered_population[Yearbook.Field.registeredPopulationRate] = doc[Yearbook.Field.registeredPopulationRate]
-        registered_population_list.append({
+        result.setdefault('registeredPopulationList', []).append({
             Yearbook.Field.year: doc[Yearbook.Field.year],
             **registered_population
         })
@@ -440,7 +432,7 @@ def logic_population(match_keyword, keyword_type):
             employee_number[Yearbook.Field.yearEndEmployeeNumber] = doc[Yearbook.Field.yearEndEmployeeNumber]
         if doc.get(Yearbook.Field.workingEmployeeAverageNumber):
             employee_number[Yearbook.Field.workingEmployeeAverageNumber] = doc[Yearbook.Field.workingEmployeeAverageNumber]
-        employee_number_list.append({
+        result.setdefault('employeeNumberList', []).append({
             Yearbook.Field.year: doc[Yearbook.Field.year],
             **employee_number
         })
@@ -451,7 +443,7 @@ def logic_population(match_keyword, keyword_type):
             employee_salary[Yearbook.Field.workingEmployeeTotalSalary] = doc[Yearbook.Field.workingEmployeeTotalSalary]
         if doc.get(Yearbook.Field.workingEmployeeAverageSalary):
             employee_salary[Yearbook.Field.workingEmployeeAverageSalary] = doc[Yearbook.Field.workingEmployeeAverageSalary]
-        employee_salary_list.append({
+        result.setdefault('employeeSalaryList', []).append({
             Yearbook.Field.year: doc[Yearbook.Field.year],
             **employee_salary
         })
@@ -464,22 +456,18 @@ def logic_population(match_keyword, keyword_type):
             social_security[Yearbook.Field.medicalInsuranceNumber] = doc[Yearbook.Field.medicalInsuranceNumber]
         if doc.get(Yearbook.Field.unemploymentInsuranceNumber):
             social_security[Yearbook.Field.unemploymentInsuranceNumber] = doc[Yearbook.Field.unemploymentInsuranceNumber]
-        social_security_list.append({
+        result.setdefault('socialSecurityList', []).append({
             Yearbook.Field.year: doc[Yearbook.Field.year],
             **social_security
         })
 
-    result = {
-        Yearbook.Field.province: province,
-        Yearbook.Field.city: city,
-        'registeredPopulationList': registered_population_list,
-        'employeeNumberList': employee_number_list,
-        'employeeSalaryList': employee_salary_list,
-        'socialSecurityList': social_security_list,
-    }
+    result_list = list(result_map.values())
 
-    if result:
-        return 1, None, result
+    if result_list:
+        return 1, None, {
+            'dataList': result_list,
+            'dataCount': len(result_list)
+        }
     else:
         return 0, Error.GET_DATA_FAIL, None
 
@@ -502,7 +490,6 @@ def logic_financial_data(match_keyword, keyword_type):
     if keyword_type == 'province':
         query = {
             Yearbook.Field.province: match_keyword,
-            Yearbook.Field.city: None
         }
     else:
         query = {
@@ -523,17 +510,15 @@ def logic_financial_data(match_keyword, keyword_type):
         Yearbook.Field.goodsExportValueRate,
     ]
 
-    province = ''
-    city = ''
-    deposit_list = []
-    loan_list = []
-    import_value_list = []
-    export_value_list = []
+    result_map = defaultdict(dict)
+
     for doc in Yearbook.s_col.find(query, fields).sort([(Yearbook.Field.year, -1)]):
-        if doc.get(Yearbook.Field.province):
-            province = doc[Yearbook.Field.province]
-        if doc.get(Yearbook.Field.city):
-            city = doc[Yearbook.Field.city]
+        key = f'{doc.get(Yearbook.Field.province)}-{doc.get(Yearbook.Field.city)}'
+        result = result_map[key]
+        result.update({
+            'province': doc.get(Yearbook.Field.province),
+            'city': doc.get(Yearbook.Field.city),
+        })
 
         # 金融机构存款
         deposit = {}
@@ -541,7 +526,7 @@ def logic_financial_data(match_keyword, keyword_type):
             deposit[Yearbook.Field.financialInstitutionDeposit] = doc[Yearbook.Field.financialInstitutionDeposit]
         if doc.get(Yearbook.Field.financialInstitutionDepositRate):
             deposit[Yearbook.Field.financialInstitutionDepositRate] = doc[Yearbook.Field.financialInstitutionDepositRate]
-        deposit_list.append({
+        result.setdefault('financialInstitutionDepositList', []).append({
             Yearbook.Field.year: doc[Yearbook.Field.year],
             **deposit
         })
@@ -552,7 +537,7 @@ def logic_financial_data(match_keyword, keyword_type):
             loan[Yearbook.Field.financialInstitutionLoan] = doc[Yearbook.Field.financialInstitutionLoan]
         if doc.get(Yearbook.Field.financialInstitutionLoanRate):
             loan[Yearbook.Field.financialInstitutionLoanRate] = doc[Yearbook.Field.financialInstitutionLoanRate]
-        loan_list.append({
+        result.setdefault('financialInstitutionLoanList', []).append({
             Yearbook.Field.year: doc[Yearbook.Field.year],
             **loan
         })
@@ -563,7 +548,7 @@ def logic_financial_data(match_keyword, keyword_type):
             import_value[Yearbook.Field.goodsImportValue] = doc[Yearbook.Field.goodsImportValue]
         if doc.get(Yearbook.Field.goodsImportValueRate):
             import_value[Yearbook.Field.goodsImportValueRate] = doc[Yearbook.Field.goodsImportValueRate]
-        import_value_list.append({
+        result.setdefault('goodsImportValueList', []).append({
             Yearbook.Field.year: doc[Yearbook.Field.year],
             **import_value
         })
@@ -574,22 +559,18 @@ def logic_financial_data(match_keyword, keyword_type):
             export_value[Yearbook.Field.goodsExportValue] = doc[Yearbook.Field.goodsExportValue]
         if doc.get(Yearbook.Field.goodsExportValueRate):
             export_value[Yearbook.Field.goodsExportValueRate] = doc[Yearbook.Field.goodsExportValueRate]
-        export_value_list.append({
+        result.setdefault('goodsExportValueList', []).append({
             Yearbook.Field.year: doc[Yearbook.Field.year],
             **export_value
         })
 
-    result = {
-        Yearbook.Field.province: province,
-        Yearbook.Field.city: city,
-        'financialInstitutionDepositList': deposit_list,
-        'financialInstitutionLoanList': loan_list,
-        'goodsImportValueList': import_value_list,
-        'goodsExportValueList': export_value_list,
-    }
+    result_list = list(result_map.values())
 
-    if result:
-        return 1, None, result
+    if result_list:
+        return 1, None, {
+            'dataList': result_list,
+            'dataCount': len(result_list)
+        }
     else:
         return 0, Error.GET_DATA_FAIL, None
 
