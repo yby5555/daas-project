@@ -1,0 +1,147 @@
+from datetime import datetime
+from typing import List, Optional
+from pymongo import ASCENDING, DESCENDING, IndexModel
+from pymongo.collection import Collection
+from pymongo.read_preferences import ReadPreference
+
+from apps.datasource.mongo import get_mongodb
+from apps.configs.third_party_config import langchao_config
+
+
+mongodb = get_mongodb(
+    database=langchao_config['mongodb.database'],
+    host=langchao_config['mongodb.host'],
+    is_auth=langchao_config['mongodb.is_auth'],
+    auth_mechanism=langchao_config.get(
+        'mongodb.auth_mechanism', 'SCRAM-SHA-1'),
+    user=langchao_config['mongodb.user'],
+    pwd=langchao_config['mongodb.pwd'],
+    is_replica=langchao_config['mongodb.is_replica'],
+    replica=langchao_config['mongodb.replica'],
+)
+
+
+class BaseModel:
+    """基础模型类"""
+    p_col: Collection  # 主库集合
+    s_col: Collection  # 从库集合
+
+    # 索引定义
+    INDEXES: List[IndexModel] = []
+
+    def __init_subclass__(cls):
+        # 必须要有Field
+        assert hasattr(cls, 'collection_name'), "`BaseModel`的子类必须包含`collection_name`用以声明表名"
+
+        collection_name = getattr(cls, 'collection_name')
+
+        # 创建主从集合
+        cls.p_col = Collection(
+            mongodb, collection_name, read_preference=ReadPreference.PRIMARY_PREFERRED
+        )
+        cls.s_col = Collection(
+            mongodb, collection_name, read_preference=ReadPreference.SECONDARY_PREFERRED
+        )
+
+        # 创建索引
+        if hasattr(cls, 'INDEXES') and cls.INDEXES:
+            cls.create_indexes()
+
+    @classmethod
+    def create_indexes(cls):
+        """创建索引"""
+        cls.p_col.create_indexes(indexes=cls.INDEXES)
+    
+
+
+class EnterpriseStoreDetails(BaseModel):
+    """企业店铺明细"""
+    collection_name = "enterprise_store_details"
+
+    class Field:
+        companyName = 'companyName'
+        creditCode = 'creditCode'
+        dataMonth = 'dataMonth'
+        companyShopNum = 'companyShopNum'  # 店铺数（家）
+        shopList = 'shopList'  # 店铺信息
+
+    # 定义索引
+    INDEXES = [
+        IndexModel([
+            ('companyName', ASCENDING), ('dataMonth', DESCENDING)
+        ], background=True),
+        IndexModel([
+            ('creditCode', ASCENDING), ('dataMonth', DESCENDING)
+        ], background=True),
+    ]
+
+
+class EcommerceEnterpriseScore(BaseModel):
+    """电商企业评分"""
+    collection_name = "ecommerce_enterprise_score"
+
+    class Field:
+        companyName = 'companyName'
+        creditCode = 'creditCode'
+        score = 'score'  # 企业评分
+        level = 'level'  # 企业评分等级
+
+    # 定义索引
+    INDEXES = [
+        IndexModel([('companyName', ASCENDING)], background=True),
+        IndexModel([('creditCode', ASCENDING)], background=True),
+    ]
+
+
+# class EnterpriseMonthlySales(BaseLangChaoModel):
+#     """企业月销售情况"""
+#     class Config:
+#         collection_name = "enterprise_monthly_sales"
+
+# class EnterpriseCumulativeSales(BaseLangChaoModel):
+#     """企业累计销售情况"""
+#     class Config:
+#         collection_name = "enterprise_cumulative_sales"
+
+# class StoreBasicInfo(BaseLangChaoModel):
+#     """店铺基本信息"""
+#     class Config:
+#         collection_name = "store_basic_info"
+
+# class StoreMonthlySales(BaseLangChaoModel):
+#     """店铺月销售情况"""
+#     class Config:
+#         collection_name = "store_monthly_sales"
+
+# class StoreCumulativeSales(BaseLangChaoModel):
+#     """店铺累计销售情况"""
+#     class Config:
+#         collection_name = "store_cumulative_sales"
+
+# class StoreReviews(BaseLangChaoModel):
+#     """店铺评价信息"""
+#     class Config:
+#         collection_name = "store_reviews"
+
+# class StoreTop50Items(BaseLangChaoModel):
+#     """店铺TOP50热销商品"""
+#     class Config:
+#         collection_name = "store_top50_items"
+
+# class StoreSalesBrand(BaseLangChaoModel):
+#     """店铺销售品牌信息"""
+#     class Config:
+#         collection_name = "store_sales_brand"
+
+# # 模型映射
+# MODEL_MAPPING = {
+#     ApiType.ENTERPRISE_STORE_DETAILS: EnterpriseStoreDetails,
+#     ApiType.ENTERPRISE_MONTHLY_SALES: EnterpriseMonthlySales,
+#     ApiType.ENTERPRISE_CUMULATIVE_SALES: EnterpriseCumulativeSales,
+#     ApiType.STORE_BASIC_INFO: StoreBasicInfo,
+#     ApiType.STORE_MONTHLY_SALES: StoreMonthlySales,
+#     ApiType.STORE_CUMULATIVE_SALES: StoreCumulativeSales,
+#     ApiType.STORE_REVIEWS: StoreReviews,
+#     ApiType.STORE_TOP50_ITEMS: StoreTop50Items,
+#     ApiType.STORE_SALES_BRAND: StoreSalesBrand,
+# }

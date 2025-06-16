@@ -592,9 +592,9 @@ def main():
     print(datetime.now())
 
     request_params = {
-        "companyName": "广州探迹科技有限公司",
+        "companyName": "阿迪达斯体育（中国）有限公司",
         "creditCode": "",
-        "dataMonth": "2025-03"
+        "dataMonth": "2025-04"
     }
     print("请求参数：")
     print(json.dumps(request_params, separators=(",", ":"), ensure_ascii=False))

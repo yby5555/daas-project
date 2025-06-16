@@ -9,3 +9,12 @@ langchao:
   local_private_key: ""
   # 天元征信sm2公钥
   remote_public_key: ""
+
+  # Mongo
+  mongodb.host: 'localhost:27017'
+  mongodb.database: 'ecommerce'
+  mongodb.is_auth: false
+  mongodb.user: ''
+  mongodb.pwd: ''
+  mongodb.is_replica: false
+  mongodb.replica: ''

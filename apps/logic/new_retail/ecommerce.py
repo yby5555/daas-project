@@ -100,6 +100,8 @@ def logic_get_enterprise_store_details(keyword, keyword_type, stats_month):
     if keyword_type == 'name':
         keyword = strQ2B(keyword)
 
+    result = {}
+
     # 查询企业库
     enterprise_doc = DaasEnterprise.s_col.find_one(
         {keyword_type: keyword},
@@ -119,7 +121,8 @@ def logic_get_enterprise_store_details(keyword, keyword_type, stats_month):
         return 0, Error.GET_DATA_FAIL, None, None
     
     enterprise_doc['nameId'] = name_id_to_la_id(enterprise_doc.pop(DaasEnterprise.Field._id))
-    
+    result.update(enterprise_doc)
+
     # 查询电商库
     enterprise_store_details = langchao_api.get_enterprise_store_details(
         company_name="",
@@ -128,14 +131,17 @@ def logic_get_enterprise_store_details(keyword, keyword_type, stats_month):
     )
 
     # 结果处理
-    result = {**enterprise_doc}
     if enterprise_store_details.get('data') and enterprise_store_details['data'].get('shopList', []):
-        for item in enterprise_store_details['data']['shopList']:
-            item['statsMonth'] = datetime.strptime(item['dataMonth'], '%Y-%m-%d').strftime('%Y%m')
-            item.pop('dataMonth', None)
-            item.pop('platformId', None)
-            item.pop('creditcode', None)
-            item.pop('companyName', None)
+        data = enterprise_store_details['data']
+        data['shopList'] = [
+            {
+                'statsMonth': datetime.strptime(item['dataMonth'], '%Y-%m-%d').strftime('%Y%m'),
+                'platform': item.get('platform'),
+                'shopId': item.get('shopId'),
+                'shopName': item.get('shopName')
+            } 
+            for item in data['shopList']
+        ]
             
         result.update(enterprise_store_details['data'])
 

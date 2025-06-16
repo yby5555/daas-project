@@ -1,0 +1,120 @@
+from pymongo import MongoClient
+
+from apps.third_party.langchao.client import LangChaoClient
+from apps.third_party.langchao.models import EnterpriseStoreDetails, EcommerceEnterpriseScore
+
+
+class LangChaoProxy:
+    """浪潮API代理，负责数据持久化和API调用"""
+    
+    def __init__(self, langchao_client: LangChaoClient):
+        """
+        初始化代理类
+        
+        Args:
+            langchao_api: 浪潮api客户端
+            mongo_client: MongoDB客户端
+        """
+        self.langchao_client = langchao_client
+        
+    def get_enterprise_store_details(self, company_name: str, credit_code: str, data_month: str) -> dict:
+        """企业店铺明细"""
+        # 构造查询条件
+        query = {}
+        if company_name:
+            query.update({EnterpriseStoreDetails.Field.companyName: company_name})
+        if credit_code:
+            query.update({EnterpriseStoreDetails.Field.creditCode: credit_code})
+        if data_month:
+            query.update({EnterpriseStoreDetails.Field.dataMonth: data_month})
+
+        # 从数据库获取数据
+        data = EnterpriseStoreDetails.s_col.find_one(query, {'_id': 0})
+        if data:
+            enterprise_store_details = {
+                'code': '666666',
+                'message': '查询数据库成功',
+                'data': data
+            }
+        else:
+            # 从API获取数据
+            enterprise_store_details = self.langchao_client.get_enterprise_store_details(company_name, credit_code, data_month)
+            # 保存到数据库
+            if enterprise_store_details.get('data'):
+                EnterpriseStoreDetails.p_col.update_one(
+                    query,
+                    {"$set": enterprise_store_details['data']},
+                    upsert=True
+                )
+
+        return enterprise_store_details
+
+    def get_ecommerce_enterprise_score(self, company_name: str, credit_code: str) -> dict:
+        """电商企业评分"""
+        # 构造查询条件
+        query = {}
+        if company_name:
+            query.update({EcommerceEnterpriseScore.Field.companyName: company_name})
+        if credit_code:
+            query.update({EcommerceEnterpriseScore.Field.creditCode: credit_code})
+
+        # 从数据库获取数据
+        data = EcommerceEnterpriseScore.s_col.find_one(query, {'_id': 0})
+        if data:
+            ecommerce_enterprise_score = {
+                'code': '666666',
+                'message': '查询数据库成功',
+                'data': data
+            }
+        else:
+            # 从API获取数据
+            ecommerce_enterprise_score = self.langchao_client.get_ecommerce_enterprise_score(company_name, credit_code)
+            # 保存到数据库
+            if ecommerce_enterprise_score.get('data'):
+                EcommerceEnterpriseScore.p_col.update_one(
+                    query,
+                    {"$set": ecommerce_enterprise_score['data']},
+                    upsert=True
+                )
+
+        return ecommerce_enterprise_score
+        
+    # @property
+    # def get_enterprise_monthly_sales(self):
+    #     """企业月销售情况(带缓存)"""
+    #     return self.cache_decorator(self.client.get_enterprise_monthly_sales)
+        
+    # @property
+    # def get_enterprise_cumulative_sales(self):
+    #     """企业累计销售情况(带缓存)"""
+    #     return self.cache_decorator(self.client.get_enterprise_cumulative_sales)
+        
+    # @property
+    # def get_store_basic_info(self):
+    #     """店铺基本信息(带缓存)"""
+    #     return self.cache_decorator(self.client.get_store_basic_info)
+        
+    # @property
+    # def get_store_monthly_sales(self):
+    #     """店铺月销售情况(带缓存)"""
+    #     return self.cache_decorator(self.client.get_store_monthly_sales)
+        
+    # @property
+    # def get_store_cumulative_sales(self):
+    #     """店铺累计销售情况(带缓存)"""
+    #     return self.cache_decorator(self.client.get_store_cumulative_sales)
+        
+    # @property
+    # def get_ecommerce_store_reviews(self):
+    #     """店铺评价信息(带缓存)"""
+    #     return self.cache_decorator(self.client.get_ecommerce_store_reviews)
+        
+    # @property
+    # def get_store_top50_items(self):
+    #     """店铺TOP50热销商品(带缓存)"""
+    #     return self.cache_decorator(self.client.get_store_top50_items)
+        
+    # @property
+    # def get_store_sales_brand(self):
+    #     """店铺销售品牌信息(带缓存)"""
+    #     return self.cache_decorator(self.client.get_store_sales_brand)
