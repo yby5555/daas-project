@@ -19,3 +19,6 @@ enterprise_api = Blueprint('enterprise', __name__, url_prefix='/daas/enterprise'
 
 from . import enterprise_certificate
 enterprise_api.register_blueprint(enterprise_certificate.api)
+
+from . import recruiting
+enterprise_api.register_blueprint(recruiting.api)
