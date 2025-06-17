@@ -21,7 +21,6 @@ class EnterpriseCertificate(Base):
     """
     企业证书
     # =================企业数据=================
-    * `_id` (str) - 企业id
     * `nameId` (str) - 企业id
     * `name` (str) - 企业名
     * `socialCreditCode` (str) - 统一社会信用代码
@@ -42,6 +41,7 @@ class EnterpriseCertificate(Base):
         * `nameId` (str) 市
 
     # =================证书数据=================
+    * `_id` (str) - 证书id
     * `certId` (str) - 证书编号
     * `certCategory` (str) - 资质分类(高筛里面的一级类目)
     * `certType` (str) - 资质类别
