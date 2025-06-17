@@ -599,7 +599,7 @@ def main():
     print("请求参数：")
     print(json.dumps(request_params, separators=(",", ":"), ensure_ascii=False))
 
-    response_data = langchao_api.get_enterprise_store_details(
+    response_data = langchao_api.get_enterprise_cumulative_sales(
         company_name=request_params['companyName'], 
         credit_code=request_params['creditCode'], 
         data_month=request_params['dataMonth']

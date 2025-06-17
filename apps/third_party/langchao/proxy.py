@@ -1,7 +1,7 @@
 from pymongo import MongoClient
 
 from apps.third_party.langchao.client import LangChaoClient
-from apps.third_party.langchao.models import EnterpriseMonthlySales, EnterpriseStoreDetails, EcommerceEnterpriseScore
+from apps.third_party.langchao.models import EnterpriseCumulativeSales, EnterpriseMonthlySales, EnterpriseStoreDetails, EcommerceEnterpriseScore
 
 
 class LangChaoProxy:
@@ -125,10 +125,37 @@ class LangChaoProxy:
 
         return enterprise_monthly_sales
         
-    # @property
-    # def get_enterprise_cumulative_sales(self):
-    #     """企业累计销售情况(带缓存)"""
-    #     return self.cache_decorator(self.client.get_enterprise_cumulative_sales)
+    def get_enterprise_cumulative_sales(self, company_name: str, credit_code: str, data_month: str) -> dict:
+        """企业累计销售情况"""
+        # 构造查询条件
+        query = {}
+        if company_name:
+            query.update({EnterpriseCumulativeSales.Field.companyName: company_name})
+        if credit_code:
+            query.update({EnterpriseCumulativeSales.Field.creditcode: credit_code})
+        if data_month:
+            query.update({EnterpriseCumulativeSales.Field.dataMonth: data_month})
+
+        # 从数据库获取数据
+        data = EnterpriseCumulativeSales.s_col.find_one(query, {'_id': 0})
+        if data:
+            enterprise_cumulative_sales = {
+                'code': '666666',
+                'message': '查询数据库成功',
+                'data': data
+            }
+        else:
+            # 从API获取数据
+            enterprise_cumulative_sales = self.langchao_client.get_enterprise_cumulative_sales(company_name, credit_code, data_month)
+            # 保存到数据库
+            if enterprise_cumulative_sales.get('data'):
+                EnterpriseCumulativeSales.p_col.update_one(
+                    query,
+                    {"$set": enterprise_cumulative_sales['data']},
+                    upsert=True
+                )
+
+        return enterprise_cumulative_sales
         
     # @property
     # def get_store_basic_info(self):

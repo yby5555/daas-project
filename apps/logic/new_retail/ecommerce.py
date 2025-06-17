@@ -266,7 +266,7 @@ def logic_get_enterprise_cumulative_sales(keyword, keyword_type, stats_month):
         return 0, Error.PARAMS_ERROR, None, None
     
     try:
-        stats_month = datetime.strptime(stats_month, '%Y%m').strftime('%Y-%m')
+        stats_month = datetime.strptime(stats_month, '%Y%m').strftime('%Y-%m-%d')
     except:
         return 0, Error.PARAMS_ERROR, None, None
     
@@ -297,6 +297,7 @@ def logic_get_enterprise_cumulative_sales(keyword, keyword_type, stats_month):
         credit_code=enterprise_doc[DaasEnterprise.Field.socialCreditCode], 
         data_month=stats_month
     )
+    logger.info(enterprise_cumulative_sales)
     if enterprise_cumulative_sales.get('data') is None:
         return 0, Error.GET_DATA_FAIL, None, None
 

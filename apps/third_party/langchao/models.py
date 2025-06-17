@@ -101,10 +101,10 @@ class EnterpriseMonthlySales(BaseModel):
         dataMonth = "dataMonth"
         companyName = "companyName"
         creditcode = "creditcode"
-        companySalesAmount = "companySalesAmount"
-        companySalesAmountYoy = "companySalesAmountYoy"
-        companySalesVolume = "companySalesVolume"
-        companySalesVolumeYoy = "companySalesVolumeYoy"
+        companySalesAmount = "companySalesAmount"  # 月销售额（万元）
+        companySalesAmountYoy = "companySalesAmountYoy"  # 月销售额同比（%）
+        companySalesVolume = "companySalesVolume"  # 月销量（万件）
+        companySalesVolumeYoy = "companySalesVolumeYoy"  # 月销量同比（%）
 
     # 定义索引
     INDEXES = [
@@ -116,10 +116,32 @@ class EnterpriseMonthlySales(BaseModel):
         ], background=True),
     ]
 
-# class EnterpriseCumulativeSales(BaseLangChaoModel):
-#     """企业累计销售情况"""
-#     class Config:
-#         collection_name = "enterprise_cumulative_sales"
+class EnterpriseCumulativeSales(BaseModel):
+    """企业累计销售情况"""
+    collection_name = "enterprise_cumulative_sales"
+
+    class Field:
+        dataMonth = "dataMonth"
+        companyName = "companyName"
+        creditcode = "creditcode"
+        companySalesVolumeSum6 = "companySalesVolumeSum6"  # 过去六个月累计销量（万件）
+        companySalesAmountSum6 = "companySalesAmountSum6"  # 过去六个月累计销售额（万元）
+        companySalesVolumeSum12 = "companySalesVolumeSum12"  # 过去十二个月累计销量（万件）
+        companySalesAmountSum12 = "companySalesAmountSum12"  # 过去十二个月累计销售额（万元）
+        companySalesVolumeSumYoy = "companySalesVolumeSumYoy"  # 当年累计销量同比（%）
+        companySalesAmountSumYoy = "companySalesAmountSumYoy"  # 当年累计销售额同比（%）
+        companySalesAmountSum = "companySalesAmountSum"  # 当年累计销量（万件）
+        companySalesVolumeSum = "companySalesVolumeSum"  # 当年累计销售额（万元）
+
+    # 定义索引
+    INDEXES = [
+        IndexModel([
+            ('companyName', ASCENDING), ('dataMonth', DESCENDING)
+        ], background=True),
+        IndexModel([
+            ('creditcode', ASCENDING), ('dataMonth', DESCENDING)
+        ], background=True),
+    ]
 
 # class StoreBasicInfo(BaseLangChaoModel):
 #     """店铺基本信息"""
