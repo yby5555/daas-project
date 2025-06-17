@@ -10,15 +10,17 @@
     :date created: 2025-06-11
     :python version: 3.8
 """
+import logging
 from datetime import datetime
 
 from apps.api_internal import Error
 from apps.model.industrial_merchants.daas_enterprise import DaasEnterprise
 from apps.third_party.langchao import langchao_api
-from apps.extensions import logger
 from apps.utils.common import strQ2B
 from apps.utils.id_helper import name_id_to_la_id
 
+
+logger = logging.getLogger('default')
 
 # 电商平台映射
 PLATFORM_MAP = {
@@ -92,7 +94,7 @@ def logic_get_enterprise_store_details(keyword, keyword_type, stats_month):
         return 0, Error.PARAMS_ERROR, None, None
 
     try:
-        stats_month = datetime.strptime(stats_month, '%Y%m').strftime('%Y-%m')
+        stats_month = datetime.strptime(stats_month, '%Y%m').strftime('%Y-%m-%d')
     except:
         return 0, Error.PARAMS_ERROR, None, None
     
@@ -129,6 +131,7 @@ def logic_get_enterprise_store_details(keyword, keyword_type, stats_month):
         credit_code=enterprise_doc[DaasEnterprise.Field.socialCreditCode], 
         data_month=stats_month
     )
+    logger.info(enterprise_store_details)
 
     # 结果处理
     if enterprise_store_details.get('data') and enterprise_store_details['data'].get('shopList', []):
@@ -150,6 +153,7 @@ def logic_get_enterprise_store_details(keyword, keyword_type, stats_month):
             company_name=enterprise_doc[DaasEnterprise.Field.name].replace("(", "（").replace(")", "）"),
             credit_code=enterprise_doc[DaasEnterprise.Field.socialCreditCode]
         )
+        logger.info(ecommerce_enterprise_score)
         
         if ecommerce_enterprise_score.get('data'):
             result.update(ecommerce_enterprise_score['data'])
@@ -184,7 +188,7 @@ def logic_get_enterprise_monthly_sales(keyword, keyword_type, stats_month):
         return 0, Error.PARAMS_ERROR, None, None
 
     try:
-        stats_month = datetime.strptime(stats_month, '%Y%m').strftime('%Y-%m')
+        stats_month = datetime.strptime(stats_month, '%Y%m').strftime('%Y-%m-%d')
     except:
         return 0, Error.PARAMS_ERROR, None, None
     
@@ -215,6 +219,8 @@ def logic_get_enterprise_monthly_sales(keyword, keyword_type, stats_month):
         credit_code=enterprise_doc[DaasEnterprise.Field.socialCreditCode], 
         data_month=stats_month
     )
+    logger.info(enterprise_monthly_sales)
+
     if enterprise_monthly_sales.get('data') is None:
         return 0, Error.GET_DATA_FAIL, None, None
     

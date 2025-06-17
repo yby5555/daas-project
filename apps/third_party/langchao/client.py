@@ -593,7 +593,7 @@ def main():
 
     request_params = {
         "companyName": "阿迪达斯体育（中国）有限公司",
-        "creditCode": "",
+        "creditCode": "91320594660088829J",
         "dataMonth": "2025-04"
     }
     print("请求参数：")

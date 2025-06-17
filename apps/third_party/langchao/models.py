@@ -93,10 +93,28 @@ class EcommerceEnterpriseScore(BaseModel):
     ]
 
 
-# class EnterpriseMonthlySales(BaseLangChaoModel):
-#     """企业月销售情况"""
-#     class Config:
-#         collection_name = "enterprise_monthly_sales"
+class EnterpriseMonthlySales(BaseModel):
+    """企业月销售情况"""
+    collection_name = "enterprise_monthly_sales"
+
+    class Field:
+        dataMonth = "dataMonth"
+        companyName = "companyName"
+        creditcode = "creditcode"
+        companySalesAmount = "companySalesAmount"
+        companySalesAmountYoy = "companySalesAmountYoy"
+        companySalesVolume = "companySalesVolume"
+        companySalesVolumeYoy = "companySalesVolumeYoy"
+
+    # 定义索引
+    INDEXES = [
+        IndexModel([
+            ('companyName', ASCENDING), ('dataMonth', DESCENDING)
+        ], background=True),
+        IndexModel([
+            ('creditcode', ASCENDING), ('dataMonth', DESCENDING)
+        ], background=True),
+    ]
 
 # class EnterpriseCumulativeSales(BaseLangChaoModel):
 #     """企业累计销售情况"""
