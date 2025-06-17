@@ -599,18 +599,18 @@ def main():
     print("请求参数：")
     print(json.dumps(request_params, separators=(",", ":"), ensure_ascii=False))
 
-    response_data = langchao_api.get_enterprise_cumulative_sales(
-        company_name=request_params['companyName'], 
-        credit_code=request_params['creditCode'], 
-        data_month=request_params['dataMonth']
-    )
+    # response_data = langchao_api.get_enterprise_cumulative_sales(
+    #     company_name=request_params['companyName'], 
+    #     credit_code=request_params['creditCode'], 
+    #     data_month=request_params['dataMonth']
+    # )
     # response_data = langchao_api.get_enterprise_cumulative_sales(
     #     company_name="", credit_code="91320594660088829J", data_month="2025-05"
     # )
-    # {'companyName': '', 'creditCode': '91320594660088829J', 'dataMonth': '2025-05'}
-    # response_data = langchao_api.get_store_sales_brand(
-    #     platform_id='1', shop_id='2211842372764', data_month='2025-03-01'
-    # )
+    
+    response_data = langchao_api.get_store_basic_info(
+        platform_id='1', shop_id='2211842372764', data_month='2023-06-01'
+    )
     # response_data = langchao_api.get_ecommerce_enterprise_score(
     #     company_name="阿迪达斯体育（中国）有限公司", credit_code="91320594660088829J"
     # )

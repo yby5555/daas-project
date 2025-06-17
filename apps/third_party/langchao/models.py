@@ -143,10 +143,49 @@ class EnterpriseCumulativeSales(BaseModel):
         ], background=True),
     ]
 
-# class StoreBasicInfo(BaseLangChaoModel):
-#     """店铺基本信息"""
-#     class Config:
-#         collection_name = "store_basic_info"
+class StoreBasicInfo(BaseModel):
+    """店铺基本信息"""
+    collection_name = "store_basic_info"
+
+    class Field:
+        dataMonth = "dataMonth"  # 月份
+        shopId = "shopId"  # 店铺id
+        shopName = "shopName"  # 店铺名称
+        platformId = "platformId"  # 平台id
+        platform = "platform"  # 平台名称
+        creditcode = "creditcode"  # 统一社会信用代码
+        companyName = "companyName"  # 企业名称
+        shopItemNum = "shopItemNum"  # 商品数（个）
+        isSelfRun = "isSelfRun"  # 是否自营
+        shopUrl = "shopUrl"  # 店铺url
+        shopOpenDate = "shopOpenDate"  # 店铺开店时间
+        shopOpenYears = "shopOpenYears"  # 店铺开店时长
+        shopSatatus = "shopSatatus"  # 店铺状态
+        shopCloseDate = "shopCloseDate"  # 店铺关店时间
+        mainBusiness = "mainBusiness"  # 店铺主营（平台分类）
+        statMainBusiness = "statMainBusiness"  # 店铺主营（商务部分类）
+        businessScope = "businessScope"  # 店铺经营范围
+        companyProvince = "companyProvince"  # 公司所在省份
+        companyCity = "companyCity"  # 公司所在城市
+        companyCounty = "companyCounty"  # 公司所在区县
+        companyAreaCode = "companyAreaCode"  # 公司所在地区代码
+        shopProvince = "shopProvince"  # 店铺所在省份
+        shopCity = "shopCity"  # 店铺所在城市
+        shopCounty = "shopCounty"  # 店铺所在区县
+        shopAreaCode = "shopAreaCode"  # 店铺所在地区代码
+        shopDeliveryProvince = "shopDeliveryProvince"  # 店铺主要发货省份
+        shopDeliveryCity = "shopDeliveryCity"  # 店铺主要发货城市
+        shopDeliveryCounty = "shopDeliveryCounty"  # 店铺主要发货区县
+        shopDeliveryCode = "shopDeliveryCode"  # 店铺主要发货地区代码
+
+    # 定义索引
+    INDEXES = [
+        IndexModel([
+            ('shopId', ASCENDING), 
+            ('platformId', ASCENDING), 
+            ('dataMonth', DESCENDING)
+        ], background=True)
+    ]
 
 # class StoreMonthlySales(BaseLangChaoModel):
 #     """店铺月销售情况"""

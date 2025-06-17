@@ -1,7 +1,7 @@
 from pymongo import MongoClient
 
 from apps.third_party.langchao.client import LangChaoClient
-from apps.third_party.langchao.models import EnterpriseCumulativeSales, EnterpriseMonthlySales, EnterpriseStoreDetails, EcommerceEnterpriseScore
+from apps.third_party.langchao.models import EnterpriseCumulativeSales, EnterpriseMonthlySales, EnterpriseStoreDetails, EcommerceEnterpriseScore, StoreBasicInfo
 
 
 class LangChaoProxy:
@@ -157,10 +157,37 @@ class LangChaoProxy:
 
         return enterprise_cumulative_sales
         
-    # @property
-    # def get_store_basic_info(self):
-    #     """店铺基本信息(带缓存)"""
-    #     return self.cache_decorator(self.client.get_store_basic_info)
+    def get_store_basic_info(self, platform_id: str, shop_id: str, data_month: str) -> dict:
+        """店铺基本信息"""
+        # 构造查询条件
+        query = {}
+        if platform_id:
+            query.update({StoreBasicInfo.Field.platformId: platform_id})
+        if shop_id:
+            query.update({StoreBasicInfo.Field.shopId: shop_id})
+        if data_month:
+            query.update({StoreBasicInfo.Field.dataMonth: data_month})
+
+        # 从数据库获取数据
+        data = StoreBasicInfo.s_col.find_one(query, {'_id': 0})
+        if data:
+            store_basic_info = {
+                'code': '666666',
+                'message': '查询数据库成功',
+                'data': data
+            }
+        else:
+            # 从API获取数据
+            store_basic_info = self.langchao_client.get_store_basic_info(platform_id, shop_id, data_month)
+            # 保存到数据库
+            if store_basic_info.get('data'):
+                StoreBasicInfo.p_col.update_one(
+                    query,
+                    {"$set": store_basic_info['data']},
+                    upsert=True
+                )
+
+        return store_basic_info
         
     # @property
     # def get_store_monthly_sales(self):
