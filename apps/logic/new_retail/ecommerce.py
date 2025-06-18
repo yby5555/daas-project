@@ -12,6 +12,7 @@
 """
 import logging
 from datetime import datetime
+from math import log
 
 from apps.api_internal import Error
 from apps.model.industrial_merchants.daas_enterprise import DaasEnterprise
@@ -569,7 +570,7 @@ def logic_get_store_top50_items(platform, shop_id, stats_month):
         return 0, Error.PARAMS_ERROR, None, None
 
     try:
-        stats_month = datetime.strptime(stats_month, '%Y%m').strftime('%Y-%m')
+        stats_month = datetime.strptime(stats_month, '%Y%m').strftime('%Y-%m-%d')
     except:
         return 0, Error.PARAMS_ERROR, None, None
     
@@ -580,6 +581,7 @@ def logic_get_store_top50_items(platform, shop_id, stats_month):
 
     # 查询电商库
     store_top50_items = langchao_api.get_store_top50_items(platform_id, shop_id, stats_month)
+    logger.info(store_top50_items)
     if store_top50_items.get('data') is None:
         return 0, Error.GET_DATA_FAIL, None, None
 

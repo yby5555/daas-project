@@ -10,7 +10,8 @@ from apps.third_party.langchao.models import (
     StoreBasicInfo, 
     StoreCumulativeSales, 
     StoreMonthlySales, 
-    EcommerceStoreReviews
+    EcommerceStoreReviews,
+    StoreTop50Items
 )
 
 
@@ -295,10 +296,37 @@ class LangChaoProxy:
 
         return ecommerce_store_reviews
         
-    # @property
-    # def get_store_top50_items(self):
-    #     """店铺TOP50热销商品(带缓存)"""
-    #     return self.cache_decorator(self.client.get_store_top50_items)
+    def get_store_top50_items(self, platform_id: str, shop_id: str, data_month: str) -> dict:
+        """店铺TOP50热销商品"""
+        # 构造查询条件
+        query = {}
+        if platform_id:
+            query.update({StoreTop50Items.Field.platformId: platform_id})
+        if shop_id:
+            query.update({StoreTop50Items.Field.shopId: shop_id})
+        if data_month:
+            query.update({StoreTop50Items.Field.dataMonth: datetime.strptime(data_month, '%Y-%m-%d').strftime('%Y%m')})
+
+        # 从数据库获取数据
+        data = StoreTop50Items.s_col.find_one(query, {'_id': 0})
+        if data:
+            store_top50_items = {
+                'code': '666666',
+                'message': '查询数据库成功',
+                'data': data
+            }
+        else:
+            # 从API获取数据
+            store_top50_items = self.langchao_client.get_store_top50_items(platform_id, shop_id, data_month)
+            # 保存到数据库
+            if store_top50_items.get('data'):
+                StoreTop50Items.p_col.update_one(
+                    query,
+                    {"$set": store_top50_items['data']},
+                    upsert=True
+                )
+
+        return store_top50_items
         
     # @property
     # def get_store_sales_brand(self):
