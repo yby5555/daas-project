@@ -1,7 +1,17 @@
+from datetime import datetime
 from pymongo import MongoClient
 
 from apps.third_party.langchao.client import LangChaoClient
-from apps.third_party.langchao.models import EnterpriseCumulativeSales, EnterpriseMonthlySales, EnterpriseStoreDetails, EcommerceEnterpriseScore, StoreBasicInfo, StoreCumulativeSales, StoreMonthlySales
+from apps.third_party.langchao.models import (
+    EnterpriseCumulativeSales, 
+    EnterpriseMonthlySales, 
+    EnterpriseStoreDetails, 
+    EcommerceEnterpriseScore, 
+    StoreBasicInfo, 
+    StoreCumulativeSales, 
+    StoreMonthlySales, 
+    EcommerceStoreReviews
+)
 
 
 class LangChaoProxy:
@@ -253,10 +263,37 @@ class LangChaoProxy:
 
         return store_cumulative_sales
         
-    # @property
-    # def get_ecommerce_store_reviews(self):
-    #     """店铺评价信息(带缓存)"""
-    #     return self.cache_decorator(self.client.get_ecommerce_store_reviews)
+    def get_ecommerce_store_reviews(self, platform_id: str, shop_id: str, data_month: str) -> dict:
+        """店铺评价信息"""
+        # 构造查询条件
+        query = {}
+        if platform_id:
+            query.update({EcommerceStoreReviews.Field.platformId: platform_id})
+        if shop_id:
+            query.update({EcommerceStoreReviews.Field.shopId: shop_id})
+        if data_month:
+            query.update({EcommerceStoreReviews.Field.dataMonth: datetime.strptime(data_month, '%Y-%m-%d').strftime('%Y%m')})
+
+        # 从数据库获取数据
+        data = EcommerceStoreReviews.s_col.find_one(query, {'_id': 0})
+        if data:
+            ecommerce_store_reviews = {
+                'code': '666666',
+                'message': '查询数据库成功',
+                'data': data
+            }
+        else:
+            # 从API获取数据
+            ecommerce_store_reviews = self.langchao_client.get_ecommerce_store_reviews(platform_id, shop_id, data_month)
+            # 保存到数据库
+            if ecommerce_store_reviews.get('data'):
+                EcommerceStoreReviews.p_col.update_one(
+                    query,
+                    {"$set": ecommerce_store_reviews['data']},
+                    upsert=True
+                )
+
+        return ecommerce_store_reviews
         
     # @property
     # def get_store_top50_items(self):

@@ -515,7 +515,7 @@ def logic_get_ecommerce_store_reviews(platform, shop_id, stats_month):
         return 0, Error.PARAMS_ERROR, None, None
 
     try:
-        stats_month = datetime.strptime(stats_month, '%Y%m').strftime('%Y-%m')
+        stats_month = datetime.strptime(stats_month, '%Y%m').strftime('%Y-%m-%d')
     except (AssertionError, TypeError):
         return 0, Error.PARAMS_ERROR, None, None
     
@@ -526,6 +526,7 @@ def logic_get_ecommerce_store_reviews(platform, shop_id, stats_month):
     
     # 查询电商库
     ecommerce_store_reviews = langchao_api.get_ecommerce_store_reviews(platform_id, shop_id, stats_month)
+    logger.info(ecommerce_store_reviews)
     if ecommerce_store_reviews.get('data') is None:
         return 0, Error.GET_DATA_FAIL, None, None
 

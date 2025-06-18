@@ -241,10 +241,38 @@ class StoreCumulativeSales(BaseModel):
         ], background=True)
     ]
 
-# class StoreReviews(BaseModel):
-#     """店铺评价信息"""
-#     class Config:
-#         collection_name = "store_reviews"
+class EcommerceStoreReviews(BaseModel):
+    """店铺评价信息"""
+    collection_name = "ecommerce_store_reviews"
+
+    class Field:
+        dataMonth = "dataMonth"  # 月份
+        platformId = "platformId"  # 平台ID
+        platform = "platform"  # 平台名称
+        shopId = "shopId"  # 店铺ID
+        shopName = "shopName"  # 店铺名称
+        creditCode = "creditCode"  # 统一社会信用代码
+        companyName = "companyName"  # 企业名称-最新
+        shopProvince = "shopProvince"  # 店铺所在省份
+        shopCity = "shopCity"  # 店铺所在城市
+        shopCounty = "shopCounty"  # 店铺所在区县
+        shopAreaCode = "shopAreaCode"  # 店铺所在地区代码
+        shopCompScore = "shopCompScore"  # 综合评分
+        itemdescScore = "itemdescScore"  # 评分-描述相符
+        serviceScore = "serviceScore"  # 评分-服务态度
+        deliveryScore = "deliveryScore"  # 评分-物流服务
+        itemdescRank = "itemdescRank"  # 与同行业相比排名-描述相符
+        serviceRank = "serviceRank"  # 与同行业相比排名-服务态度
+        deliveryRank = "deliveryRank"  # 与同行业相比排名-物流服务
+
+    # 定义索引
+    INDEXES = [
+        IndexModel([
+            ('shopId', ASCENDING), 
+            ('platformId', ASCENDING), 
+            ('dataMonth', DESCENDING)
+        ], background=True)
+    ]
 
 # class StoreTop50Items(BaseModel):
 #     """店铺TOP50热销商品"""
