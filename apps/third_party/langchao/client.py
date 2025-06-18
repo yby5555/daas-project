@@ -608,8 +608,8 @@ def main():
     #     company_name="", credit_code="91320594660088829J", data_month="2025-05"
     # )
     
-    response_data = langchao_api.get_store_basic_info(
-        platform_id='1', shop_id='2211842372764', data_month='2023-06-01'
+    response_data = langchao_api.get_store_monthly_sales(
+        platform_id='1', shop_id='2211842372764', data_month='2025-05-01'
     )
     # response_data = langchao_api.get_ecommerce_enterprise_score(
     #     company_name="阿迪达斯体育（中国）有限公司", credit_code="91320594660088829J"

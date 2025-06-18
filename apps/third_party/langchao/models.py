@@ -187,10 +187,29 @@ class StoreBasicInfo(BaseModel):
         ], background=True)
     ]
 
-# class StoreMonthlySales(BaseLangChaoModel):
-#     """店铺月销售情况"""
-#     class Config:
-#         collection_name = "store_monthly_sales"
+class StoreMonthlySales(BaseModel):
+    """店铺月销售情况"""
+    collection_name = "store_monthly_sales"
+
+    class Field:
+        dataMonth = "dataMonth"  # 月份
+        shopId = "shopId"  # 店铺id
+        shopName = "shopName"  # 店铺名称
+        platformId = "platformId"  # 平台id
+        platform = "platform"  # 平台名称
+        shopSalesVolume = "shopSalesVolume"  # 月销量（万件）
+        shopSalesAmount = "shopSalesAmount"  # 月销售额（万元）
+        shopSalesVolumeYoy = "shopSalesVolumeYoy"  # 月销量同比（%）
+        shopSalesAmountYoy = "shopSalesAmountYoy"  # 月销售额同比（%）
+
+    # 定义索引
+    INDEXES = [
+        IndexModel([
+            ('shopId', ASCENDING), 
+            ('platformId', ASCENDING), 
+            ('dataMonth', DESCENDING)
+        ], background=True)
+    ]
 
 # class StoreCumulativeSales(BaseLangChaoModel):
 #     """店铺累计销售情况"""
