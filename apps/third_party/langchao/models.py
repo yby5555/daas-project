@@ -301,20 +301,29 @@ class StoreTop50Items(BaseModel):
         ], background=True)
     ]
 
-# class StoreSalesBrand(BaseModel):
-#     """店铺销售品牌信息"""
-#     class Config:
-#         collection_name = "store_sales_brand"
+class StoreSalesBrand(BaseModel):
+    """店铺销售品牌信息"""
+    collection_name = "store_sales_brand"
 
-# # 模型映射
-# MODEL_MAPPING = {
-#     ApiType.ENTERPRISE_STORE_DETAILS: EnterpriseStoreDetails,
-#     ApiType.ENTERPRISE_MONTHLY_SALES: EnterpriseMonthlySales,
-#     ApiType.ENTERPRISE_CUMULATIVE_SALES: EnterpriseCumulativeSales,
-#     ApiType.STORE_BASIC_INFO: StoreBasicInfo,
-#     ApiType.STORE_MONTHLY_SALES: StoreMonthlySales,
-#     ApiType.STORE_CUMULATIVE_SALES: StoreCumulativeSales,
-#     ApiType.STORE_REVIEWS: StoreReviews,
-#     ApiType.STORE_TOP50_ITEMS: StoreTop50Items,
-#     ApiType.STORE_SALES_BRAND: StoreSalesBrand,
-# }
+    class Field:
+        dataMonth = "dataMonth"  # 月份
+        platformId = "platformId"  # 平台ID
+        platform = "platform"  # 平台名称
+        shopId = "shopId"  # 店铺ID
+        shopName = "shopName"  # 店铺名称
+        creditCode = "creditCode"  # 统一社会信用代码
+        companyName = "companyName"  # 企业名称
+        shopProvince = "shopProvince"  # 店铺所在省份
+        shopCity = "shopCity"  # 店铺所在城市
+        shopCounty = "shopCounty"  # 店铺所在区县
+        shopAreaCode = "shopAreaCode"  # 店铺所在地区代码
+        brandSalesList = "brandSalesList"  # 店铺品牌维度
+
+    # 定义索引
+    INDEXES = [
+        IndexModel([
+            ('shopId', ASCENDING), 
+            ('platformId', ASCENDING), 
+            ('dataMonth', DESCENDING)
+        ], background=True)
+    ]

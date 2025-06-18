@@ -11,6 +11,7 @@ from apps.third_party.langchao.models import (
     StoreCumulativeSales, 
     StoreMonthlySales, 
     EcommerceStoreReviews,
+    StoreSalesBrand,
     StoreTop50Items
 )
 
@@ -328,7 +329,34 @@ class LangChaoProxy:
 
         return store_top50_items
         
-    # @property
-    # def get_store_sales_brand(self):
-    #     """店铺销售品牌信息(带缓存)"""
-    #     return self.cache_decorator(self.client.get_store_sales_brand)
+    def get_store_sales_brand(self, platform_id: str, shop_id: str, data_month: str) -> dict:
+        """店铺销售品牌信息"""
+        # 构造查询条件
+        query = {}
+        if platform_id:
+            query.update({StoreSalesBrand.Field.platformId: platform_id})
+        if shop_id:
+            query.update({StoreSalesBrand.Field.shopId: shop_id})
+        if data_month:
+            query.update({StoreSalesBrand.Field.dataMonth: datetime.strptime(data_month, '%Y-%m-%d').strftime('%Y%m')})
+
+        # 从数据库获取数据
+        data = StoreSalesBrand.s_col.find_one(query, {'_id': 0})
+        if data:
+            store_sales_brand = {
+                'code': '666666',
+                'message': '查询数据库成功',
+                'data': data
+            }
+        else:
+            # 从API获取数据
+            store_sales_brand = self.langchao_client.get_store_sales_brand(platform_id, shop_id, data_month)
+            # 保存到数据库
+            if store_sales_brand.get('data'):
+                StoreSalesBrand.p_col.update_one(
+                    query,
+                    {"$set": store_sales_brand['data']},
+                    upsert=True
+                )
+
+        return store_sales_brand      

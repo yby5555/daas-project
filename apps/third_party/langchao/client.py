@@ -608,7 +608,7 @@ def main():
     #     company_name="", credit_code="91320594660088829J", data_month="2025-05"
     # )
     
-    response_data = langchao_api.get_store_top50_items(
+    response_data = langchao_api.get_store_sales_brand(
         platform_id='1', shop_id='2211842372764', data_month='2025-05-01'
     )
     # response_data = langchao_api.get_ecommerce_enterprise_score(
