@@ -1,7 +1,7 @@
 from pymongo import MongoClient
 
 from apps.third_party.langchao.client import LangChaoClient
-from apps.third_party.langchao.models import EnterpriseCumulativeSales, EnterpriseMonthlySales, EnterpriseStoreDetails, EcommerceEnterpriseScore, StoreBasicInfo, StoreMonthlySales
+from apps.third_party.langchao.models import EnterpriseCumulativeSales, EnterpriseMonthlySales, EnterpriseStoreDetails, EcommerceEnterpriseScore, StoreBasicInfo, StoreCumulativeSales, StoreMonthlySales
 
 
 class LangChaoProxy:
@@ -221,10 +221,37 @@ class LangChaoProxy:
 
         return store_monthly_sales
         
-    # @property
-    # def get_store_cumulative_sales(self):
-    #     """店铺累计销售情况(带缓存)"""
-    #     return self.cache_decorator(self.client.get_store_cumulative_sales)
+    def get_store_cumulative_sales(self, platform_id: str, shop_id: str, data_month: str) -> dict:
+        """店铺累计销售情况"""
+        # 构造查询条件
+        query = {}
+        if platform_id:
+            query.update({StoreCumulativeSales.Field.platformId: platform_id})
+        if shop_id:
+            query.update({StoreCumulativeSales.Field.shopId: shop_id})
+        if data_month:
+            query.update({StoreCumulativeSales.Field.dataMonth: data_month})
+
+        # 从数据库获取数据
+        data = StoreCumulativeSales.s_col.find_one(query, {'_id': 0})
+        if data:
+            store_cumulative_sales = {
+                'code': '666666',
+                'message': '查询数据库成功',
+                'data': data
+            }
+        else:
+            # 从API获取数据
+            store_cumulative_sales = self.langchao_client.get_store_cumulative_sales(platform_id, shop_id, data_month)
+            # 保存到数据库
+            if store_cumulative_sales.get('data'):
+                StoreCumulativeSales.p_col.update_one(
+                    query,
+                    {"$set": store_cumulative_sales['data']},
+                    upsert=True
+                )
+
+        return store_cumulative_sales
         
     # @property
     # def get_ecommerce_store_reviews(self):

@@ -456,7 +456,7 @@ def logic_get_store_cumulative_sales(platform, shop_id, stats_month):
         return 0, Error.PARAMS_ERROR, None, None
 
     try:
-        stats_month = datetime.strptime(stats_month, '%Y%m').strftime('%Y-%m')
+        stats_month = datetime.strptime(stats_month, '%Y%m').strftime('%Y-%m-%d')
     except (AssertionError, TypeError):
         return 0, Error.PARAMS_ERROR, None, None
     
@@ -467,6 +467,7 @@ def logic_get_store_cumulative_sales(platform, shop_id, stats_month):
     
     # 查询电商库
     store_cumulative_sales = langchao_api.get_store_cumulative_sales(platform_id, shop_id, stats_month)
+    logger.info(store_cumulative_sales)
     if store_cumulative_sales.get('data') is None:
         return 0, Error.GET_DATA_FAIL, None, None
 

@@ -211,22 +211,47 @@ class StoreMonthlySales(BaseModel):
         ], background=True)
     ]
 
-# class StoreCumulativeSales(BaseLangChaoModel):
-#     """店铺累计销售情况"""
-#     class Config:
-#         collection_name = "store_cumulative_sales"
+class StoreCumulativeSales(BaseModel):
+    """店铺累计销售情况"""
+    collection_name = "store_cumulative_sales"
 
-# class StoreReviews(BaseLangChaoModel):
+    class Field:
+        dataMonth = "dataMonth"  # 月份
+        shopId = "shopId"  # 店铺id
+        shopName = "shopName"  # 店铺名称
+        platformId = "platformId"  # 平台id
+        platform = "platform"  # 平台名称
+        creditcode = "creditcode"  # 统一社会信用代码
+        companyName = "companyName"  # 企业名称-最新
+        shopSalesVolumeSum6 = "shopSalesVolumeSum6"  # 近6个月累计销量（万件）
+        shopSalesAmountSum6 = "shopSalesAmountSum6"  # 近6个月累计销售额（万元）
+        shopSalesVolumeSum12 = "shopSalesVolumeSum12"  # 近12个月累计销量（万件）
+        shopSalesAmountSum12 = "shopSalesAmountSum12"  # 近12个月累计销售额（万元）
+        shopSalesVolumeSumYoy = "shopSalesVolumeSumYoy"  # 年累计销量同比（%）
+        shopSalesAmountSumYoy = "shopSalesAmountSumYoy"  # 年累计销售额同比（%）
+        shopSalesVolumeSum = "shopSalesVolumeSum"  # 当年累计销量（万件）
+        shopSalesAmountSum = "shopSalesAmountSum"  # 当年累计销售额（万元）
+
+    # 定义索引
+    INDEXES = [
+        IndexModel([
+            ('shopId', ASCENDING), 
+            ('platformId', ASCENDING), 
+            ('dataMonth', DESCENDING)
+        ], background=True)
+    ]
+
+# class StoreReviews(BaseModel):
 #     """店铺评价信息"""
 #     class Config:
 #         collection_name = "store_reviews"
 
-# class StoreTop50Items(BaseLangChaoModel):
+# class StoreTop50Items(BaseModel):
 #     """店铺TOP50热销商品"""
 #     class Config:
 #         collection_name = "store_top50_items"
 
-# class StoreSalesBrand(BaseLangChaoModel):
+# class StoreSalesBrand(BaseModel):
 #     """店铺销售品牌信息"""
 #     class Config:
 #         collection_name = "store_sales_brand"
