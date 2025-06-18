@@ -12,7 +12,6 @@
 """
 import logging
 from datetime import datetime
-from math import log
 
 from apps.api_internal import Error
 from apps.model.industrial_merchants.daas_enterprise import DaasEnterprise
