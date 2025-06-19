@@ -93,6 +93,15 @@ def logic_offsite_office_group_pagination(selection_type, designated_area, page_
             doc['isOnSiteNotInRegister'] = 1
         else:
             doc['isInRegisterNotOnSite'] = 1
+        
+        # 字段补零
+        for fill_zero_field in [
+            OffsiteOfficeGroup.Field.isNationwideLayout,
+            OffsiteOfficeGroup.Field.isProductionSeparation,
+            OffsiteOfficeGroup.Field.isProductionIntegration,
+        ]:
+            if doc.get(fill_zero_field) is None:
+                doc[fill_zero_field] = 0
 
     if result:
         return 1, None, {

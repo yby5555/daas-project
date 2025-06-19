@@ -49,14 +49,6 @@ def logic_high_potential_group_pagination(potential_tag, province, city, distric
         HighPotentialGroup.Field.name,
         HighPotentialGroup.Field.socialCreditCode,
         HighPotentialGroup.Field.regNumber,
-        HighPotentialGroup.Field.legalRepresentative,
-        HighPotentialGroup.Field.regCapital,
-        HighPotentialGroup.Field.address,
-        HighPotentialGroup.Field.foundTime,
-        HighPotentialGroup.Field.firstIndustriesV2,
-        HighPotentialGroup.Field.secondIndustriesV2,
-        HighPotentialGroup.Field.thirdIndustriesV2,
-        HighPotentialGroup.Field.fourthIndustriesV2,
     ]
     if potential_tag == HighPotentialGroup.Field.isPotentialHighTechEnterprise:
         fields.extend([
@@ -115,7 +107,23 @@ def logic_high_potential_group_search(keyword, keyword_type):
     if keyword_type == 'nameId':
         keyword_type = HighPotentialGroup.Field._id
 
-    result = HighPotentialGroup.s_col.find_one({keyword_type: keyword})
+    fields = [
+        HighPotentialGroup.Field._id,
+        HighPotentialGroup.Field.name,
+        HighPotentialGroup.Field.socialCreditCode,
+        HighPotentialGroup.Field.regNumber,
+        HighPotentialGroup.Field.legalRepresentative,
+        HighPotentialGroup.Field.isPotentialHighTechEnterprise,
+        HighPotentialGroup.Field.potentialHighTechRecommendInfo,
+        HighPotentialGroup.Field.isPotentialInnovativeSME,
+        HighPotentialGroup.Field.potentialInnovativeSMERecommendInfo,
+        HighPotentialGroup.Field.isPotentialSpecializedAndNewSME,
+        HighPotentialGroup.Field.potentialSpecializedAndNewSMERecommendInfo,
+        HighPotentialGroup.Field.isPotentialSpecializedAndNewGiant,
+        HighPotentialGroup.Field.potentialSpecializedAndNewGiantRecommendInfo,
+    ]
+
+    result = HighPotentialGroup.s_col.find_one({keyword_type: keyword}, fields)
 
     if result:
         result['nameId'] = name_id_to_la_id(result.pop(HighPotentialGroup.Field._id))
