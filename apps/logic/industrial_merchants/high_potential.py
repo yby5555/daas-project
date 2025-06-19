@@ -112,7 +112,6 @@ def logic_high_potential_group_search(keyword, keyword_type):
         HighPotentialGroup.Field.name,
         HighPotentialGroup.Field.socialCreditCode,
         HighPotentialGroup.Field.regNumber,
-        HighPotentialGroup.Field.legalRepresentative,
         HighPotentialGroup.Field.isPotentialHighTechEnterprise,
         HighPotentialGroup.Field.potentialHighTechRecommendInfo,
         HighPotentialGroup.Field.isPotentialInnovativeSME,
