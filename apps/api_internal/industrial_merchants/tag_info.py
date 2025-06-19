@@ -5,7 +5,7 @@ from flask import Blueprint, request, make_response
 from apps.extensions.flask import jsonify
 from apps.logic.api_limit import limiter
 from apps.logic.industrial_merchants.tag_info import (
-    logic_ranking_list_search, logic_ranking_list_pagination,
+    logic_micro_enterprise, logic_ranking_list_search, logic_ranking_list_pagination,
     logic_qualification_search, logic_qualification_pagination,
     logic_enterprise_scale_pagination, logic_enterprise_scale_search,
     logic_merchants_tags_pagination, logic_merchants_tags_search, logic_enterprise_qualification_search
@@ -158,6 +158,20 @@ def merchants_tags_search():
     keyword_type = request.args.get('keywordType', default='name')
 
     code, error, result, req_info = logic_merchants_tags_search(keyword, keyword_type)
+    if code != 1:
+        return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
+    return jsonify(stat=1, data=result, reqInfo=req_info), HTTPStatus.OK
+
+
+@api.route('/micro_enterprise')
+@limiter.limit("50 per second")
+@sign_auth
+def micro_enterprise():
+    """小微企业"""
+    keyword = request.args.get('matchKeyword')
+    keyword_type = request.args.get('keywordType', default='name')
+
+    code, error, result, req_info = logic_micro_enterprise(keyword, keyword_type)
     if code != 1:
         return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
     return jsonify(stat=1, data=result, reqInfo=req_info), HTTPStatus.OK

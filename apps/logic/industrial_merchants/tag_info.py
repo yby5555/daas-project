@@ -1,6 +1,7 @@
 from apps.api_internal import Error, MAX_PAGE_SIZE, MAX_PAGE
 from apps.logic.industrial_merchants import query_mongo_paginate, validate_params_search_by_enterprise
 from apps.model.industrial_merchants.daas_enterprise import DaasEnterprise
+from apps.model.industrial_merchants.micro_enterprise import MicroEnterprise
 from apps.model.industrial_merchants.qualification import Qualification
 from apps.model.industrial_merchants.rank_list import RankList
 from apps.utils.id_helper import name_id_to_la_id
@@ -562,6 +563,42 @@ def logic_merchants_tags_search(keyword, keyword_type):
     if result:
         result['nameId'] = name_id_to_la_id(result.pop(DaasEnterprise.Field._id))
         req_info = {'nameId': result['nameId']}
+        return 1, None, result, req_info
+    else:
+        return 0, Error.GET_DATA_FAIL, None, None
+
+
+@validate_params_search_by_enterprise
+def logic_micro_enterprise(keyword, keyword_type):
+    """
+    小微企业接口
+    Args:
+        keyword:
+        keyword_type:
+
+    Returns:
+
+    """
+    fields = [
+        MicroEnterprise.Field.name,
+        MicroEnterprise.Field.socialCreditCode,
+        MicroEnterprise.Field.regNumber,
+        MicroEnterprise.Field.meIsMicro,
+        MicroEnterprise.Field.mePublishTime,
+    ]
+
+    if keyword_type == 'nameId':
+        keyword_type = MicroEnterprise.Field._id
+
+    result = MicroEnterprise.s_col.find_one({keyword_type: keyword}, fields)
+
+    if result:
+        req_info = {
+            'nameId': name_id_to_la_id(result.pop(MicroEnterprise.Field._id)),
+            'name': result.pop('name', None),
+            'socialCreditCode': result.pop('socialCreditCode', None),
+            'regNumber': result.pop('regNumber', None),
+        }
         return 1, None, result, req_info
     else:
         return 0, Error.GET_DATA_FAIL, None, None

@@ -121,13 +121,13 @@ def logic_offsite_office_group_search(keyword, keyword_type):
         OffsiteOfficeGroup.Field.name,
         OffsiteOfficeGroup.Field.regNumber,
         OffsiteOfficeGroup.Field.socialCreditCode,
-        OffsiteOfficeGroup.Field.legalRepresentative,
-        OffsiteOfficeGroup.Field.regCapital,
-        OffsiteOfficeGroup.Field.foundTime,
         OffsiteOfficeGroup.Field.address,
         OffsiteOfficeGroup.Field.activeProvince,
         OffsiteOfficeGroup.Field.activeCity,
         OffsiteOfficeGroup.Field.activeDistrict,
+        OffsiteOfficeGroup.Field.regAddressProvinceNotActive,  # 注册地址_省不在活跃地址_省内
+        OffsiteOfficeGroup.Field.regAddressCityNotActive,  # 注册地址_市不在活跃地址_市内
+        OffsiteOfficeGroup.Field.regAddressDistrictNotActive,  # 注册地址_区不在活跃地址_区内
         OffsiteOfficeGroup.Field.isNationwideLayout,
         OffsiteOfficeGroup.Field.isProductionSeparation,
         OffsiteOfficeGroup.Field.isProductionIntegration,
@@ -139,6 +139,18 @@ def logic_offsite_office_group_search(keyword, keyword_type):
     result = OffsiteOfficeGroup.s_col.find_one({keyword_type: keyword}, fields)
 
     if result:
+        # 字段补零
+        for fill_zero_field in [
+            OffsiteOfficeGroup.Field.regAddressProvinceNotActive,  # 注册地址_省不在活跃地址_省内
+            OffsiteOfficeGroup.Field.regAddressCityNotActive,  # 注册地址_市不在活跃地址_市内
+            OffsiteOfficeGroup.Field.regAddressDistrictNotActive,  # 注册地址_区不在活跃地址_区内
+            OffsiteOfficeGroup.Field.isNationwideLayout,
+            OffsiteOfficeGroup.Field.isProductionSeparation,
+            OffsiteOfficeGroup.Field.isProductionIntegration,
+        ]:
+            if result.get(fill_zero_field) is None:
+                result[fill_zero_field] = 0
+
         result['nameId'] = name_id_to_la_id(result.pop(OffsiteOfficeGroup.Field._id))
         req_info = {'nameId': result['nameId']}
         return 1, None, result, req_info
