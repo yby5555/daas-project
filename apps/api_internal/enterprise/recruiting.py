@@ -22,6 +22,8 @@ from apps.extensions.flask import jsonify
 from apps.logic.permission import sign_auth
 from apps.logic.enterprise.recruiting import (
     logic_enterprise_recruiting_advance_search,
+    logic_recruiting_advance_search,
+    logic_recruiting_detail
 )
 
 api = Blueprint('recruiting', __name__, url_prefix='/recruiting')
@@ -69,24 +71,102 @@ def enterprise_recruiting_advance_search():
     page_size = request.form.get('pageSize', 10, type=int)
     conf = {
         keyword_type: match_keyword,
-        'recruiting_name': request.form.get("recruitingName", None, type=str),
-        'recruiting_desc': request.form.get("recruitingDesc", None, type=str),
-        'rec_source_in': request.form.get("recSourceIn", None, type=str),
-        'rec_source_nin': request.form.get("recSourceNin", None, type=str),
-        'recruiting_education': request.form.get("recruitingEducation", None, type=str),
-        'recruiting_type': request.form.get("recruitingType", None, type=str),
-        'recruiting_count_min': request.form.get("recruitingCountMin", None, type=int),
-        'recruiting_count_max': request.form.get("recruitingCountMax", None, type=int),
-        'working_salary_min': request.form.get("workingSalaryMin", None, type=int),
-        'working_salary_max': request.form.get("workingSalaryMax", None, type=int),
-        'working_seniority_min': request.form.get("workingSeniorityMin", None, type=int),
-        'working_seniority_max': request.form.get("workingSeniorityMax", None, type=int),
-        'rec_pub_time_start': request.form.get("recPubTimeStart", None, type=str),
-        'rec_pub_time_end': request.form.get("recPubTimeEnd", None, type=str),
-        'recruiting_district': request.form.get("recruitingDistrict", None, type=str),
-        'working_address': request.form.get("workingAddress", None, type=str),
+        'recruitingName': request.form.get("recruitingName", None, type=str),
+        'recruitingDesc': request.form.get("recruitingDesc", None, type=str),
+        'recSourceIn': request.form.get("recSourceIn", None, type=str),
+        'recSourceNin': request.form.get("recSourceNin", None, type=str),
+        'recruitingEducation': request.form.get("recruitingEducation", None, type=str),
+        'recruitingType': request.form.get("recruitingType", None, type=str),
+        'recruitingCountMin': request.form.get("recruitingCountMin", None, type=int),
+        'recruitingCountMax': request.form.get("recruitingCountMax", None, type=int),
+        'workingSalaryMin': request.form.get("workingSalaryMin", None, type=int),
+        'workingSalaryMax': request.form.get("workingSalaryMax", None, type=int),
+        'workingSeniorityMin': request.form.get("workingSeniorityMin", None, type=int),
+        'workingSeniorityMax': request.form.get("workingSeniorityMax", None, type=int),
+        'recPubTimeStart': request.form.get("recPubTimeStart", None, type=str),
+        'recPubTimeEnd': request.form.get("recPubTimeEnd", None, type=str),
+        'recruitingDistrict': request.form.get("recruitingDistrict", None, type=str),
+        'workingAddress': request.form.get("workingAddress", None, type=str),
     }
     code, error, result, req_info = logic_enterprise_recruiting_advance_search(conf, keyword_type, match_keyword, page_index, page_size)
+    if code != 1:
+        return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
+    return jsonify(stat=1, data=result, reqInfo=req_info), HTTPStatus.OK
+
+
+@limiter.limit("10 per second")
+@api.route('/recruiting_advance_search', methods=['POST'])
+@sign_auth
+def recruiting_advance_search():
+    """
+    ## 招聘高筛
+
+        POST `/internal_api/daas/enterprise/recruiting/recruiting_advance_search`
+
+    Params:
+    * `matchKeyword`
+    * `keywordType`
+    * `name`
+    * `recruitingEducation`
+    * `recruitingType`
+    * `recruitingCountMin`
+    * `recruitingCountMax`
+    * `workingSalaryMin`
+    * `workingSalaryMax`
+    * `workingSeniorityMin`
+    * `workingSeniorityMax`
+    * `recPubTimeStart`
+    * `recPubTimeEnd`
+    * `pageIndex`
+    * `pageSize`
+
+    Returns:
+    * `value`
+
+    ---
+    """
+    keyword_type = request.form.get('keywordType', None, type=str)
+    match_keyword = request.form.get('matchKeyword', None, type=str)
+    page_index = request.form.get('pageIndex', 1, type=int)
+    page_size = request.form.get('pageSize', 10, type=int)
+    conf = {
+        'nameShort': request.form.get("nameShort", None, type=str),
+        'recruitingEducation': request.form.get("recruitingEducation", None, type=str),
+        'recruitingType': request.form.get("recruitingType", None, type=str),
+        'recruitingCountMin': request.form.get("recruitingCountMin", None, type=int),
+        'recruitingCountMax': request.form.get("recruitingCountMax", None, type=int),
+        'workingSalaryMin': request.form.get("workingSalaryMin", None, type=int),
+        'workingSalaryMax': request.form.get("workingSalaryMax", None, type=int),
+        'workingSeniorityMin': request.form.get("workingSeniorityMin", None, type=int),
+        'workingSeniorityMax': request.form.get("workingSeniorityMax", None, type=int),
+        'recPubTimeStart': request.form.get("recPubTimeStart", None, type=str),
+        'recPubTimeEnd': request.form.get("recPubTimeEnd", None, type=str),
+    }
+    code, error, result = logic_recruiting_advance_search(conf, keyword_type, match_keyword, page_index, page_size)
+    if code != 1:
+        return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
+    return jsonify(stat=1, data=result), HTTPStatus.OK
+
+
+@limiter.limit("100 per second")
+@api.route('/recruiting_detail', methods=['GET'])
+@sign_auth
+def recruiting_detail():
+    """
+    ## 招聘详情
+
+        GET `/internal_api/daas/enterprise/recruiting/recruiting_detail`
+
+    Params:
+    * `_id`
+
+    Returns:
+    * `value`
+
+    ---
+    """
+    _id = request.args.get('_id', None, type=str)
+    code, error, result, req_info = logic_recruiting_detail(_id)
     if code != 1:
         return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
     return jsonify(stat=1, data=result, reqInfo=req_info), HTTPStatus.OK
