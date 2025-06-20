@@ -22,3 +22,6 @@ industrial_merchants_api.register_blueprint(industry_chain.api)
 
 from . import enterprise_portrait
 industrial_merchants_api.register_blueprint(enterprise_portrait.api)
+
+from . import potential_relocation
+industrial_merchants_api.register_blueprint(potential_relocation.api)
