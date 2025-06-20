@@ -19,3 +19,6 @@ industrial_merchants_api.register_blueprint(innovation_ability.api)
 
 from . import industry_chain
 industrial_merchants_api.register_blueprint(industry_chain.api)
+
+from . import enterprise_portrait
+industrial_merchants_api.register_blueprint(enterprise_portrait.api)

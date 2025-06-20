@@ -23,6 +23,27 @@ class DaasEnterprise(Base):
             'subdistrict': StringField(),
         })
         # 招商画像
+        enterpriseStrength = DictField({  # 企业实力各项指标
+            'businessStrengthScore': FloatField(),  # 经营实力得分
+            'technicalStrengthScore': FloatField(),  # 技术实力得分
+            'equityFinancingScore': FloatField(),  # 股权融资得分
+            'biddingWinningScore': FloatField(),  # 中标情况得分
+            'enterpriseCreditScore': FloatField(),  # 信用情况得分
+            'newsPublicOpinionScore': FloatField(),  # 新闻舆情的分
+        })
+        enterpriseStrengthScore = FloatField()  # 企业实力综合得分（默认权重比例）
+        enterpriseStrengthGrade = StringField()  # 企业实力综合评级（默认权重比例）
+        relocationMotivation = DictField({  # 迁址动力各项指标
+            'officeAddressGrade': StringField(),  # 办公地址评级
+            'financingGrade': StringField(),  # 企业融资评级
+            'staffGrowthGrade': StringField(),  # 人员增长评级
+            'marketExpandGrade': StringField(),  # 市场扩张评级
+            'biddingWinningGrade': StringField(),  # 项目中标评级
+            'enterpriseAlterGrade': StringField(),  # 工商变更评级
+            'leaseExpireGrade': StringField(),  # 临期租约评级
+        })
+        relocationMotivationGrade = StringField()  # 迁址动力综合评级（默认权重比例）
+        relocationMotivationScore = FloatField()  # 迁址动力综合评分（默认权重比例）
         innovationAbility = DictField({  # 创新能力各项指标
             'inventionPatentGrade': StringField(),  # 发明专利评级
             'patentGrowthRateGrade': StringField(),  # 专利增速评级
@@ -163,6 +184,12 @@ class DaasEnterprise(Base):
         regCapital = 'regCapital'  # 注册资本
         address = 'address'  # 地址
         # 招商画像
+        enterpriseStrength = 'enterpriseStrength'  # 企业实力各项指标
+        enterpriseStrengthScore = 'enterpriseStrengthScore'  # 企业实力综合得分（默认权重比例）
+        enterpriseStrengthGrade = 'enterpriseStrengthGrade'  # 企业实力综合评级（默认权重比例）
+        relocationMotivation = 'relocationMotivation'  # 迁址动力各项指标
+        relocationMotivationGrade = 'relocationMotivationGrade'  # 迁址动力综合评级（默认权重比例）
+        relocationMotivationScore = 'relocationMotivationScore'  # 迁址动力综合评分（默认权重比例）
         innovationAbility = 'innovationAbility'  # 创新能力各项指标
         innovationAbilityGrade = 'innovationAbilityGrade'  # 创新能力综合评级
         innovationAbilityScore = 'innovationAbilityScore'  # 创新能力综合评分
