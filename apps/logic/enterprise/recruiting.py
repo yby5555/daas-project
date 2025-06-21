@@ -127,11 +127,24 @@ def handle_es_query(conf):
         })
 
     # 学历要求
+    recruiting_education_search_list = []
     if conf.get('recruitingEducation'):
         recruiting_education_list = conf['recruitingEducation'].split(',')
+        # filter_list.append({
+        #     'terms': {
+        #         Recruiting.Field.recruitingEducation: recruiting_education_list
+        #     }
+        # })
+        for recruiting_education in recruiting_education_list:
+            recruiting_education_search_list.append({
+                "match_phrase": {
+                    Recruiting.Field.recruitingEducation: recruiting_education
+                }
+            })
+    if recruiting_education_search_list:
         filter_list.append({
-            'terms': {
-                Recruiting.Field.recruitingEducation: recruiting_education_list
+            'bool': {
+                'should': recruiting_education_search_list
             }
         })
 
@@ -147,7 +160,7 @@ def handle_es_query(conf):
     if conf.get('recruitingCountMax'):
         filter_list.append({
             'range': {
-                Recruiting.Field.recruitingCount + '.min': {
+                Recruiting.Field.recruitingCount + '.max': {
                     'lte': conf['recruitingCountMax']
                 }
             }
@@ -156,7 +169,7 @@ def handle_es_query(conf):
     if conf.get('recruitingCountMin'):
         filter_list.append({
             'range': {
-                Recruiting.Field.recruitingCount + '.max': {
+                Recruiting.Field.recruitingCount + '.min': {
                     'gte': conf['recruitingCountMin']
                 }
             }
@@ -166,7 +179,7 @@ def handle_es_query(conf):
     if conf.get('workingSalaryMax'):
         filter_list.append({
             'range': {
-                Recruiting.Field.workingSalary + '.min': {
+                Recruiting.Field.workingSalary + '.max': {
                     'lte': conf['workingSalaryMax']
                 }
             }
@@ -175,7 +188,7 @@ def handle_es_query(conf):
     if conf.get('workingSalaryMin'):
         filter_list.append({
             'range': {
-                Recruiting.Field.workingSalary + '.max': {
+                Recruiting.Field.workingSalary + '.min': {
                     'gte': conf['workingSalaryMin']
                 }
             }
@@ -185,7 +198,7 @@ def handle_es_query(conf):
     if conf.get('workingSeniorityMax'):
         filter_list.append({
             'range': {
-                Recruiting.Field.workingSeniority + '.min': {
+                Recruiting.Field.workingSeniority + '.max': {
                     'lte': conf['workingSeniorityMax']
                 }
             }
@@ -194,7 +207,7 @@ def handle_es_query(conf):
     if conf.get('workingSeniorityMin'):
         filter_list.append({
             'range': {
-                Recruiting.Field.workingSeniority + '.max': {
+                Recruiting.Field.workingSeniority + '.min': {
                     'gte': conf['workingSeniorityMin']
                 }
             }
@@ -561,6 +574,12 @@ def logic_recruiting_detail(_id):
         working_address_value = working_address.get('value')
         if working_address_value:
             result['workingAddressValue'] = working_address_value
+
+        # 招聘来源
+        if result.get(Recruiting.Field.recruitingSource):
+            translate_source = RECRUITING_SOURCE_REVERSE_MAPPING.get(result[Recruiting.Field.recruitingSource])
+            if translate_source:
+                result[Recruiting.Field.recruitingSource] = translate_source
 
         req_info = {'nameId': name_id}
         return 1, None, result, req_info
