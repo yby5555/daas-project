@@ -43,8 +43,8 @@ class BaseModel:
         )
 
         # 创建索引
-        if hasattr(cls, 'INDEXES') and cls.INDEXES:
-            cls.create_indexes()
+        # if hasattr(cls, 'INDEXES') and cls.INDEXES:
+        #     cls.create_indexes()
 
     @classmethod
     def create_indexes(cls):
