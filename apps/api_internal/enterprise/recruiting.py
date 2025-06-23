@@ -29,7 +29,7 @@ from apps.logic.enterprise.recruiting import (
 api = Blueprint('recruiting', __name__, url_prefix='/recruiting')
 
 
-@limiter.limit("10 per second")
+@limiter.limit("50 per second")
 @api.route('/enterprise_recruiting_advance_search', methods=['POST'])
 @sign_auth
 def enterprise_recruiting_advance_search():
