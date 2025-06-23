@@ -35,7 +35,7 @@ class HighPotentialGroup(Base):
     potentialInnovativeSMERecommendInfo = ListField(StringField())  # 潜在创新型中小企业推荐信息
 
     isPotentialSpecializedAndNewSME = IntegerField()  # 是否潜在专精特新中小企业
-    potentialSpecializedAndNewSMERecommendInfo = ListField(StringField())  # 潜在专精特新中小企业推荐信息
+    potentialSpecializedAndNewSMERecommendReason = ListField(StringField())  # 潜在专精特新中小企业推荐信息
 
     isPotentialSpecializedAndNewGiant = IntegerField()  # 是否潜在专精特新"小巨人"
     potentialSpecializedAndNewGiantRecommendInfo = ListField(StringField())  # 潜在专精特新小巨人推荐信息
@@ -64,7 +64,7 @@ class HighPotentialGroup(Base):
         potentialInnovativeSMERecommendInfo = 'potentialInnovativeSMERecommendInfo'  # 潜在创新型中小企业推荐信息
 
         isPotentialSpecializedAndNewSME = 'isPotentialSpecializedAndNewSME'  # 是否潜在专精特新中小企业
-        potentialSpecializedAndNewSMERecommendInfo = 'potentialSpecializedAndNewSMERecommendInfo'  # 潜在专精特新中小企业推荐信息
+        potentialSpecializedAndNewSMERecommendReason = 'potentialSpecializedAndNewSMERecommendReason'  # 潜在专精特新中小企业推荐信息
 
         isPotentialSpecializedAndNewGiant = 'isPotentialSpecializedAndNewGiant'  # 是否潜在专精特新"小巨人"
-        potentialSpecializedAndNewGiantRecommendInfo = 'potentialSpecializedAndNewGiantRecommendInfo'  # 潜在专精特新小巨人推荐信息
+        potentialSpecializedAndNewGiantRecommendReason = 'potentialSpecializedAndNewGiantRecommendReason'  # 潜在专精特新小巨人推荐信息

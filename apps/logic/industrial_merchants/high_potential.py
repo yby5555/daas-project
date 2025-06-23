@@ -83,7 +83,7 @@ def logic_high_potential_group_pagination(potential_tag, province, city, distric
         doc['nameId'] = name_id_to_la_id(doc.pop(HighPotentialGroup.Field._id))
 
     if result:
-        return 1, None, {
+        return 1, {}, {
             'dataList': result,
             'dataCount': len(result),
             'dataPage': page_index,
@@ -117,9 +117,9 @@ def logic_high_potential_group_search(keyword, keyword_type):
         HighPotentialGroup.Field.isPotentialInnovativeSME,
         HighPotentialGroup.Field.potentialInnovativeSMERecommendInfo,
         HighPotentialGroup.Field.isPotentialSpecializedAndNewSME,
-        HighPotentialGroup.Field.potentialSpecializedAndNewSMERecommendInfo,
+        HighPotentialGroup.Field.potentialSpecializedAndNewSMERecommendReason,
         HighPotentialGroup.Field.isPotentialSpecializedAndNewGiant,
-        HighPotentialGroup.Field.potentialSpecializedAndNewGiantRecommendInfo,
+        HighPotentialGroup.Field.potentialSpecializedAndNewGiantRecommendReason,
     ]
 
     result = HighPotentialGroup.s_col.find_one({keyword_type: keyword}, fields)
@@ -127,6 +127,6 @@ def logic_high_potential_group_search(keyword, keyword_type):
     if result:
         result['nameId'] = name_id_to_la_id(result.pop(HighPotentialGroup.Field._id))
         req_info = {'nameId': result['nameId']}
-        return 1, None, result, req_info
+        return 1, {}, result, req_info
     else:
         return 0, Error.GET_DATA_FAIL, None, None
