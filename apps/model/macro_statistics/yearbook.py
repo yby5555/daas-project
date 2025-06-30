@@ -15,6 +15,7 @@ from apps.model.base import Base
 
 class Yearbook(Base):
     """
+        dataVersion = StringField()
         _id = StringField()
         year = IntegerField()
         province = StringField()
@@ -88,6 +89,7 @@ class Yearbook(Base):
     COL_NAME = 'daas_yearbook'
 
     class Field:
+        dataVersion = 'dataVersion' 
         _id = '_id'
         year = 'year'
         province = 'province'
