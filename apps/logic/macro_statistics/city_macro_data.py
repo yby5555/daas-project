@@ -74,7 +74,7 @@ def logic_industrial_development(match_keyword, keyword_type):
     try:
         assert keyword_type in ['province', 'city']
     except:
-        return 0, Error.PARAMS_ERROR, None
+        return 0, Error.PARAMS_ERROR, None, None
 
     if keyword_type == 'province':
         query = {
@@ -86,6 +86,7 @@ def logic_industrial_development(match_keyword, keyword_type):
         }
 
     fields = [
+        CityMacroData.Field.dataVersion,
         CityMacroData.Field.province,
         CityMacroData.Field.city,
         CityMacroData.Field.areaDistribution,
@@ -110,12 +111,18 @@ def logic_industrial_development(match_keyword, keyword_type):
         )
     )
     if result_list:
-        return 1, None, {
+        data_version = ''
+        for result in result_list:
+            if not data_version and result.get(CityMacroData.Field.dataVersion):
+                data_version = result[CityMacroData.Field.dataVersion]
+            result.pop(CityMacroData.Field.dataVersion, None)
+            
+        return 1, {}, {
             'dataList': result_list,
             'dataCount': len(result_list)
-        }
+        }, data_version
     else:
-        return 0, Error.GET_DATA_FAIL, None
+        return 0, Error.GET_DATA_FAIL, None, None
 
 
 def logic_economic_overview(match_keyword, keyword_type):
@@ -131,7 +138,7 @@ def logic_economic_overview(match_keyword, keyword_type):
     try:
         assert keyword_type in ['province', 'city']
     except:
-        return 0, Error.PARAMS_ERROR, None
+        return 0, Error.PARAMS_ERROR, None, None
 
     if keyword_type == 'province':
         query = {
@@ -143,9 +150,11 @@ def logic_economic_overview(match_keyword, keyword_type):
         }
 
     result_map = defaultdict(dict)
+    data_version = ''
 
     # 城市宏观数据
     fields = [
+        CityMacroData.Field.dataVersion,
         CityMacroData.Field.province,
         CityMacroData.Field.city,
         CityMacroData.Field.GDP,
@@ -159,7 +168,12 @@ def logic_economic_overview(match_keyword, keyword_type):
     ]
 
     for doc in CityMacroData.s_col.find(query, fields):
-        doc.pop('_id', None)
+        if not data_version and doc.get(CityMacroData.Field.dataVersion):
+            data_version = doc[CityMacroData.Field.dataVersion]
+
+        doc.pop(CityMacroData.Field.dataVersion, None)
+        doc.pop(CityMacroData.Field._id, None)
+
         key = f'{doc.get(Yearbook.Field.province)}-{doc.get(Yearbook.Field.city)}'
         result_map[key].update(doc)
 
@@ -263,12 +277,12 @@ def logic_economic_overview(match_keyword, keyword_type):
     result_list = list(result_map.values())
 
     if result_list:
-        return 1, None, {
+        return 1, {}, {
             'dataList': result_list,
             'dataCount': len(result_list)
-        }
+        }, data_version
     else:
-        return 0, Error.GET_DATA_FAIL, None
+        return 0, Error.GET_DATA_FAIL, None, None
 
 
 def logic_infrastructure(match_keyword, keyword_type):
@@ -284,7 +298,7 @@ def logic_infrastructure(match_keyword, keyword_type):
     try:
         assert keyword_type in ['province', 'city']
     except:
-        return 0, Error.PARAMS_ERROR, None
+        return 0, Error.PARAMS_ERROR, None, None
 
     if keyword_type == 'province':
         query = {
@@ -296,6 +310,7 @@ def logic_infrastructure(match_keyword, keyword_type):
         }
 
     fields = [
+        Yearbook.Field.dataVersion,
         Yearbook.Field.province,
         Yearbook.Field.city,
         Yearbook.Field.year,
@@ -309,6 +324,7 @@ def logic_infrastructure(match_keyword, keyword_type):
     ]
 
     result_map = defaultdict(dict)
+    data_version = ''
 
     for doc in Yearbook.s_col.find(query, fields).sort([(Yearbook.Field.year, -1)]):
         key = f'{doc.get(Yearbook.Field.province)}-{doc.get(Yearbook.Field.city)}'
@@ -354,15 +370,18 @@ def logic_infrastructure(match_keyword, keyword_type):
                 Yearbook.Field.year: doc[Yearbook.Field.year]
             })
 
+        if not data_version and doc.get(Yearbook.Field.dataVersion):
+            data_version = doc[Yearbook.Field.dataVersion]
+
     result_list = list(result_map.values())
 
     if result_list:
-        return 1, None, {
+        return 1, {}, {
             'dataList': result_list,
             'dataCount': len(result_list)
-        }
+        }, data_version
     else:
-        return 0, Error.GET_DATA_FAIL, None
+        return 0, Error.GET_DATA_FAIL, None, None
 
 
 def logic_population(match_keyword, keyword_type):
@@ -378,7 +397,7 @@ def logic_population(match_keyword, keyword_type):
     try:
         assert keyword_type in ['province', 'city']
     except:
-        return 0, Error.PARAMS_ERROR, None
+        return 0, Error.PARAMS_ERROR, None, None
 
     if keyword_type == 'province':
         query = {
@@ -390,6 +409,7 @@ def logic_population(match_keyword, keyword_type):
         }
 
     fields = [
+        Yearbook.Field.dataVersion,
         Yearbook.Field.province,
         Yearbook.Field.city,
         Yearbook.Field.year,
@@ -406,6 +426,7 @@ def logic_population(match_keyword, keyword_type):
 
 
     result_map = defaultdict(dict)
+    data_version = ''
 
     for doc in Yearbook.s_col.find(query, fields).sort([(Yearbook.Field.year, -1)]):
         key = f'{doc.get(Yearbook.Field.province)}-{doc.get(Yearbook.Field.city)}'
@@ -461,15 +482,18 @@ def logic_population(match_keyword, keyword_type):
             **social_security
         })
 
+        if not data_version and doc.get(Yearbook.Field.dataVersion):
+            data_version = doc[Yearbook.Field.dataVersion] 
+
     result_list = list(result_map.values())
 
     if result_list:
-        return 1, None, {
+        return 1, {}, {
             'dataList': result_list,
             'dataCount': len(result_list)
-        }
+        }, data_version
     else:
-        return 0, Error.GET_DATA_FAIL, None
+        return 0, Error.GET_DATA_FAIL, None, None
 
 
 def logic_financial_data(match_keyword, keyword_type):
@@ -485,7 +509,7 @@ def logic_financial_data(match_keyword, keyword_type):
     try:
         assert keyword_type in ['province', 'city']
     except:
-        return 0, Error.PARAMS_ERROR, None
+        return 0, Error.PARAMS_ERROR, None, None
 
     if keyword_type == 'province':
         query = {
@@ -497,6 +521,7 @@ def logic_financial_data(match_keyword, keyword_type):
         }
 
     fields = [
+        Yearbook.Field.dataVersion,
         Yearbook.Field.province,
         Yearbook.Field.city,
         Yearbook.Field.year,
@@ -511,6 +536,7 @@ def logic_financial_data(match_keyword, keyword_type):
     ]
 
     result_map = defaultdict(dict)
+    data_version = ''
 
     for doc in Yearbook.s_col.find(query, fields).sort([(Yearbook.Field.year, -1)]):
         key = f'{doc.get(Yearbook.Field.province)}-{doc.get(Yearbook.Field.city)}'
@@ -564,13 +590,16 @@ def logic_financial_data(match_keyword, keyword_type):
             **export_value
         })
 
+        if not data_version and doc.get(Yearbook.Field.dataVersion):
+            data_version = doc[Yearbook.Field.dataVersion] 
+
     result_list = list(result_map.values())
 
     if result_list:
-        return 1, None, {
+        return 1, {}, {
             'dataList': result_list,
             'dataCount': len(result_list)
-        }
+        }, data_version
     else:
-        return 0, Error.GET_DATA_FAIL, None
+        return 0, Error.GET_DATA_FAIL, None, None
 

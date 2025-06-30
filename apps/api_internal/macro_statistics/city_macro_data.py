@@ -45,10 +45,10 @@ def industrial_development():
     match_keyword = request.args.get('matchKeyword')
     keyword_type = request.args.get('keywordType', default='province')
 
-    code, error, result = logic_industrial_development(match_keyword, keyword_type)
+    code, error, result, data_version = logic_industrial_development(match_keyword, keyword_type)
     if code != 1:
         return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
-    return jsonify(stat=1, data=result), HTTPStatus.OK
+    return jsonify(stat=1, data=result, dataVersion=data_version), HTTPStatus.OK
 
 
 @api.route('/economic_overview')
@@ -59,10 +59,10 @@ def economic_overview():
     match_keyword = request.args.get('matchKeyword')
     keyword_type = request.args.get('keywordType', default='province')
 
-    code, error, result = logic_economic_overview(match_keyword, keyword_type)
+    code, error, result, data_version = logic_economic_overview(match_keyword, keyword_type)
     if code != 1:
         return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
-    return jsonify(stat=1, data=result), HTTPStatus.OK
+    return jsonify(stat=1, data=result, dataVersion=data_version), HTTPStatus.OK
 
 
 @api.route('/infrastructure')
@@ -73,10 +73,10 @@ def infrastructure():
     match_keyword = request.args.get('matchKeyword')
     keyword_type = request.args.get('keywordType', default='province')
 
-    code, error, result = logic_infrastructure(match_keyword, keyword_type)
+    code, error, result, data_version = logic_infrastructure(match_keyword, keyword_type)
     if code != 1:
         return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
-    return jsonify(stat=1, data=result), HTTPStatus.OK
+    return jsonify(stat=1, data=result, dataVersion=data_version), HTTPStatus.OK
 
 
 @api.route('/population')
@@ -87,10 +87,10 @@ def population():
     match_keyword = request.args.get('matchKeyword')
     keyword_type = request.args.get('keywordType', default='province')
 
-    code, error, result = logic_population(match_keyword, keyword_type)
+    code, error, result, data_version = logic_population(match_keyword, keyword_type)
     if code != 1:
         return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
-    return jsonify(stat=1, data=result), HTTPStatus.OK
+    return jsonify(stat=1, data=result, dataVersion=data_version), HTTPStatus.OK
 
 
 @api.route('/financial_data')
@@ -101,7 +101,7 @@ def financial_data():
     match_keyword = request.args.get('matchKeyword')
     keyword_type = request.args.get('keywordType', default='province')
 
-    code, error, result = logic_financial_data(match_keyword, keyword_type)
+    code, error, result, data_version = logic_financial_data(match_keyword, keyword_type)
     if code != 1:
         return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
-    return jsonify(stat=1, data=result), HTTPStatus.OK
+    return jsonify(stat=1, data=result, dataVersion=data_version), HTTPStatus.OK

@@ -15,6 +15,7 @@ from apps.model.base import Base
 
 class CityMacroData(Base):
     """
+        dataVersion = StringField()
         _id = StringField()
         province = StringField()
         city = StringField()
@@ -72,6 +73,7 @@ class CityMacroData(Base):
     COL_NAME = 'daas_city_macro_data'
 
     class Field:
+        dataVersion = 'dataVersion'
         _id = '_id'
         province = 'province'
         city = 'city'
