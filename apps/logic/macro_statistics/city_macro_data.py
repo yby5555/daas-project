@@ -115,6 +115,8 @@ def logic_industrial_development(match_keyword, keyword_type):
         for result in result_list:
             if not data_version and result.get(CityMacroData.Field.dataVersion):
                 data_version = result[CityMacroData.Field.dataVersion]
+            result.pop(CityMacroData.Field.dataVersion, None)
+            
         return 1, {}, {
             'dataList': result_list,
             'dataCount': len(result_list)
@@ -166,12 +168,14 @@ def logic_economic_overview(match_keyword, keyword_type):
     ]
 
     for doc in CityMacroData.s_col.find(query, fields):
-        doc.pop('_id', None)
-        key = f'{doc.get(Yearbook.Field.province)}-{doc.get(Yearbook.Field.city)}'
-        result_map[key].update(doc)
-        
         if not data_version and doc.get(CityMacroData.Field.dataVersion):
             data_version = doc[CityMacroData.Field.dataVersion]
+
+        doc.pop(CityMacroData.Field.dataVersion, None)
+        doc.pop(CityMacroData.Field._id, None)
+
+        key = f'{doc.get(Yearbook.Field.province)}-{doc.get(Yearbook.Field.city)}'
+        result_map[key].update(doc)
 
     # 年鉴数据
     for doc in Yearbook.s_col.find(query, [
@@ -367,7 +371,7 @@ def logic_infrastructure(match_keyword, keyword_type):
             })
 
         if not data_version and doc.get(Yearbook.Field.dataVersion):
-            data_version = doc[Yearbook.Field.dataVersion] 
+            data_version = doc[Yearbook.Field.dataVersion]
 
     result_list = list(result_map.values())
 
