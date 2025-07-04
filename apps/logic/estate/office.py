@@ -218,6 +218,7 @@ def logic_enterprise_office_stats(keyword, keyword_type, page_index, page_size):
     total, result_list = common_office_search(OfficeStats, search_query, page_index, page_size, fields)
     if result_list:
         result = result_list[0]
+        result[OfficeStats.Field.officeCityCount] = len(result.get(OfficeStats.Field.officeCityStats, []))
         req_info = {'nameId': name_id_to_la_id(name_id)}
         result[Office.Field._id] = name_id_to_la_id(result[Office.Field._id])
         return 1, None, result, req_info

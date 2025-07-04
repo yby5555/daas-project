@@ -21,6 +21,7 @@ class OfficeStats(Base):
     * `officeCityStats` (list of dict) - 办公城市统计
         * `city` (str) 城市
         * `count` (int) 数量
+    * `cityCount` (int) - 企业id
     """
 
     COL_NAME = 'daas_office_stats'
@@ -28,4 +29,5 @@ class OfficeStats(Base):
     class Field:
         _id = '_id'
         officeCityStats = 'officeCityStats'
+        officeCityCount = 'cityCount'
 
