@@ -240,7 +240,8 @@ def logic_get_enterprise_monthly_sales(keyword, keyword_type, stats_month):
         if key == 'dataMonth':
             value = datetime.strptime(value, '%Y-%m-%d').strftime('%Y%m')
         if key in ['companySalesVolumeYoy', 'companySalesAmountYoy']:
-            value = value + '%'
+            if value:
+                value = value + '%'
 
         # 字段转换
         field = field_conversion_mapping.get(key) or key
@@ -321,7 +322,8 @@ def logic_get_enterprise_cumulative_sales(keyword, keyword_type, stats_month):
         if key == 'dataMonth':
             value = datetime.strptime(value, '%Y-%m-%d').strftime('%Y%m')
         if key in ['companySalesVolumeSumYoy', 'companySalesAmountSumYoy']:
-            value = value + '%'
+            if value:
+                value = value + '%'
 
         # 字段转换
         field = field_conversion_mapping.get(key) or key
@@ -426,7 +428,8 @@ def logic_get_store_monthly_sales(platform, shop_id, stats_month):
         if key == 'dataMonth':
             value = datetime.strptime(value, '%Y-%m-%d').strftime('%Y%m')
         if key in ['shopSalesVolumeYoy', 'shopSalesAmountYoy']:
-            value = value + '%'
+            if value:
+                value = value + '%'
 
         # 字段转换
         field = field_conversion_mapping.get(key) or key
@@ -485,7 +488,8 @@ def logic_get_store_cumulative_sales(platform, shop_id, stats_month):
         if key == 'dataMonth':
             value = datetime.strptime(value, '%Y-%m-%d').strftime('%Y%m')
         if key in ['shopSalesVolumeSumYoy', 'shopSalesAmountSumYoy']:
-            value = value + '%'
+            if value:
+                value = value + '%'
 
         # 字段转换
         field = field_conversion_mapping.get(key) or key
