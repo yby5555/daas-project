@@ -12,7 +12,6 @@
     :python version: 3.7
 """
 
-
 from flask import Blueprint
 
 enterprise_api = Blueprint('enterprise', __name__, url_prefix='/daas/enterprise')
@@ -22,3 +21,6 @@ enterprise_api.register_blueprint(enterprise_certificate.api)
 
 from . import recruiting
 enterprise_api.register_blueprint(recruiting.api)
+
+from . import application
+enterprise_api.register_blueprint(application.api)
