@@ -62,9 +62,19 @@ def logic_enterprise_strength(keyword, keyword_type):
     result = DaasEnterprise.s_col.find_one({keyword_type: keyword}, fields)
 
     if result:
-        result.update({
-            **result.pop(DaasEnterprise.Field.enterpriseStrength, {})
-        })
+        # 企业实力分数改成等级
+        for key, value in result.pop(DaasEnterprise.Field.enterpriseStrength, {}).items():
+            new_key = key.replace('Score', 'Grade')
+            if 85 < value <= 100:
+                grade = 'S'
+            elif 75 < value <= 85:
+                grade = 'A'
+            elif 60 < value <= 75:
+                grade = 'B'
+            else:
+                grade = 'C'
+            result[new_key] = grade
+
         result['nameId'] = name_id_to_la_id(result.pop(DaasEnterprise.Field._id))
         req_info = {'nameId': result['nameId']}
         return 1, {}, result, req_info
