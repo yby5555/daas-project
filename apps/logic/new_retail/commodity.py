@@ -14,7 +14,8 @@ import logging
 from datetime import datetime
 import re
 
-from apps.api_internal import ES_MAX_PAGE_SIZE, Error
+from apps.api_internal import ES_MAX_PAGE_SIZE, MAX_PAGE, MAX_PAGE_SIZE, Error
+from apps.logic.industrial_merchants import query_mongo_paginate
 from apps.model.new_retail.commodity import Commodity
 from apps.utils.id_helper import la_id_to_name_id, name_id_to_la_id
 
@@ -261,3 +262,61 @@ def logic_commodity_details(commodity_id):
         return 1, {}, result, req_info
     else:
         return 0, Error.GET_DATA_FAIL, None, None
+
+
+def logic_manufacturer_commodities(name_id, page_index, page_size):
+    """制造商商品
+
+    Args:
+        name_id (str): 制造商企业id
+    """
+    try:
+        name_id = la_id_to_name_id(name_id)
+    except:
+        return 0, Error.GET_DATA_FAIL, None, None
+    
+    # 验证翻页参数
+    try:
+        assert 0 < page_index <= MAX_PAGE
+        assert 0 < page_size <= MAX_PAGE_SIZE
+    except (AssertionError, TypeError):
+        return 0, Error.PARAMS_ERROR, None, None
+
+    query = {
+        Commodity.Field.nameId: name_id
+    }
+
+    fields = [
+        Commodity.Field._id,
+        Commodity.Field.commodityName,
+        Commodity.Field.commodityGPCPathList,
+        Commodity.Field.commodityBrand,
+        Commodity.Field.commodityCode,
+        Commodity.Field.commodityCompanyListedDate,
+        Commodity.Field.commodityImage,
+        Commodity.Field.commodityStatus,
+        Commodity.Field.nameId,
+        Commodity.Field.commodityManufacturer,
+    ]
+
+    sort = [
+        (Commodity.Field.commodityCompanyListedDate, -1)
+    ]
+    
+    result, total = query_mongo_paginate(Commodity, query, fields, sort, page=page_index, size=page_size, pop_id=False)
+    for doc in result:
+        doc['commodityId'] = name_id_to_la_id(doc.pop(Commodity.Field._id))
+        if doc.get(Commodity.Field.nameId):
+            doc['nameId'] = name_id_to_la_id(doc.pop(Commodity.Field.nameId))
+
+    if result:
+        req_info = {'nameId': name_id_to_la_id(name_id)}
+        return 1, {}, {
+            'dataList': result,
+            'dataCount': len(result),
+            'dataPage': page_index,
+            'dataTotal': total
+        }, req_info
+    else:
+        return 0, Error.GET_DATA_FAIL, None, {}
+
