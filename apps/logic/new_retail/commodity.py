@@ -16,6 +16,7 @@ import re
 
 from apps.api_internal import ES_MAX_PAGE_SIZE, Error
 from apps.model.new_retail.commodity import Commodity
+from apps.utils.id_helper import name_id_to_la_id
 
 
 logger = logging.getLogger('default')
@@ -202,6 +203,8 @@ def logic_commodity_search(search_keyword, keyword_type, page_index, page_size, 
     hits = es_data["hits"]["hits"]
     result_list = list()
     for hit in hits:
+        result = hit['_source']
+        result['commodityId'] = name_id_to_la_id(hit['_id'])
         result_list.append(hit['_source'])
     
     if result_list:
