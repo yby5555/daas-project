@@ -16,7 +16,7 @@ import re
 
 from apps.api_internal import ES_MAX_PAGE_SIZE, Error
 from apps.model.new_retail.commodity import Commodity
-from apps.utils.id_helper import name_id_to_la_id
+from apps.utils.id_helper import la_id_to_name_id, name_id_to_la_id
 
 
 logger = logging.getLogger('default')
@@ -216,3 +216,48 @@ def logic_commodity_search(search_keyword, keyword_type, page_index, page_size, 
 
     return 0, Error.GET_DATA_FAIL, None
 
+
+
+def logic_commodity_details(commodity_id):
+    """商品详情
+
+    Args:
+        commodity_id (str): 商品id
+    """
+    try:
+        commodity_id = la_id_to_name_id(commodity_id)
+    except:
+        return 0, Error.GET_DATA_FAIL, None, None
+
+    fields = [
+        Commodity.Field.commodityName,  # 商品名称
+        Commodity.Field.commodityCode,  # 商品条码
+        Commodity.Field.commodityStatus,  # 商品状态
+        Commodity.Field.commodityManufacturer,  # 发布厂家（企业名，用于定时映射）
+        Commodity.Field.nameId,
+        Commodity.Field.commodityBrand,  # 商品品牌名称
+        Commodity.Field.commodityGPCPathList,  # GPC分类路径
+        Commodity.Field.commodityGBT7635PathList,  # GB/T7635分类路径
+        Commodity.Field.commodityIndustrialPathList,  # 重点工业品分类路径
+        Commodity.Field.commodityImage,  # 商品图片oss链接
+        Commodity.Field.commodityCompanyListedDate,  # 上架日期
+        Commodity.Field.commodityOriginCountry,  # 原产地
+        Commodity.Field.commodityModelSpecification,  # 规格型号
+        Commodity.Field.commodityNetQuantity,  # 商品净含量
+        Commodity.Field.commodityHeight,  # 商品高度
+        Commodity.Field.commodityDepth,  # 商品深度
+        Commodity.Field.commodityWidth,  # 商品宽度
+        Commodity.Field.commodityList,  # 商品信息列表
+    ]
+    
+    result = Commodity.s_col.find_one(commodity_id, fields)
+    if result:
+        result['commodityId'] = name_id_to_la_id(result.pop(Commodity.Field._id))
+
+        req_info = {}
+        if result.get(Commodity.Field.nameId):
+            result['nameId'] = name_id_to_la_id(result.pop(Commodity.Field.nameId))
+            req_info['nameId'] = result['nameId']
+        return 1, {}, result, req_info
+    else:
+        return 0, Error.GET_DATA_FAIL, None, None

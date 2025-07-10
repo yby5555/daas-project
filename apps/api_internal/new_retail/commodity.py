@@ -16,7 +16,7 @@ from flask import Blueprint, request
 
 from apps.extensions.flask import jsonify
 from apps.logic.api_limit import limiter
-from apps.logic.new_retail.commodity import logic_commodity_search
+from apps.logic.new_retail.commodity import logic_commodity_details, logic_commodity_search
 from apps.logic.permission import sign_auth
 from apps.model.new_retail.commodity import Commodity
 
@@ -52,3 +52,19 @@ def search():
     if code != 1:
         return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
     return jsonify(stat=1, data=result), HTTPStatus.OK
+
+
+@api.route('/commodity-details/<commodity_id>')
+@limiter.limit("50 per second")
+@sign_auth
+def commodity_details(commodity_id):
+    """商品详情页
+
+    Args:
+        commodity_id (str): 商品id
+    """
+    code, error, result, req_info = logic_commodity_details(commodity_id)
+    if code != 1:
+        return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
+    return jsonify(stat=1, data=result, reqInfo=req_info), HTTPStatus.OK
+
