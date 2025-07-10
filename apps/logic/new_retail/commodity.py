@@ -1,0 +1,215 @@
+# -*- coding: utf-8 -*-
+"""
+    ecommerce.py
+    ~~~~~~~
+    
+    商品模块处理逻辑
+    
+    :author: YangYongKeng
+    :copyright: (c) 2025, Tungee
+    :date created: 2025-07-09
+    :python version: 3.8
+"""
+import logging
+from datetime import datetime
+import re
+
+from apps.api_internal import ES_MAX_PAGE_SIZE, Error
+from apps.model.new_retail.commodity import Commodity
+
+
+logger = logging.getLogger('default')
+
+
+def logic_commodity_search(search_keyword, keyword_type, page_index, page_size, query_field):
+    """商品列表搜索
+
+    Args:
+        search_keyword (str): _description_
+        keyword_type (str): _description_
+        page_index (int): _description_
+        page_size (int): _description_
+        query_field (dict): _description_
+    """
+    # 验证查询参数
+    try:
+        assert page_index > 0 and page_size <= ES_MAX_PAGE_SIZE
+        assert keyword_type in [
+            'unified',
+            'commodityName',
+            'commodityCode'
+        ]
+    except AssertionError:
+        return 0, Error.PARAMS_ERROR, None
+
+    must_list = []
+    should_list = []
+    
+    # 综合搜索
+    if search_keyword:
+        if keyword_type == 'commodityName':
+            # 商品名称
+            must_list.append({
+                'match_phrase': {
+                    Commodity.Field.commodityName: {
+                        "query": search_keyword,
+                        "slop": 5
+                    }
+                }
+            })
+        elif keyword_type == 'commodityCode':
+            # 商品条码
+            must_list.append({
+                'term': {
+                    Commodity.Field.commodityCode: search_keyword
+                }
+            })
+        else:
+            # 综合搜索
+            should_list.extend([
+                {
+                    'match_phrase': {
+                        Commodity.Field.commodityName: {
+                            "query": search_keyword,
+                            "slop": 5
+                        }
+                    }
+                },
+                {
+                    'term': {
+                        Commodity.Field.commodityCode: search_keyword
+                    }
+                }
+            ])
+
+    # 商品分类多级查询
+    if query_field.get(Commodity.Field.commodityGPCPathList):
+        nested_must_list = []
+        for key, value in zip(
+            [
+                'GPCFirstClassName',
+                'GPCSecondClassName',
+                'GPCThirdClassName',
+                'GPCFourthClassName',
+            ],
+            query_field[Commodity.Field.commodityGPCPathList]
+        ):
+            nested_must_list.append({
+                'term': {F'commodityGPCPathList.{key}': value}
+            })
+
+        must_list.append({
+            'nested': {
+                'path': 'commodityGPCPathList',
+                'query': {
+                    'bool': {
+                        'must': nested_must_list
+                    }
+                }
+            }
+        })
+    
+    # 企业名称
+    if query_field.get(Commodity.Field.commodityManufacturer):
+        must_list.append({
+            'match_phrase': {
+                Commodity.Field.commodityManufacturer + '.short': query_field[Commodity.Field.commodityManufacturer]
+            }
+        })
+
+    # 品牌名称
+    if query_field.get(Commodity.Field.commodityBrand):
+        must_list.append({
+            'match_phrase': {
+                Commodity.Field.commodityBrand: query_field[Commodity.Field.commodityBrand]
+            }
+        })
+
+    # 原产国
+    if query_field.get(Commodity.Field.commodityOriginCountry):
+        must_list.append({
+            'term': {
+                Commodity.Field.commodityOriginCountry: query_field[Commodity.Field.commodityOriginCountry]
+            }
+        })
+    
+    # 上架日期
+    if query_field.get(Commodity.Field.commodityCompanyListedDate):
+        date_start, date_end = query_field[Commodity.Field.commodityCompanyListedDate]
+        try:
+            if date_start:
+                assert re.match(r'^\d{4}-\d{2}-\d{2}$', date_start) and datetime.strptime(date_start, '%Y-%m-%d')
+            if date_end:
+                assert re.match(r'^\d{4}-\d{2}-\d{2}$', date_end) and datetime.strptime(date_end, '%Y-%m-%d')
+        except:
+            return 0, Error.PARAMS_ERROR, None
+        date_range = {}
+        if date_start:
+            date_range['gte'] = date_start
+        if date_end:
+            date_range['lte'] = date_end
+        if date_range:
+            must_list.append({
+                'range': {
+                    Commodity.Field.commodityCompanyListedDate: date_range
+                }
+            })
+
+    # 查询条件
+    query = {
+        "bool": {
+            "must": must_list,
+            "should": should_list
+        }
+    }
+    logger.info(query)
+
+    # 导出字段
+    fields = [
+        Commodity.Field.commodityName,
+        Commodity.Field.commodityGPCPathList,
+        Commodity.Field.commodityManufacturer,
+        Commodity.Field.nameId,
+        Commodity.Field.commodityBrand,
+        Commodity.Field.commodityCode,
+        Commodity.Field.commodityCompanyListedDate,
+        Commodity.Field.commodityOriginCountry,
+    ]
+
+    # 排序条件
+    sort = list()
+    sort.append({
+        Commodity.Field.commodityCompanyListedDate: {
+            "order": "desc"
+        }
+    })
+
+    search_params = {
+        "from": (page_index - 1) * page_size,
+        "size": page_size,
+        "query": query,  # 查询条件
+        "_source": fields,
+        "sort": sort,  # 排序规则
+        "aggs": dict(),  # 目前搜索没有聚合条件
+        "track_total_hits": True,  # 返回的total使用真实total，否则超过1w时，结果返回的total是 大于等于(gte)10000
+        "track_scores": True,  # 是否无论如何也进行评分(有排序条件的时候，是不会计算评分的，_score为空)
+    }
+
+
+    es_data = Commodity.es_connector.search(search_params)
+
+    total = es_data["hits"]["total"]["value"]
+    hits = es_data["hits"]["hits"]
+    result_list = list()
+    for hit in hits:
+        result_list.append(hit['_source'])
+    
+    if result_list:
+        return 1, {}, {
+            'dataList': result_list,
+            'dataCount': len(result_list),
+            'dataTotal': total
+        }
+
+    return 0, Error.GET_DATA_FAIL, None
+
