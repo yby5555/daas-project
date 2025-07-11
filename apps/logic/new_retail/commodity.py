@@ -212,6 +212,7 @@ def logic_commodity_search(search_keyword, keyword_type, page_index, page_size, 
         return 1, {}, {
             'dataList': result_list,
             'dataCount': len(result_list),
+            'dataPage': page_index,
             'dataTotal': total
         }
 
