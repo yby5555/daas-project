@@ -59,6 +59,9 @@ class Commodity(Base):
             'key': StringField(),
             'value': StringField()
         }))
+        hasGPC = IntegerField()  # 是否有分类
+        hasImage = IntegerField()  # 是否有图片
+        import_update_time = StringField()
 
     """
     COL_NAME = 'commodity'
@@ -88,3 +91,6 @@ class Commodity(Base):
         commodityDepth = 'commodityDepth'  # 商品深度
         commodityWidth = 'commodityWidth'  # 商品宽度
         commodityList = 'commodityList'  # 商品信息列表
+        hasGPC = 'hasGPC'  # 是否有分类
+        hasImage = 'hasImage'  # 是否有图片
+        import_update_time = 'import_update_time'
