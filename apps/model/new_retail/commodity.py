@@ -79,6 +79,7 @@ class Commodity(Base):
         nameId = 'nameId'
         commodityBrand = 'commodityBrand'  # 商品品牌名称
         commodityGPCPathList = 'commodityGPCPathList'  # GPC分类路径
+        commodityProductClassification = 'commodityProductClassification'  # 商品分类
         commodityGBT7635PathList = 'commodityGBT7635PathList'  # GB/T7635分类路径
         commodityIndustrialPathList = 'commodityIndustrialPathList'  # 重点工业品分类路径
         commodityImageLink = 'commodityImageLink'  # 商品图片链接

@@ -175,6 +175,15 @@ def logic_commodity_search(search_keyword, keyword_type, query_field, page_index
                 }
             })
 
+    # 额外条件
+    must_list.append({
+        'range': {
+            Commodity.Field.commodityCompanyListedDate: {
+                'lte': datetime.now().strftime('%Y-%m-%d')
+            }
+        }
+    })
+
     # 查询条件
     query = {
         "bool": {
@@ -228,7 +237,17 @@ def logic_commodity_search(search_keyword, keyword_type, query_field, page_index
         result['commodityId'] = name_id_to_la_id(hit['_id'])
         if result.get(Commodity.Field.nameId):
             result[Commodity.Field.nameId] = name_id_to_la_id(result[Commodity.Field.nameId])
-        result_list.append(hit['_source'])
+        if result.get(Commodity.Field.commodityGPCPathList) and result.get(Commodity.Field.commodityProductClassification) is None:
+            prod_class = ''
+            for i in result[Commodity.Field.commodityGPCPathList]:
+                if prod_class:
+                    break
+                if i.get('GPCFourthClassName') and i.get('GPCFourthClassCode'):
+                    prod_class = f"{i['GPCFourthClassName']}({i['GPCFourthClassCode']})"
+            if prod_class:
+                result[Commodity.Field.commodityProductClassification] = prod_class
+        
+        result_list.append(result)
     
     if result_list:
         return 1, {}, {
@@ -282,6 +301,17 @@ def logic_commodity_details(commodity_id):
         if result.get(Commodity.Field.nameId):
             result['nameId'] = name_id_to_la_id(result.pop(Commodity.Field.nameId))
             req_info['nameId'] = result['nameId']
+
+        if result.get(Commodity.Field.commodityGPCPathList) and result.get(Commodity.Field.commodityProductClassification) is None:
+            prod_class = ''
+            for i in result[Commodity.Field.commodityGPCPathList]:
+                if prod_class:
+                    break
+                if i.get('GPCFourthClassName') and i.get('GPCFourthClassCode'):
+                    prod_class = f"{i['GPCFourthClassName']}({i['GPCFourthClassCode']})"
+            if prod_class:
+                result[Commodity.Field.commodityProductClassification] = prod_class
+
         return 1, {}, result, req_info
     else:
         return 0, Error.GET_DATA_FAIL, None, None
@@ -331,6 +361,16 @@ def logic_manufacturer_commodities(name_id, page_index, page_size):
         doc['commodityId'] = name_id_to_la_id(doc.pop(Commodity.Field._id))
         if doc.get(Commodity.Field.nameId):
             doc['nameId'] = name_id_to_la_id(doc.pop(Commodity.Field.nameId))
+
+        if doc.get(Commodity.Field.commodityGPCPathList) and doc.get(Commodity.Field.commodityProductClassification) is None:
+            prod_class = ''
+            for i in doc[Commodity.Field.commodityGPCPathList]:
+                if prod_class:
+                    break
+                if i.get('GPCFourthClassName') and i.get('GPCFourthClassCode'):
+                    prod_class = f"{i['GPCFourthClassName']}({i['GPCFourthClassCode']})"
+            if prod_class:
+                doc[Commodity.Field.commodityProductClassification] = prod_class
 
     if result:
         req_info = {'nameId': name_id_to_la_id(name_id)}
