@@ -23,15 +23,13 @@ from apps.utils.id_helper import la_id_to_name_id, name_id_to_la_id
 logger = logging.getLogger('default')
 
 
-def logic_commodity_search(search_keyword, keyword_type, page_index, page_size, query_field):
+def logic_commodity_search(search_keyword, keyword_type, query_field, page_index, page_size):
     """商品列表搜索
 
     Args:
-        search_keyword (str): _description_
-        keyword_type (str): _description_
+        query_field (dict): 查询字段
         page_index (int): _description_
         page_size (int): _description_
-        query_field (dict): _description_
     """
     # 验证查询参数
     try:
@@ -46,7 +44,7 @@ def logic_commodity_search(search_keyword, keyword_type, page_index, page_size, 
 
     must_list = []
     should_list = []
-    
+
     # 综合搜索
     if search_keyword:
         if keyword_type == 'commodityName':
@@ -83,6 +81,26 @@ def logic_commodity_search(search_keyword, keyword_type, page_index, page_size, 
                     }
                 }
             ])
+    
+    # 商品名称
+    if query_field.get(Commodity.Field.commodityName):
+        must_list.append({
+            'match_phrase': {
+                Commodity.Field.commodityName: {
+                    "query": query_field[Commodity.Field.commodityName],
+                    "slop": 5
+                }
+            }
+        })
+
+    
+    # 商品条码
+    if query_field.get(Commodity.Field.commodityCode):
+        must_list.append({
+            'match_phrase': {
+                Commodity.Field.commodityCode: query_field[Commodity.Field.commodityCode]
+            }
+        })
 
     # 商品分类多级查询
     if query_field.get(Commodity.Field.commodityGPCPathList):
@@ -181,12 +199,12 @@ def logic_commodity_search(search_keyword, keyword_type, page_index, page_size, 
     ]
 
     # 排序条件
-    sort = list()
-    sort.append({
-        Commodity.Field.commodityCompanyListedDate: {
-            "order": "desc"
-        }
-    })
+    sort = [
+        {Commodity.Field.hasImage: {"order": "desc"}},
+        {Commodity.Field.hasGPC: {"order": "desc"}},
+        {Commodity.Field.import_update_time: {"order": "desc"}},
+        {Commodity.Field.commodityCompanyListedDate: {"order": "desc"}}
+    ]
 
     search_params = {
         "from": (page_index - 1) * page_size,
@@ -208,6 +226,8 @@ def logic_commodity_search(search_keyword, keyword_type, page_index, page_size, 
     for hit in hits:
         result = hit['_source']
         result['commodityId'] = name_id_to_la_id(hit['_id'])
+        if result.get(Commodity.Field.nameId):
+            result[Commodity.Field.nameId] = name_id_to_la_id(result[Commodity.Field.nameId])
         result_list.append(hit['_source'])
     
     if result_list:

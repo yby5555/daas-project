@@ -37,6 +37,8 @@ def search():
     page_size = request.form.get('pageSize', default=10, type=int)
 
     query_field = {
+        Commodity.Field.commodityName: request.form.get('commodityName', default=''),
+        Commodity.Field.commodityCode: request.form.get('commodityCode', default=''),
         Commodity.Field.commodityGPCPathList: request.form.getlist('commodityGPCPathList'),
         Commodity.Field.commodityManufacturer: request.form.get('commodityManufacturer', default=""),
         Commodity.Field.commodityBrand: request.form.get('commodityBrand', default=""),
@@ -47,7 +49,7 @@ def search():
         )
     }
     
-    code, error, result = logic_commodity_search(search_keyword, keyword_type, page_index, page_size, query_field)
+    code, error, result = logic_commodity_search(search_keyword, keyword_type, query_field, page_index, page_size)
 
     if code != 1:
         return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
