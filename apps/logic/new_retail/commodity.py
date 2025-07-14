@@ -62,7 +62,7 @@ def logic_commodity_search(search_keyword, keyword_type, page_index, page_size, 
         elif keyword_type == 'commodityCode':
             # 商品条码
             must_list.append({
-                'term': {
+                'match_phrase': {
                     Commodity.Field.commodityCode: search_keyword
                 }
             })
@@ -78,7 +78,7 @@ def logic_commodity_search(search_keyword, keyword_type, page_index, page_size, 
                     }
                 },
                 {
-                    'term': {
+                    'match_phrase': {
                         Commodity.Field.commodityCode: search_keyword
                     }
                 }
@@ -176,6 +176,8 @@ def logic_commodity_search(search_keyword, keyword_type, page_index, page_size, 
         Commodity.Field.commodityCode,
         Commodity.Field.commodityCompanyListedDate,
         Commodity.Field.commodityOriginCountry,
+        Commodity.Field.commodityImage,
+        Commodity.Field.commodityImageLink,
     ]
 
     # 排序条件
