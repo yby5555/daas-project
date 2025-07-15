@@ -8,6 +8,8 @@ from functools import wraps
 from hashlib import md5
 from flask import request
 from werkzeug.exceptions import abort
+
+from apps.utils.common import parse_form_to_dict
 from ..configs import node_configs
 
 
@@ -42,7 +44,7 @@ def sign_auth(func):
         if request.method in ['GET', 'DELETE']:
             params = request.args.to_dict()
         else:
-            params = request.form.to_dict()
+            params = parse_form_to_dict(request.form)
         cal_sign = signature(params, node_configs['server.salt'])
         sign_timestamp = params.get('sign_timestamp')
         if not sign_timestamp or not sign_timestamp.isdigit():
