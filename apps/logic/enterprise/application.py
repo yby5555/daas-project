@@ -213,8 +213,8 @@ def process_app_soft_img_links(doc):
     if Application.Field.appSoftImageLinks in doc:
         appSoftImageLinks = doc.get('appSoftImageLinks', [])
         doc['appSoftImageLinks'] = [
-            format_tungee_image_with_https('https://tungee-static.oss-cn-shenzhen.aliyuncs.com', _)
-            for _ in appSoftImageLinks
+            format_tungee_image_with_https('https://tungee-static.oss-cn-shenzhen.aliyuncs.com', _.get('appSoftImage'))
+            for _ in appSoftImageLinks if _.get('appSoftImage')
         ]
 
 
