@@ -29,7 +29,7 @@ api = Blueprint('commodity', __name__, url_prefix='/commodity')
 @sign_auth
 def search():
     """
-    企业店铺明细
+    商品搜索
     """
     search_keyword = request.form.get('searchKeyword', default="")
     keyword_type = request.form.get('keywordType', default='unified')
@@ -40,6 +40,10 @@ def search():
         Commodity.Field.commodityName: request.form.get('commodityName', default=''),
         Commodity.Field.commodityCode: request.form.get('commodityCode', default=''),
         Commodity.Field.commodityGPCPathList: request.form.getlist('commodityGPCPathList'),
+        'GPCFirstClassCode': request.form.get('GPCFirstClassCode', default=''),
+        'GPCSecondClassCode': request.form.get('GPCSecondClassCode', default=''),
+        'GPCThirdClassCode': request.form.get('GPCThirdClassCode', default=''),
+        'GPCFourthClassCode': request.form.get('GPCFourthClassCode', default=''),
         Commodity.Field.commodityManufacturer: request.form.get('commodityManufacturer', default=""),
         Commodity.Field.commodityBrand: request.form.get('commodityBrand', default=""),
         Commodity.Field.commodityOriginCountry: request.form.get('commodityOriginCountry', default=""),

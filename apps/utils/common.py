@@ -242,3 +242,16 @@ def strQ2B(ustring):
             inside_code -= 65248
         r_string += chr(inside_code)
     return r_string
+
+
+def parse_form_to_dict(form):
+    """
+    通用解析 request.form，把多值字段转为 list，单值字段转为 str
+    """
+    result = {}
+    for key, values in form.lists():
+        if len(values) > 1:
+            result[key] = values
+        else:
+            result[key] = values[0]
+    return result
