@@ -188,7 +188,10 @@ def logic_get_application_search_command(params: dict):
     # appClass query
     if 'appClass' in params:
         appClass = params.get('appClass')
-        cmds.append({"match_phrase": {Application.Field.appClass: {"query": appClass}}})
+        should_list = [{'match_phrase': {"%s.%s" % (Application.Field.appClass, _): appClass}}
+                       for _ in ['firstClass', 'secondClass']]
+        should_query = {'bool': {'should': should_list, 'minimum_should_match': 1}}
+        cmds.append(should_query)
 
     query = {
         'track_total_hits': True,
@@ -205,6 +208,7 @@ def process_app_icon(doc):
         icon = format_tungee_image_with_https('https://tungee-static.oss-cn-shenzhen.aliyuncs.com', icon)
         doc[Application.Field.appIcon] = icon
 
+
 def process_app_soft_img_links(doc):
     if Application.Field.appSoftImageLinks in doc:
         appSoftImageLinks = doc.get('appSoftImageLinks', [])
@@ -212,6 +216,7 @@ def process_app_soft_img_links(doc):
             format_tungee_image_with_https('https://tungee-static.oss-cn-shenzhen.aliyuncs.com', _)
             for _ in appSoftImageLinks
         ]
+
 
 def logic_search_application(params):
     query = logic_get_application_search_command(params)
