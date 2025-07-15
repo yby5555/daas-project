@@ -22,6 +22,8 @@ from apps.utils.id_helper import la_id_to_name_id, name_id_to_la_id
 
 logger = logging.getLogger('default')
 
+TUNGEE_STATIC_URL = "https://tungee-static.oss-cn-shenzhen.aliyuncs.com/"
+
 
 def logic_commodity_search(search_keyword, keyword_type, query_field, page_index, page_size):
     """商品列表搜索
@@ -103,8 +105,8 @@ def logic_commodity_search(search_keyword, keyword_type, query_field, page_index
         })
 
     # 商品分类多级查询
+    nested_must_list = []
     if query_field.get(Commodity.Field.commodityGPCPathList):
-        nested_must_list = []
         for key, value in zip(
             [
                 'GPCFirstClassName',
@@ -118,6 +120,18 @@ def logic_commodity_search(search_keyword, keyword_type, query_field, page_index
                 'term': {F'commodityGPCPathList.{key}': value}
             })
 
+    for code_field in [
+        'GPCFirstClassCode',
+        'GPCSecondClassCode',
+        'GPCThirdClassCode',
+        'GPCFourthClassCode'
+    ]:
+        if query_field.get(code_field):
+            nested_must_list.append({
+                'term': {F'commodityGPCPathList.{code_field}': query_field[code_field]}
+            })
+    
+    if nested_must_list:
         must_list.append({
             'nested': {
                 'path': 'commodityGPCPathList',
@@ -205,6 +219,7 @@ def logic_commodity_search(search_keyword, keyword_type, query_field, page_index
         Commodity.Field.commodityOriginCountry,
         Commodity.Field.commodityImage,
         Commodity.Field.commodityImageLink,
+        Commodity.Field.commodityProductClassification,
     ]
 
     # 排序条件
@@ -246,6 +261,8 @@ def logic_commodity_search(search_keyword, keyword_type, query_field, page_index
                     prod_class = f"{i['GPCFourthClassName']}({i['GPCFourthClassCode']})"
             if prod_class:
                 result[Commodity.Field.commodityProductClassification] = prod_class
+        if result.get(Commodity.Field.commodityImage):
+            result[Commodity.Field.commodityImage] = TUNGEE_STATIC_URL + result[Commodity.Field.commodityImage]
         
         result_list.append(result)
     
@@ -282,6 +299,7 @@ def logic_commodity_details(commodity_id):
         Commodity.Field.commodityGPCPathList,  # GPC分类路径
         Commodity.Field.commodityGBT7635PathList,  # GB/T7635分类路径
         Commodity.Field.commodityIndustrialPathList,  # 重点工业品分类路径
+        Commodity.Field.commodityProductClassification,  # 重点工业品分类路径
         Commodity.Field.commodityImage,  # 商品图片oss链接
         Commodity.Field.commodityCompanyListedDate,  # 上架日期
         Commodity.Field.commodityOriginCountry,  # 原产地
@@ -311,6 +329,9 @@ def logic_commodity_details(commodity_id):
                     prod_class = f"{i['GPCFourthClassName']}({i['GPCFourthClassCode']})"
             if prod_class:
                 result[Commodity.Field.commodityProductClassification] = prod_class
+
+        if result.get(Commodity.Field.commodityImage):
+            result[Commodity.Field.commodityImage] = TUNGEE_STATIC_URL + result[Commodity.Field.commodityImage]
 
         return 1, {}, result, req_info
     else:
@@ -343,6 +364,7 @@ def logic_manufacturer_commodities(name_id, page_index, page_size):
         Commodity.Field._id,
         Commodity.Field.commodityName,
         Commodity.Field.commodityGPCPathList,
+        Commodity.Field.commodityProductClassification,
         Commodity.Field.commodityBrand,
         Commodity.Field.commodityCode,
         Commodity.Field.commodityCompanyListedDate,
@@ -371,6 +393,13 @@ def logic_manufacturer_commodities(name_id, page_index, page_size):
                     prod_class = f"{i['GPCFourthClassName']}({i['GPCFourthClassCode']})"
             if prod_class:
                 doc[Commodity.Field.commodityProductClassification] = prod_class
+
+        if doc.get(Commodity.Field.commodityImage):
+            doc[Commodity.Field.commodityImage] = TUNGEE_STATIC_URL + doc[Commodity.Field.commodityImage]
+
+        if doc.get(Commodity.Field.commodityCompanyListedDate, '') > datetime.now().strftime('%Y-%m-%d'):
+            doc[Commodity.Field.commodityCompanyListedDate] = '--'
+        
 
     if result:
         req_info = {'nameId': name_id_to_la_id(name_id)}
