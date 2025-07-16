@@ -121,8 +121,15 @@ def logic_get_application_detail(app_id):
 def process_keyword_query_cmd(cmds: list, keyword: str, keyword_type: str):
     if keyword_type == 'unified':
         kw_cmd = list()
-        for field in [Application.Field.appName, Application.Field.appDesc]:
-            kw_cmd.append({"match_phrase": {field: {"query": keyword}}})
+        kw_cmd.append({"match_phrase": {Application.Field.appDesc: {"query": keyword}}})
+        kw_cmd.append({
+            'match_phrase': {
+                'appName.short': {
+                    'query': keyword,
+                    'boost': 11
+                }
+            }
+        })
         keyword_query = {
             'bool': {'should': kw_cmd, 'minimum_should_match': 1}
         }
