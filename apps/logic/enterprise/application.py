@@ -43,18 +43,25 @@ def logic_get_application_by_name_id(name_id):
     ]
     name_id = la_id_to_name_id(name_id)
     query = {Application.Field.nameId: name_id}
-    cursor = Application.s_col.find(query, fields).limit(100)
+    cursor = Application.s_col.find(query, fields).sort(
+        [(Application.Field.appUpgradeTime, -1), (Application.Field.appRate, -1)]
+    )
     total = Application.s_col.count_documents(query)
-    rtn_data = list()
+    rtn_data_dict = dict()
     for doc in cursor:
+        if rtn_data_dict.get(doc[Application.Field.appName]):
+            continue
         doc['nameId'] = name_id_to_la_id(doc['nameId'])
         doc['_id'] = name_id_to_la_id(doc['_id'])
         process_app_soft_img_links(doc)
         process_app_icon(doc)
         process_app_rate(doc)
-        rtn_data.append(doc)
+        rtn_data_dict[doc[Application.Field.appName]] = doc
+    rtn_data = list(rtn_data_dict.values())
+    if len(rtn_data) <= 100:
+        total = len(rtn_data)
     data = {
-        'dataList': rtn_data,
+        'dataList': rtn_data[:100],
         'dataCount': len(rtn_data),
         'dataTotal': total
     }
