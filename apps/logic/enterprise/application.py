@@ -149,7 +149,7 @@ def logic_get_search_sort_command(params: dict):
         {'appSourceScore': {'order': 'asc'}}
     ]
     if params.get("searchKeyword"):
-        _sort.append({"_score": {"order": "desc"}})
+        _sort.insert(0, {"_score": {"order": "desc"}})
 
     return _sort
 
