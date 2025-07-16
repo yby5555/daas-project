@@ -43,7 +43,8 @@ def logic_get_application_by_name_id(name_id):
     ]
     name_id = la_id_to_name_id(name_id)
     query = {Application.Field.nameId: name_id}
-    cursor = Application.s_col.find(query, fields)
+    cursor = Application.s_col.find(query, fields).limit(100)
+    total = Application.s_col.count_documents(query)
     rtn_data = list()
     for doc in cursor:
         doc['nameId'] = name_id_to_la_id(doc['nameId'])
@@ -52,8 +53,13 @@ def logic_get_application_by_name_id(name_id):
         process_app_icon(doc)
         process_app_rate(doc)
         rtn_data.append(doc)
+    data = {
+        'dataList': rtn_data,
+        'dataCount': len(rtn_data),
+        'dataTotal': total
+    }
     if rtn_data:
-        return 1, None, rtn_data
+        return 1, None, data
 
     return 0, Error.GET_DATA_FAIL, None
 
