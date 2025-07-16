@@ -40,6 +40,7 @@ def logic_get_application_by_name_id(name_id):
         Application.Field.foundTime,
         Application.Field.legalRepresentative,
         Application.Field.socialCreditCode,
+        Application.Field.appIcon,
     ]
     name_id = la_id_to_name_id(name_id)
     query = {Application.Field.nameId: name_id}
