@@ -240,8 +240,28 @@ def process_app_soft_img_links(doc):
         ]
 
 
+def tmp_process_rtn_data(total, docs):
+    """
+    根据appName去重并返回前100条，对total值进行特殊处理
+    """
+    rtn_data_dict = {}
+    for doc in docs:
+        if doc[Application.Field.appName] in rtn_data_dict:
+            continue
+        rtn_data_dict[doc[Application.Field.appName]] = doc
+    rtn_data = list(rtn_data_dict.values())
+    if len(rtn_data) < 100:
+        total = len(rtn_data)
+    return total, rtn_data[:100]
+
+
 def logic_search_application(params):
     query = logic_get_application_search_command(params)
+
+    # todo 临时策略 - 数据还没有对多个app进行融合，需要先获取前500条数据对appName进行去重后返回
+    query['from'] = 0
+    query['size'] = 500
+
     fields = [
         Application.Field.appName,
         Application.Field.appIcon,
@@ -273,6 +293,10 @@ def logic_search_application(params):
         _tmp_dict.update({'_id': _id, 'nameId': name_id})
         process_app_icon(_tmp_dict)
         rtn_data.append(_tmp_dict)
+
+    # todo 处理临时策略
+    total, rtn_data = tmp_process_rtn_data(total, rtn_data)
+
     if rtn_data:
         return 1, None, {
             'dataList': rtn_data,
