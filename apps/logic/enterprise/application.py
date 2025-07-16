@@ -133,6 +133,20 @@ def process_keyword_query_cmd(cmds: list, keyword: str, keyword_type: str):
         return
 
 
+def logic_get_search_sort_command(params: dict):
+    """
+    没有关键字 有图片优先, 再按appSourceScore进行排序
+    """
+    _sort = [
+        {'hasAppSoftImageLinks': {'order': 'desc'}},
+        {'appSourceScore': {'order': 'asc'}}
+    ]
+    if params.get("searchKeyword"):
+        _sort.append({"_score": {"order": "desc"}})
+
+    return _sort
+
+
 def logic_get_application_search_command(params: dict):
     page = int(params.get("pageIndex", 1))
     page_size = int(params.get("pageSize", 10))
@@ -197,7 +211,8 @@ def logic_get_application_search_command(params: dict):
         'track_total_hits': True,
         'query': {'bool': {'must': cmds}},
         'from': _from,
-        'size': size
+        'size': size,
+        'sort': logic_get_search_sort_command(params)
     }
     return query
 
