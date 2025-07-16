@@ -64,6 +64,7 @@ def get_application_data_by_id(app_id, fields):
         doc[Application.Field.nameId] = name_id_to_la_id(doc[Application.Field.nameId])
         process_app_icon(doc)
         process_app_soft_img_links(doc)
+        process_app_rate(doc)
         return 1, None, doc
     return 0, Error.GET_DATA_FAIL, None
 
@@ -123,10 +124,26 @@ def process_keyword_query_cmd(cmds: list, keyword: str, keyword_type: str):
         kw_cmd = list()
         kw_cmd.append({"match_phrase": {Application.Field.appDesc: {"query": keyword}}})
         kw_cmd.append({
+            'term': {
+                'appName.keyword': {
+                    'value': keyword,
+                    'boost': 1000
+                }
+            }
+        })
+        kw_cmd.append({
             'match_phrase': {
                 'appName.short': {
                     'query': keyword,
-                    'boost': 11
+                    'boost': 100
+                }
+            }
+        })
+        kw_cmd.append({
+            'match': {
+                'appName.short': {
+                    'query': keyword,
+                    'boost': 1
                 }
             }
         })
@@ -145,8 +162,10 @@ def logic_get_search_sort_command(params: dict):
     没有关键字 有图片优先, 再按appSourceScore进行排序
     """
     _sort = [
+        {Application.Field.appUpgradeTime: {'order': 'desc', 'missing': '_last'}},
         {'hasAppSoftImageLinks': {'order': 'desc'}},
-        {'appSourceScore': {'order': 'asc'}}
+        {'appSourceScore': {'order': 'asc'}},
+        {Application.Field.appRate: {'order': 'desc', 'missing': '_last'}},
     ]
     if params.get("searchKeyword"):
         _sort.insert(0, {"_score": {"order": "desc"}})
@@ -240,6 +259,17 @@ def process_app_soft_img_links(doc):
         ]
 
 
+def process_app_rate(doc):
+    """
+    对app评分进行处理 对评分进行 *5 超过5分则显示5分
+    """
+    app_rate = doc.get(Application.Field.appRate)
+    if app_rate and isinstance(app_rate, (int, float)):
+        app_rate *= 5
+        app_rate = app_rate if app_rate <= 5 else 5
+        doc[Application.Field.appRate] = round(app_rate, 1)
+
+
 def tmp_process_rtn_data(total, docs):
     """
     根据appName去重并返回前100条，对total值进行特殊处理
@@ -292,6 +322,7 @@ def logic_search_application(params):
         }
         _tmp_dict.update({'_id': _id, 'nameId': name_id})
         process_app_icon(_tmp_dict)
+        process_app_rate(_tmp_dict)
         rtn_data.append(_tmp_dict)
 
     # todo 处理临时策略
