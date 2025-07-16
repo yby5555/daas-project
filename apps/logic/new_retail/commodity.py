@@ -375,6 +375,7 @@ def logic_manufacturer_commodities(name_id, page_index, page_size):
     ]
 
     sort = [
+        (Commodity.Field.hasImage, -1),
         (Commodity.Field.commodityCompanyListedDate, -1)
     ]
     
