@@ -48,6 +48,9 @@ def logic_get_application_by_name_id(name_id):
     for doc in cursor:
         doc['nameId'] = name_id_to_la_id(doc['nameId'])
         doc['_id'] = name_id_to_la_id(doc['_id'])
+        process_app_soft_img_links(doc)
+        process_app_icon(doc)
+        process_app_rate(doc)
         rtn_data.append(doc)
     if rtn_data:
         return 1, None, rtn_data
