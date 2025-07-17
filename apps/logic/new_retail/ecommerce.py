@@ -17,7 +17,7 @@ from apps.api_internal import Error
 from apps.model.industrial_merchants.daas_enterprise import DaasEnterprise
 from apps.third_party.langchao import langchao_api
 from apps.utils.common import strQ2B
-from apps.utils.id_helper import name_id_to_la_id
+from apps.utils.id_helper import la_id_to_name_id, name_id_to_la_id
 
 
 logger = logging.getLogger('default')
@@ -98,6 +98,14 @@ def logic_get_enterprise_store_details(keyword, keyword_type, stats_month):
     except:
         return 0, Error.PARAMS_ERROR, None, None
     
+    # nameId转换
+    try:
+        if keyword_type == 'nameId':
+            keyword = la_id_to_name_id(keyword)
+            keyword_type = DaasEnterprise.Field._id
+    except:
+        return 0, Error.PARAMS_ERROR, None
+
     # 名称中文括号转换成英文括号
     if keyword_type == 'name':
         keyword = strQ2B(keyword)
@@ -192,6 +200,14 @@ def logic_get_enterprise_monthly_sales(keyword, keyword_type, stats_month):
     except:
         return 0, Error.PARAMS_ERROR, None, None
     
+    # nameId转换
+    try:
+        if keyword_type == 'nameId':
+            keyword = la_id_to_name_id(keyword)
+            keyword_type = DaasEnterprise.Field._id
+    except:
+        return 0, Error.PARAMS_ERROR, None
+
     # 名称中文括号转换成英文括号
     if keyword_type == 'name':
         keyword = strQ2B(keyword)
@@ -271,6 +287,14 @@ def logic_get_enterprise_cumulative_sales(keyword, keyword_type, stats_month):
     except:
         return 0, Error.PARAMS_ERROR, None, None
     
+    # nameId转换
+    try:
+        if keyword_type == 'nameId':
+            keyword = la_id_to_name_id(keyword)
+            keyword_type = DaasEnterprise.Field._id
+    except:
+        return 0, Error.PARAMS_ERROR, None
+
     # 名称中文括号转换成英文括号
     if keyword_type == 'name':
         keyword = strQ2B(keyword)
