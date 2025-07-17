@@ -92,6 +92,17 @@ def logic_get_enterprise_store_details(keyword, keyword_type, stats_month):
     # 参数校验
     if not keyword:
         return 0, Error.PARAMS_ERROR, None, None
+    
+    # 验证查询参数
+    try:
+        assert keyword_type in [
+            'name',
+            'nameId',
+            'socialCreditCode',
+            'regNumber',
+        ]
+    except AssertionError:
+        return 0, Error.PARAMS_ERROR, None
 
     try:
         stats_month = datetime.strptime(stats_month, '%Y%m').strftime('%Y-%m-%d')
@@ -195,6 +206,17 @@ def logic_get_enterprise_monthly_sales(keyword, keyword_type, stats_month):
     if not keyword:
         return 0, Error.PARAMS_ERROR, None, None
 
+    # 验证查询参数
+    try:
+        assert keyword_type in [
+            'name',
+            'nameId',
+            'socialCreditCode',
+            'regNumber',
+        ]
+    except AssertionError:
+        return 0, Error.PARAMS_ERROR, None
+
     try:
         stats_month = datetime.strptime(stats_month, '%Y%m').strftime('%Y-%m-%d')
     except:
@@ -281,6 +303,17 @@ def logic_get_enterprise_cumulative_sales(keyword, keyword_type, stats_month):
     # 参数校验
     if not keyword:
         return 0, Error.PARAMS_ERROR, None, None
+    
+    # 验证查询参数
+    try:
+        assert keyword_type in [
+            'name',
+            'nameId',
+            'socialCreditCode',
+            'regNumber',
+        ]
+    except AssertionError:
+        return 0, Error.PARAMS_ERROR, None
     
     try:
         stats_month = datetime.strptime(stats_month, '%Y%m').strftime('%Y-%m-%d')
