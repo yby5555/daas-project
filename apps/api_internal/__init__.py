@@ -46,3 +46,6 @@ api.register_blueprint(enterprise_api)
 
 from .new_retail import new_retail_api
 api.register_blueprint(new_retail_api)
+
+from .website import website_api
+api.register_blueprint(website_api)
