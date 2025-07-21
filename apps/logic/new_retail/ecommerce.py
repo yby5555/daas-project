@@ -17,7 +17,7 @@ from apps.api_internal import Error
 from apps.model.industrial_merchants.daas_enterprise import DaasEnterprise
 from apps.third_party.langchao import langchao_api
 from apps.utils.common import strQ2B
-from apps.utils.id_helper import name_id_to_la_id
+from apps.utils.id_helper import la_id_to_name_id, name_id_to_la_id
 
 
 logger = logging.getLogger('default')
@@ -92,12 +92,31 @@ def logic_get_enterprise_store_details(keyword, keyword_type, stats_month):
     # 参数校验
     if not keyword:
         return 0, Error.PARAMS_ERROR, None, None
+    
+    # 验证查询参数
+    try:
+        assert keyword_type in [
+            'name',
+            'nameId',
+            'socialCreditCode',
+            'regNumber',
+        ]
+    except AssertionError:
+        return 0, Error.PARAMS_ERROR, None, None
 
     try:
         stats_month = datetime.strptime(stats_month, '%Y%m').strftime('%Y-%m-%d')
     except:
         return 0, Error.PARAMS_ERROR, None, None
     
+    # nameId转换
+    try:
+        if keyword_type == 'nameId':
+            keyword = la_id_to_name_id(keyword)
+            keyword_type = DaasEnterprise.Field._id
+    except:
+        return 0, Error.PARAMS_ERROR, None, None
+
     # 名称中文括号转换成英文括号
     if keyword_type == 'name':
         keyword = strQ2B(keyword)
@@ -170,7 +189,7 @@ def logic_get_enterprise_store_details(keyword, keyword_type, stats_month):
                 DaasEnterprise.Field.regNumber,
             ]
         }
-        return 1, None, result, req_info
+        return 1, {}, result, req_info
     else:
         return 0, Error.GET_DATA_FAIL, None, None
     
@@ -187,11 +206,30 @@ def logic_get_enterprise_monthly_sales(keyword, keyword_type, stats_month):
     if not keyword:
         return 0, Error.PARAMS_ERROR, None, None
 
+    # 验证查询参数
+    try:
+        assert keyword_type in [
+            'name',
+            'nameId',
+            'socialCreditCode',
+            'regNumber',
+        ]
+    except AssertionError:
+        return 0, Error.PARAMS_ERROR, None, None
+
     try:
         stats_month = datetime.strptime(stats_month, '%Y%m').strftime('%Y-%m-%d')
     except:
         return 0, Error.PARAMS_ERROR, None, None
     
+    # nameId转换
+    try:
+        if keyword_type == 'nameId':
+            keyword = la_id_to_name_id(keyword)
+            keyword_type = DaasEnterprise.Field._id
+    except:
+        return 0, Error.PARAMS_ERROR, None, None
+
     # 名称中文括号转换成英文括号
     if keyword_type == 'name':
         keyword = strQ2B(keyword)
@@ -249,7 +287,7 @@ def logic_get_enterprise_monthly_sales(keyword, keyword_type, stats_month):
 
     if result:
         req_info = {**enterprise_doc}
-        return 1, None, result, req_info
+        return 1, {}, result, req_info
     else:
         return 0, Error.GET_DATA_FAIL, None, None
     
@@ -266,11 +304,30 @@ def logic_get_enterprise_cumulative_sales(keyword, keyword_type, stats_month):
     if not keyword:
         return 0, Error.PARAMS_ERROR, None, None
     
+    # 验证查询参数
+    try:
+        assert keyword_type in [
+            'name',
+            'nameId',
+            'socialCreditCode',
+            'regNumber',
+        ]
+    except AssertionError:
+        return 0, Error.PARAMS_ERROR, None, None
+    
     try:
         stats_month = datetime.strptime(stats_month, '%Y%m').strftime('%Y-%m-%d')
     except:
         return 0, Error.PARAMS_ERROR, None, None
     
+    # nameId转换
+    try:
+        if keyword_type == 'nameId':
+            keyword = la_id_to_name_id(keyword)
+            keyword_type = DaasEnterprise.Field._id
+    except:
+        return 0, Error.PARAMS_ERROR, None, None
+
     # 名称中文括号转换成英文括号
     if keyword_type == 'name':
         keyword = strQ2B(keyword)
@@ -331,7 +388,7 @@ def logic_get_enterprise_cumulative_sales(keyword, keyword_type, stats_month):
 
     if result:
         req_info = {**enterprise_doc}
-        return 1, None, result, req_info
+        return 1, {}, result, req_info
     else:
         return 0, Error.GET_DATA_FAIL, None, None
 
@@ -381,7 +438,7 @@ def logic_get_store_basic_info(platform, shop_id, stats_month):
         result[key] = value
 
     if result:
-        return 1, None, result, req_info
+        return 1, {}, result, req_info
     else:
         return 0, Error.GET_DATA_FAIL, None, None
 
@@ -441,7 +498,7 @@ def logic_get_store_monthly_sales(platform, shop_id, stats_month):
     result.pop('platformId', None)
 
     if result:
-        return 1, None, result, req_info
+        return 1, {}, result, req_info
     else:
         return 0, Error.GET_DATA_FAIL, None, None
 
@@ -501,7 +558,7 @@ def logic_get_store_cumulative_sales(platform, shop_id, stats_month):
     result.pop('platformId', None)
 
     if result:
-        return 1, None, result, req_info
+        return 1, {}, result, req_info
     else:
         return 0, Error.GET_DATA_FAIL, None, None
 
@@ -555,7 +612,7 @@ def logic_get_ecommerce_store_reviews(platform, shop_id, stats_month):
     result.pop('platformId', None)
 
     if result:
-        return 1, None, result, req_info
+        return 1, {}, result, req_info
     else:
         return 0, Error.GET_DATA_FAIL, None, None
 
@@ -625,7 +682,7 @@ def logic_get_store_top50_items(platform, shop_id, stats_month):
     result.pop('shopAreaCode', None)
 
     if result:
-        return 1, None, result, req_info
+        return 1, {}, result, req_info
     else:
         return 0, Error.GET_DATA_FAIL, None, None
 
@@ -694,6 +751,6 @@ def logic_get_store_sales_brand(platform, shop_id, stats_month):
     result.pop('shopAreaCode', None)
 
     if result:
-        return 1, None, result, req_info
+        return 1, {}, result, req_info
     else:
         return 0, Error.GET_DATA_FAIL, None, None
