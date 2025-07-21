@@ -80,7 +80,7 @@ class LangChaoClient:
                 self.url,
                 json=request_data,
                 headers=headers,
-                timeout=10,
+                timeout=60,
             )
             response_data = response.json()
 
