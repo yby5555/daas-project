@@ -33,7 +33,7 @@ api = Blueprint('ip-api', __name__, url_prefix='/site')
 
 @api.route('/cname', methods=['GET'])
 @sign_auth
-@limiter.limit('50/second')
+@limiter.limit('10/second')
 def get_website_cname():
     """
     ## cname信息
@@ -98,7 +98,7 @@ def get_website_detail():
 
 @api.route('/search', methods=["POST"])
 @sign_auth
-@limiter.limit('20/second')
+@limiter.limit('10/second')
 def get_website_search_list():
     """
     ## 网站搜索

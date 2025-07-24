@@ -30,7 +30,7 @@ api = Blueprint('ip-api', __name__, url_prefix='/ip')
 
 @api.route("/info", methods=["GET"])
 @sign_auth
-@limiter.limit('50/second')
+@limiter.limit('10/second')
 def get_website_ip_info():
     """
     ## IP信息详情
@@ -59,7 +59,7 @@ def get_website_ip_info():
 
 @api.route('/distribution', methods=["GET"])
 @sign_auth
-@limiter.limit('50/second')
+@limiter.limit('10/second')
 def get_website_ip_distribution():
     """
     ## IP分布信息
