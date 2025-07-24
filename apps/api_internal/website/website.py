@@ -26,7 +26,7 @@ from apps.logic.website.website_detail import (
     logic_search_website
 )
 
-api = Blueprint('ip-api', __name__, url_prefix='/site')
+api = Blueprint('website-api', __name__, url_prefix='/site')
 
 
 # full_url_prefix: /internal_api/daas/website/site
