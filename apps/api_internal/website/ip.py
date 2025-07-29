@@ -16,6 +16,7 @@ from http import HTTPStatus
 
 from flask import Blueprint, request
 
+from apps.api_internal import Error
 from apps.extensions.flask import jsonify
 from apps.logic.api_limit import limiter
 
@@ -49,8 +50,15 @@ def get_website_ip_info():
     ip_region = params.get("ipRegion")
     ip_cloud_service_label = params.get("ipCloudServiceLabel")
     ip_cloud_service_type = params.get("ipCloudServiceType")
+    page_index = params.get("pageIndex", "0")
+    page_size = params.get("pageSize", "10")
+    try:
+        page_index = int(page_index)
+        page_size = int(page_size)
+    except:
+        return jsonify(stat=0, **Error.PARAMS_ERROR), HTTPStatus.BAD_REQUEST
     code, error, result = logic_get_website_ip_list(_id, ip_region_type, ip_region, ip_cloud_service_label,
-                                                    ip_cloud_service_type)
+                                                    ip_cloud_service_type, page_index, page_size)
 
     if code != 1:
         return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
