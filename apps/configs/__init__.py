@@ -68,9 +68,10 @@ def deep_update_dict(original, update, decryptor: ClusterConfigDecryptor):
     :return: 更新后的字典
     """
     for key, value in update.items():
-        if (key in original and isinstance(original[key], dict)
-                and isinstance(value, dict)):
-            deep_update_dict(original[key], value, decryptor)
+        if isinstance(value, dict):
+            if (key in original and isinstance(original[key], dict)
+                    and isinstance(value, dict)):
+                deep_update_dict(original[key], value, decryptor)
         else:
             original[key] = decryptor.decrypt(value)
             print(f'成功加载 kms 配置: {key}')
