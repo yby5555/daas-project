@@ -27,6 +27,7 @@ class Office(Base):
         * `value` (str)
     * `officeSourceType` (str) - 地址来源
     * `officeSettleType` (str) - 入驻方式-工商注册入驻/办公地址入驻
+    * `officeSettleTypeOrder` (int) - 入驻方式排序-工商注册入驻/办公地址入驻
     * `estateId` (str) - 楼盘id
     * `estateName` (str) - 楼盘名
     """
@@ -39,5 +40,6 @@ class Office(Base):
         officeAddress = 'officeAddress'
         officeSourceType = 'officeSourceType'
         officeSettleType = 'officeSettleType'
+        officeSettleTypeOrder = 'officeSettleTypeOrder'
         estateId = 'estateId'
         estateName = 'estateName'
