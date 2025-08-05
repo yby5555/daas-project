@@ -39,7 +39,7 @@ def common_office_handle(docs):
     return new_docs
 
 
-def common_office_search(model, search_query, page_index, page_size, fields):
+def common_office_search(model, search_query, page_index, page_size, fields, sort_query=None):
 
     """
     楼盘通用搜索
@@ -49,12 +49,15 @@ def common_office_search(model, search_query, page_index, page_size, fields):
         page_index:
         page_size:
         fields:
+        sort_query:
 
     Returns:
     """
 
     skip = (page_index - 1) * page_size
     cursor = model.s_col.find(search_query, fields)
+    if sort_query:
+        cursor = cursor.sort(sort_query)
     total = model.s_col.count_documents(search_query)
     result_list = list(cursor.skip(skip).limit(page_size))
     return total, result_list
@@ -147,7 +150,12 @@ def logic_office_search(keyword, keyword_type, address, page_index, page_size):
         Office.Field.estateName,
     ]
 
-    total, result_list = common_office_search(Office, search_query, page_index, page_size, fields)
+    # 排序方式
+    sort_query = [
+        (Office.Field.officeSettleTypeOrder, 1),
+    ]
+
+    total, result_list = common_office_search(Office, search_query, page_index, page_size, fields, sort_query=sort_query)
     result_list = common_office_handle(result_list)
     if result_list:
         req_info = {'nameId': name_id_to_la_id(name_id)}
