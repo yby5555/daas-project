@@ -25,3 +25,6 @@ industrial_merchants_api.register_blueprint(enterprise_portrait.api)
 
 from . import potential_relocation
 industrial_merchants_api.register_blueprint(potential_relocation.api)
+
+from . import research_report
+industrial_merchants_api.register_blueprint(research_report.api)
