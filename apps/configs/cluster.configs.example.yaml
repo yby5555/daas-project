@@ -22,3 +22,8 @@ redis.database: 1
 celery.default_celery_broker_url: 'amqp://myuser:mypassword@localhost:5672/myvhost'
 
 limit.storage_uri: ''
+
+kms:
+  host: ''
+  app_id: ''
+  group_id: ''
