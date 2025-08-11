@@ -12,6 +12,7 @@
 """
 
 import logging
+from dataclasses import fields
 from datetime import datetime
 import re
 
@@ -160,11 +161,11 @@ def logic_research_report_search(query_field, page_index, page_size):
         ResearchReport.Field.rpName,
         ResearchReport.Field.rpCover,
         ResearchReport.Field.rpOrgName,
+        ResearchReport.Field.rpOrgShortName,
+        ResearchReport.Field.nameId,
         ResearchReport.Field.rpPublishDate,
         ResearchReport.Field.rpCalIndustryList,
         ResearchReport.Field.rpType,
-        ResearchReport.Field.rpContent,
-        ResearchReport.Field.rpPdf,
     ]
 
     # 排序条件
@@ -195,8 +196,8 @@ def logic_research_report_search(query_field, page_index, page_size):
         result['reportId'] = name_id_to_la_id(hit['_id'])
         if result.get(ResearchReport.Field.nameId):
             result[ResearchReport.Field.nameId] = name_id_to_la_id(result[ResearchReport.Field.nameId])
-        if result.get(ResearchReport.Field.rpPdf):
-            result[ResearchReport.Field.rpPdf] = TUNGEE_STATIC_URL + result[ResearchReport.Field.rpPdf]
+        if result.get(ResearchReport.Field.rpCover):
+            result[ResearchReport.Field.rpCover] = TUNGEE_STATIC_URL + result[ResearchReport.Field.rpCover]
 
         result_list.append(result)
     
@@ -209,3 +210,44 @@ def logic_research_report_search(query_field, page_index, page_size):
         }
 
     return 0, Error.GET_DATA_FAIL, None
+
+
+def logic_research_report_details(report_id):
+    """
+    研报详情页
+    Args:
+        report_id:
+
+    Returns:
+
+    """
+    try:
+        report_id = la_id_to_name_id(report_id)
+    except:
+        return 0, Error.GET_DATA_FAIL, None, None
+
+    details_fields = [
+        ResearchReport.Field.rpName,
+        ResearchReport.Field.rpOrgName,
+        ResearchReport.Field.rpOrgShortName,
+        ResearchReport.Field.nameId,
+        ResearchReport.Field.rpPublishDate,
+        ResearchReport.Field.rpCalIndustryList,
+        ResearchReport.Field.rpType,
+        ResearchReport.Field.rpUrl,
+        ResearchReport.Field.rpPdf,
+    ]
+    es_data = ResearchReport.es_connector.get(report_id, details_fields)
+
+    if es_data:
+        result = es_data['_source']
+        req_info = {}
+        if result.get(ResearchReport.Field.nameId):
+            result['nameId'] = name_id_to_la_id(result.pop(ResearchReport.Field.nameId))
+            req_info['nameId'] = result['nameId']
+        if result.get(ResearchReport.Field.rpPdf):
+            result[ResearchReport.Field.rpPdf] = TUNGEE_STATIC_URL + result[ResearchReport.Field.rpPdf]
+
+        return 1, {}, result, req_info
+    else:
+        return 0, Error.GET_DATA_FAIL, None, None

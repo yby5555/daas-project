@@ -2,7 +2,7 @@ from http import HTTPStatus
 from flask import Blueprint, request
 
 from apps.logic.api_limit import limiter
-from apps.logic.industrial_merchants.research_report import logic_research_report_search
+from apps.logic.industrial_merchants.research_report import logic_research_report_search, logic_research_report_details
 from apps.logic.permission import sign_auth
 from apps.extensions.flask import jsonify
 
@@ -36,3 +36,20 @@ def research_report_search():
     if code != 1:
         return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
     return jsonify(stat=1, data=result), HTTPStatus.OK
+
+
+@api.route('/research_report_details/<report_id>')
+@limiter.limit("50 per second")
+@sign_auth
+def research_report_details(report_id):
+    """研报详情页
+    Args:
+        report_id:
+
+    Returns:
+
+    """
+    code, error, result, req_info = logic_research_report_details(report_id)
+    if code != 1:
+        return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
+    return jsonify(stat=1, data=result, reqInfo=req_info), HTTPStatus.OK
