@@ -12,16 +12,12 @@
 """
 
 import logging
-from dataclasses import fields
-from datetime import datetime
 import re
+from datetime import datetime
 
-from apps.api_internal import ES_MAX_PAGE_SIZE, MAX_PAGE, MAX_PAGE_SIZE, Error
-from apps.logic.industrial_merchants import query_mongo_paginate
+from apps.api_internal import ES_MAX_PAGE_SIZE, Error
 from apps.model.industrial_merchants.research_report import ResearchReport
-from apps.model.new_retail.commodity import Commodity
 from apps.utils.id_helper import la_id_to_name_id, name_id_to_la_id
-
 
 logger = logging.getLogger('default')
 
@@ -51,41 +47,13 @@ def logic_research_report_search(query_field, page_index, page_size):
         return 0, Error.PARAMS_ERROR, None
     
     must_list = []
-    should_list = []
 
     # 关键词搜索
     if query_field.get('rpKeyword'):
         keyword = query_field['rpKeyword']
         must_list.append({
-            'bool': {
-                'should': [
-                    {
-                        'match_phrase': {
-                            ResearchReport.Field.rpName: keyword
-                        }
-                    },
-                    {
-                        'match_phrase': {
-                            ResearchReport.Field.rpContent: {
-                                "query": keyword,
-                                "slop": 5
-                            }
-                        }
-                    },
-                    {
-                        'match_phrase': {
-                            ResearchReport.Field.rpKeywords: keyword
-                        }
-                    },
-                    {
-                        'match_phrase': {
-                            ResearchReport.Field.rpSummary: {
-                                "query": keyword,
-                                "slop": 3
-                            }
-                        }
-                    }
-                ]   
+            'match_phrase': {
+                ResearchReport.Field.rpName: keyword
             }
         })
 
@@ -147,11 +115,17 @@ def logic_research_report_search(query_field, page_index, page_size):
                 }
             })
 
+    # 额外条件(只保留有pdf的数据)
+    must_list.append({
+        'exists': {
+            "field": ResearchReport.Field.rpPdf
+        }
+    })
+
     # 查询条件
     query = {
         "bool": {
-            "must": must_list,
-            "should": should_list
+            "must": must_list
         }
     }
     logger.info(query)
