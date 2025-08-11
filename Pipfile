@@ -24,6 +24,7 @@ jieba = "*"
 elasticsearch = "==7.6.0"
 pika = "==1.3.2"
 gmssl = "==3.2.2"
+oss2 = "==2.16.0"
 
 [dev-packages]
 

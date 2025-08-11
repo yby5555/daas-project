@@ -27,3 +27,15 @@ kms:
   host: ''
   app_id: ''
   group_id: ''
+
+oss:
+  access_id: ""
+  access_key: ''
+  bucket: ''
+  end_internal_point: 'oss-cn-hangzhou-internal.aliyuncs.com'
+  end_point: 'oss-cn-hangzhou-internal.aliyuncs.com'
+  prefix: ''
+
+
+increment:
+  download_path: ''
