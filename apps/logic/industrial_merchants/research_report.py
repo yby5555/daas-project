@@ -115,13 +115,6 @@ def logic_research_report_search(query_field, page_index, page_size):
                 }
             })
 
-    # 额外条件(只保留有pdf的数据)
-    must_list.append({
-        'exists': {
-            "field": ResearchReport.Field.rpPdf
-        }
-    })
-
     # 查询条件
     query = {
         "bool": {
@@ -144,6 +137,7 @@ def logic_research_report_search(query_field, page_index, page_size):
 
     # 排序条件
     sort = [
+        {ResearchReport.Field.hasCover: {"order": "desc"}},
         {ResearchReport.Field.rpPublishDate: {"order": "desc"}},
     ]
 

@@ -63,6 +63,7 @@ class ResearchReport(Base):
         rpPdf = 'rpPdf'  # 研报pdf
         rpPdfUrl = 'rpPdfUrl'  # 研报pdf链接
         rpCover = 'rpCover'  # 研报封面
+        hasCover = 'hasCover' # 是否有封面
         rpPublishDate = 'rpPublishDate'  # 研报发布日期
         rpSource = 'rpSource'  # 研报来源
         rpSummary = 'rpSummary'  # 研报摘要

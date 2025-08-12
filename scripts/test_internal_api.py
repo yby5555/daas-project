@@ -20,13 +20,23 @@ from apps.logic.permission import signature
 from apps.configs import node_configs
 
 
-def test_request(endpoint, params):
+def test_get(endpoint, params):
     params['sign_timestamp'] = int(time.time()*1000)
     headers = {
         'Sign-Value': signature(params, node_configs['server.salt'])
     }
     url = 'http://127.0.0.1:9898/internal_api/daas/{}'.format(endpoint)
     res = requests.get(url=url, params=params, headers=headers)
+    return res.json()
+
+
+def test_post(endpoint, params):
+    params['sign_timestamp'] = int(time.time()*1000)
+    headers = {
+        'Sign-Value': signature(params, node_configs['server.salt'])
+    }
+    url = 'http://127.0.0.1:9898/internal_api/daas/{}'.format(endpoint)
+    res = requests.post(url=url, data=params, headers=headers)
     return res.json()
 
 
