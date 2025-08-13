@@ -12,11 +12,11 @@
 
 """
 from apps.configs import cluster_configs
-from apps.utils.aes import AESHelper
+
+from apps.utils.decrypt import decrypt_key
 from apps.utils.oss import OssHelper
 
-oss_aes = AESHelper(cluster_configs.get("oss.aes.key", "0000000000000000"))
-decrypt_access_key = oss_aes.decrypt(cluster_configs["oss"]["access_key"])
+decrypt_access_key = decrypt_key(cluster_configs["oss"]["access_key"])
 
 IncrementDataOss = OssHelper(
     cluster_configs["oss"]["bucket"],
