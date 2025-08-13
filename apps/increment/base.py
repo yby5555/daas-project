@@ -93,6 +93,10 @@ class BaseProcessor(metaclass=IncrementMeta):
         self.local_path = download_path
 
     def delete_file(self):
+        if not self.local_path:
+            return
+        if not os.path.exists(self.local_path):
+            return
         os.remove(self.local_path)
         logger.info('remove file: %s' % self.local_path)
 
@@ -165,12 +169,12 @@ class BaseProcessor(metaclass=IncrementMeta):
             self.insert_mongo_docs(deepcopy(create_list))
             if hasattr(self.db_module, 'es_connector'):
                 self.sync2es(create_list, update_list)
+            del create_list, update_list
         except Exception:
             import traceback
             logger.info(traceback.format_exc())
         finally:
             # 强制释放内存
-            del create_list, update_list
             collect()
             self.delete_file()
             logger.info('finish process %s - %s' % (self.increment_type, self.oss_path))

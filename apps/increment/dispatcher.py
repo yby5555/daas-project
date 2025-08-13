@@ -26,7 +26,7 @@ class Dispatcher(object):
         IncrementMessage.log_message(self.increment_type, self.oss_path)
 
     def get_processor(self):
-        return PROCESS_MAP.get(self.increment_type)(self.increment_type, self.oss_path)
+        return PROCESS_MAP.get(self.increment_type)(self.oss_path, self.increment_type)
 
     def dispatch_and_process_increment(self):
         logger.info('receive increment message - type: %s, path: %s' % (self.increment_type, self.oss_path))
