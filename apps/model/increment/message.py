@@ -32,8 +32,8 @@ class IncrementMessage(Base):
     COL_NAME = "increment_message"
 
     INDEXES = [
-        IndexModel([Field.create_time, DESCENDING], unique=False, background=True, expireAfterSeconds=60*60*24*14),
-        IndexModel([Field.increment_type, DESCENDING], unique=False, background=True),
+        IndexModel([(Field.create_time, DESCENDING)], unique=False, background=True, expireAfterSeconds=60*60*24*14),
+        IndexModel([(Field.increment_type, DESCENDING)], unique=False, background=True),
     ]
 
     @classmethod

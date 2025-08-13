@@ -21,6 +21,9 @@ redis.database: 1
 # celery
 celery.default_celery_broker_url: 'amqp://myuser:mypassword@localhost:5672/myvhost'
 
+# oss aes key
+oss.aes.key: ''
+
 limit.storage_uri: ''
 
 kms:
