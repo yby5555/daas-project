@@ -263,6 +263,8 @@ def logic_commodity_search(search_keyword, keyword_type, query_field, page_index
                 result[Commodity.Field.commodityProductClassification] = prod_class
         if result.get(Commodity.Field.commodityImage):
             result[Commodity.Field.commodityImage] = TUNGEE_STATIC_URL + result[Commodity.Field.commodityImage]
+        if result.get(Commodity.Field.commodityBrand) == 'N/A':
+            result[Commodity.Field.commodityBrand] = '--'
         
         result_list.append(result)
     
@@ -332,6 +334,8 @@ def logic_commodity_details(commodity_id):
 
         if result.get(Commodity.Field.commodityImage):
             result[Commodity.Field.commodityImage] = TUNGEE_STATIC_URL + result[Commodity.Field.commodityImage]
+        if result.get(Commodity.Field.commodityBrand) == 'N/A':
+            result[Commodity.Field.commodityBrand] = '--'
 
         return 1, {}, result, req_info
     else:
@@ -400,6 +404,9 @@ def logic_manufacturer_commodities(name_id, page_index, page_size):
 
         if doc.get(Commodity.Field.commodityCompanyListedDate, '') > datetime.now().strftime('%Y-%m-%d'):
             doc[Commodity.Field.commodityCompanyListedDate] = '--'
+
+        if doc.get(Commodity.Field.commodityBrand) == 'N/A':
+            doc[Commodity.Field.commodityBrand] = '--'
         
 
     if result:
