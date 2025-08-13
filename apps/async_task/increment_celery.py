@@ -12,8 +12,22 @@
 
 """
 from apps.async_task.celery_config import create_celery_instance, IncrementCeleryConfig
+from apps.configs import cluster_configs
+from apps.utils.decrypt import decrypt_key
+
+
+def get_broker_url():
+    user = cluster_configs['redis.user']
+    pwd = decrypt_key(cluster_configs['redis.password'])
+    host = cluster_configs['redis.host']
+    port = cluster_configs['redis.port']
+    database = cluster_configs['redis.database']
+    url = f"redis://{user}:{pwd}@{host}:{port}/{database}"
+    return url
+
 
 incr_celery_inst = create_celery_instance(
     name='daas_increment_celery',
-    config=IncrementCeleryConfig
+    config=IncrementCeleryConfig,
+    broker=get_broker_url()
 )
