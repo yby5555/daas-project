@@ -26,15 +26,13 @@ class EventType:
     LEGAL_PERSON = '法人变更'
 
 
-def logic_enterprise_query(match_keyword, keyword_type, event_type, page_index, page_size):
+def logic_enterprise_query(match_keyword, keyword_type, event_type):
     """
     企业查询
     Args:
         match_keyword:
         keyword_type:
         event_type:
-        page_index:
-        page_size:
 
     Returns:
 
@@ -62,14 +60,6 @@ def logic_enterprise_query(match_keyword, keyword_type, event_type, page_index, 
     except:
         return 0, Error.PARAMS_ERROR, None, None
 
-    # 验证翻页参数
-    if page_index and page_size:
-        try:
-            assert 0 < page_index <= MAX_PAGE
-            assert 0 < page_size <= MAX_PAGE_SIZE
-        except (AssertionError, TypeError):
-            return 0, Error.PARAMS_ERROR, None, None
-
     # 企业查询
     enterprise = DaasEnterprise.s_col.find_one(
         {keyword_type: match_keyword},
@@ -93,12 +83,14 @@ def logic_enterprise_query(match_keyword, keyword_type, event_type, page_index, 
         })
 
     sort = [
-        (EnterpriseEvents.Field.eventDate, -1)
+        (EnterpriseEvents.Field.eventDate, 1)
     ]
 
-    events, total = query_mongo_paginate(EnterpriseEvents, query, None, sort, page=page_index, size=page_size)
+    events = EnterpriseEvents.s_col.find(query).sort(sort)
 
+    event_list = []
     for event in events:
+        event.pop(EnterpriseEvents.Field._id)
         event[EnterpriseEvents.Field.nameId] = name_id_to_la_id(event.pop(EnterpriseEvents.Field.nameId))
         # nameId处理
         if event.get(EnterpriseEvents.Field.foundEvent):
@@ -121,16 +113,16 @@ def logic_enterprise_query(match_keyword, keyword_type, event_type, page_index, 
             if name_id:
                 event[EnterpriseEvents.Field.branchEvent]['nameId'] = name_id_to_la_id(name_id)
 
-    if events:
+        event_list.append(event)
+
+    if event_list:
         result = {
-            'dataList': events,
-            'dataCount': len(events),
-            'dataPage': page_index,
-            'dataTotal': total
+            **enterprise,
+            'eventList': event_list,
+            'eventCount': len(event_list)
         }
-        req_info = {
-            'nameId': name_id_to_la_id(enterprise['_id'])
-        }
+        result['nameId'] = name_id_to_la_id(result.pop('_id'))
+        req_info = {'nameId': result['nameId']}
         return 1, {}, result, req_info
     else:
         return 0, Error.GET_DATA_FAIL, None, None
