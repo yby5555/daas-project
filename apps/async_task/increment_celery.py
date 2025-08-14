@@ -22,7 +22,12 @@ def get_broker_url():
     host = cluster_configs['redis.host']
     port = cluster_configs['redis.port']
     database = cluster_configs['redis.database']
-    url = f"redis://{user}:{pwd}@{host}:{port}/{database}"
+    if user and pwd:
+        url = f"redis://{user}:{pwd}@{host}:{port}/{database}"
+    elif pwd:
+        url = f"redis://:{pwd}@{host}:{port}/{database}"
+    else:
+        url = f"redis://@{host}:{port}/{database}"
     return url
 
 

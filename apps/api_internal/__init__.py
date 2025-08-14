@@ -27,6 +27,7 @@ MAX_PAGE = 10000
 
 from . import (
     daas,
+    increment,
 )
 
 from .estate import estate_api
