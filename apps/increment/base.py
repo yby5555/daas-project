@@ -68,10 +68,10 @@ class BaseProcessor(metaclass=IncrementMeta):
         for doc in update_list:
             update_ops.append(doc)
             if len(update_ops) >= self.batch_limit:
-                self.db_module.es_connector.update(update_ops)
+                self.db_module.es_connector.upsert(update_ops)
                 update_ops = list()
         if update_ops:
-            self.db_module.es_connector.update(update_ops)
+            self.db_module.es_connector.upsert(update_ops)
         del update_ops
         logger.info('finish sync2es...')
 
@@ -139,7 +139,7 @@ class BaseProcessor(metaclass=IncrementMeta):
         ops = list()
         for doc in update_list:
             _id = doc.pop("_id", "")
-            ops.append(UpdateOne({"_id": _id}, {"$set": doc}))
+            ops.append(UpdateOne({"_id": _id}, {"$set": doc}, upsert=True))
             if len(ops) >= self.batch_limit:
                 self.db_module.p_col.bulk_write(ops)
                 ops = list()
