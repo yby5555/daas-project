@@ -23,13 +23,13 @@ from ..extensions.flask import jsonify
 from ..logic.permission import sign_auth
 
 
-@api.route('/daas/increment', methods=['POST'])
+@api.route('/increment', methods=['POST'])
 @sign_auth
 def process_increment():
     """
     ## 接收增量消息
 
-        POST `/internal_api/daas/increment`
+        POST `/internal_api/increment`
 
     Params:
     * `increment_type` (str)
