@@ -89,7 +89,7 @@ def logic_enterprise_query(match_keyword, keyword_type, event_type):
         (EnterpriseEvents.Field.eventDate, 1)
     ]
 
-    events = EnterpriseEvents.s_col.find(query).sort(sort)
+    events = EnterpriseEvents.s_col.find(query).sort(sort).limit(5000)
 
     event_list = []
     for event in events:
