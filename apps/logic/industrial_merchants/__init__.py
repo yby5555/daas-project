@@ -114,7 +114,7 @@ def query_mongo_paginate(model, query, fields, sort, page=1, size=10, pop_id=Tru
     Returns:
 
     """
-    total = model.s_col.estimated_document_count(query)
+    total = model.s_col.count_documents(query)
     if fields:
         cursor = model.s_col.find(query, fields)
     else:

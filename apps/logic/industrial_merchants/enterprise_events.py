@@ -164,7 +164,8 @@ def logic_event_query(event_type, event_date_start, event_date_end, page_index, 
         (EnterpriseEvents.Field.eventDate, -1)
     ]
 
-    events, total = query_mongo_paginate(EnterpriseEvents, query, None, sort, page_index, page_size)
+    # 查询mongo
+    events = EnterpriseEvents.s_col.find(query).sort(sort).skip((page_index - 1) * page_size).limit(page_size)
 
     result_list = []
     for event in events:
@@ -187,8 +188,7 @@ def logic_event_query(event_type, event_date_start, event_date_end, page_index, 
         result = {
             'dataList': result_list,
             'dataCount': len(result_list),
-            'dataPage': page_index,
-            'dataTotal': total
+            'dataPage': page_index
         }
         return 1, {}, result, None
 
