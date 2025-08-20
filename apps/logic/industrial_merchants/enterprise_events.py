@@ -14,7 +14,8 @@ import re
 from datetime import datetime
 
 from apps.api_internal import Error, MAX_PAGE, MAX_PAGE_SIZE
-from apps.logic.industrial_merchants import validate_params_search_by_enterprise, query_mongo_paginate
+from apps.logic.industrial_merchants import validate_params_search_by_enterprise, query_mongo_paginate, \
+    validate_pagination_parameters
 from apps.model.industrial_merchants.daas_enterprise import DaasEnterprise
 from apps.model.industrial_merchants.enterprise_events import EnterpriseEvents
 from apps.utils.common import strQ2B
@@ -111,6 +112,7 @@ def logic_enterprise_query(match_keyword, keyword_type, event_type):
         return 0, Error.GET_DATA_FAIL, None, None
 
 
+@validate_pagination_parameters
 def logic_event_query(event_type, event_date_start, event_date_end, page_index, page_size):
     """
     事件查询
@@ -134,7 +136,7 @@ def logic_event_query(event_type, event_date_start, event_date_end, page_index, 
             EventType.LEGAL_PERSON,
         ]
     except:
-        return 0, Error.PARAMS_ERROR, None
+        return 0, Error.PARAMS_ERROR, None, None
 
     try:
         if event_date_start:
@@ -142,7 +144,7 @@ def logic_event_query(event_type, event_date_start, event_date_end, page_index, 
         if event_date_end:
             assert re.match(r'^\d{4}-\d{2}-\d{2}$', event_date_end) and datetime.strptime(event_date_end, '%Y-%m-%d')
     except:
-        return 0, Error.PARAMS_ERROR, None
+        return 0, Error.PARAMS_ERROR, None, None
 
     query = {
         EnterpriseEvents.Field.eventType: event_type
@@ -182,14 +184,15 @@ def logic_event_query(event_type, event_date_start, event_date_end, page_index, 
         result_list.append(event)
 
     if result_list:
-        return 1, {}, {
+        result = {
             'dataList': result_list,
             'dataCount': len(result_list),
             'dataPage': page_index,
             'dataTotal': total
         }
+        return 1, {}, result, None
 
-    return 0, Error.GET_DATA_FAIL, None
+    return 0, Error.GET_DATA_FAIL, None, None
 
 
 def process_inter_id(event):

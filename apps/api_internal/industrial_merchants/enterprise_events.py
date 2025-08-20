@@ -44,7 +44,7 @@ def event_query():
     page_index = request.args.get('pageIndex', default=1, type=int)
     page_size = request.args.get('pageSize', default=10, type=int)
 
-    code, error, result = logic_event_query(event_type, event_date_start, event_date_end, page_index, page_size)
+    code, error, result, req_info = logic_event_query(event_type, event_date_start, event_date_end, page_index, page_size)
     if code != 1:
         return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
-    return jsonify(stat=1, data=result), HTTPStatus.OK
+    return jsonify(stat=1, data=result, reqInfo=req_info), HTTPStatus.OK
