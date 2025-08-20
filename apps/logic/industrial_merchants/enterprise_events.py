@@ -169,6 +169,7 @@ def logic_event_query(event_type, event_date_start, event_date_end, page_index, 
 
     result_list = []
     for event in events:
+        event.pop(EnterpriseEvents.Field._id, None)
         # 更新企业信息
         if event.get(EnterpriseEvents.Field.nameId):
             enterprise = DaasEnterprise.s_col.find_one(
