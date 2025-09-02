@@ -20,16 +20,18 @@ from ..async_task.celery_config import TaskName
 from ..async_task.increment_celery import incr_celery_inst
 from ..extensions import logger
 from ..extensions.flask import jsonify
+from ..logic.api_limit import limiter
 from ..logic.permission import sign_auth
 
 
-@api.route('/daas/increment', methods=['POST'])
+@api.route('/increment', methods=['POST'])
 @sign_auth
+@limiter.exempt
 def process_increment():
     """
     ## 接收增量消息
 
-        POST `/internal_api/daas/increment`
+        POST `/internal_api/increment`
 
     Params:
     * `increment_type` (str)

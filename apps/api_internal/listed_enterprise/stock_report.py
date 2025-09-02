@@ -18,6 +18,7 @@ from flask import Blueprint, request
 from apps.api_internal import Error
 from apps.extensions import logger
 from apps.extensions.flask import jsonify
+from apps.logic.api_limit import limiter
 from apps.logic.permission import sign_auth
 from apps.logic.listed_enterprise.stock_report import (
     logic_report_main_data_search,
@@ -36,6 +37,7 @@ api = Blueprint('stock_report', __name__, url_prefix='/stock_report')
 
 
 @api.route('/report_main_data_search', methods=['GET'])
+@limiter.limit("50 per second")
 @sign_auth
 def report_main_data_search():
     """
@@ -66,6 +68,7 @@ def report_main_data_search():
 
 
 @api.route('/report_main_data_scan', methods=['GET'])
+@limiter.limit("50 per second")
 @sign_auth
 def report_main_data_scan():
     """
@@ -91,6 +94,7 @@ def report_main_data_scan():
 
 
 @api.route('/report_balance_search', methods=['GET'])
+@limiter.limit("50 per second")
 @sign_auth
 def report_balance_search():
     """
@@ -121,6 +125,7 @@ def report_balance_search():
 
 
 @api.route('/report_balance_scan', methods=['GET'])
+@limiter.limit("50 per second")
 @sign_auth
 def report_balance_scan():
     """
@@ -146,6 +151,7 @@ def report_balance_scan():
 
 
 @api.route('/report_income_search', methods=['GET'])
+@limiter.limit("50 per second")
 @sign_auth
 def report_income_search():
     """
@@ -176,6 +182,7 @@ def report_income_search():
 
 
 @api.route('/report_income_scan', methods=['GET'])
+@limiter.limit("50 per second")
 @sign_auth
 def report_income_scan():
     """
@@ -201,6 +208,7 @@ def report_income_scan():
 
 
 @api.route('/report_cashflow_search', methods=['GET'])
+@limiter.limit("50 per second")
 @sign_auth
 def report_cashflow_search():
     """
@@ -231,6 +239,7 @@ def report_cashflow_search():
 
 
 @api.route('/report_cashflow_scan', methods=['GET'])
+@limiter.limit("50 per second")
 @sign_auth
 def report_cashflow_scan():
     """
@@ -256,6 +265,7 @@ def report_cashflow_scan():
 
 
 @api.route('/report_main_business_analysis_search', methods=['GET'])
+@limiter.limit("50 per second")
 @sign_auth
 def report_main_business_analysis_search():
     """
@@ -286,6 +296,7 @@ def report_main_business_analysis_search():
 
 
 @api.route('/report_main_business_analysis_scan', methods=['GET'])
+@limiter.limit("50 per second")
 @sign_auth
 def report_main_business_analysis_scan():
     """

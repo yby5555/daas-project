@@ -75,13 +75,14 @@ def enterprise_id_search(search_query):
     return ent_id
 
 
-def logic_office_search(keyword, keyword_type, address, page_index, page_size):
+def logic_office_search(keyword, keyword_type, address, office_tags, page_index, page_size):
     """
     检索办公地址
     Args:
         keyword:
         keyword_type:
         address:
+        office_tags: str - 以','分割
         page_index:
         page_size:
 
@@ -139,6 +140,10 @@ def logic_office_search(keyword, keyword_type, address, page_index, page_size):
                     'officeAddress.city': address_parts[1],
                 }
             )
+    
+    if office_tags:
+        office_tags = office_tags.split(',')
+        search_query.update({Office.Field.officeTags: {"$in": office_tags}})
 
     # 导出字段
     fields = [
@@ -148,6 +153,7 @@ def logic_office_search(keyword, keyword_type, address, page_index, page_size):
         Office.Field.officeSettleType,
         Office.Field.estateId,
         Office.Field.estateName,
+        Office.Field.officeTags,
     ]
 
     # 排序方式
@@ -229,6 +235,78 @@ def logic_enterprise_office_stats(keyword, keyword_type, page_index, page_size):
         result[OfficeStats.Field.officeCityCount] = len(result.get(OfficeStats.Field.officeCityStats, []))
         req_info = {'nameId': name_id_to_la_id(name_id)}
         result[Office.Field._id] = name_id_to_la_id(result[Office.Field._id])
+        return 1, None, result, req_info
+
+    return 0, Error.GET_DATA_FAIL, None, None
+
+
+def logic_enterprise_office_province_stats(keyword, keyword_type, page_index, page_size):
+    """
+    企业办公地址统计
+    Args:
+        keyword:
+        keyword_type:
+        page_index:
+        page_size:
+
+    Returns:
+    """
+    # 验证查询参数
+    try:
+        assert keyword
+        assert keyword_type in [
+            'nameId',
+            DaasEnterprise.Field.name,
+            DaasEnterprise.Field.socialCreditCode,
+            DaasEnterprise.Field.regNumber,
+        ]
+    except AssertionError:
+        return 0, Error.PARAMS_ERROR, None
+
+    # 验证翻页参数
+    try:
+        assert page_index > 0 and page_size <= MAX_PAGE_SIZE
+    except (AssertionError, TypeError):
+        return 0, Error.PARAMS_ERROR, None, None
+
+    # nameId转换
+    try:
+        if keyword_type == 'nameId':
+            keyword = la_id_to_name_id(keyword)
+    except:
+        return 0, Error.PARAMS_ERROR, None, None
+
+    # 获取企业nameId
+    if keyword_type == 'nameId':
+        name_id = keyword
+    else:
+        name_id = enterprise_id_search({keyword_type: keyword})
+
+    if not name_id:
+        return 0, Error.GET_DATA_FAIL, None, None
+
+    # 搜索条件
+    search_query = {
+        Office.Field.nameId: name_id
+    }
+
+    pipeline = [
+        {'$match': search_query},
+        {'$group': {'_id': '$officeAddress.province', 'count': {'$sum': 1}}}
+    ]
+    
+    aggs_result = list(Office.s_col.aggregate(pipeline))
+    result = {Office.Field.nameId: name_id_to_la_id(name_id)}
+
+    if aggs_result:
+        result[OfficeStats.Field.officeProvinceCount] = len(aggs_result)
+        result[OfficeStats.Field.officeProvinceStats] = list()
+        for doc in aggs_result:
+            result[OfficeStats.Field.officeProvinceStats].append({
+                'province': doc['_id'],
+                'count': doc['count']
+            })
+        req_info = {'nameId': name_id_to_la_id(name_id)}
         return 1, None, result, req_info
 
     return 0, Error.GET_DATA_FAIL, None, None

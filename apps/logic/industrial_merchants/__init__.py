@@ -1,4 +1,5 @@
 import functools
+import inspect
 
 from apps.api_internal import Error, MAX_PAGE_SIZE, MAX_PAGE
 from apps.utils.common import strQ2B
@@ -57,6 +58,43 @@ def validate_params_search_by_enterprise(func):
             return func(keyword, keyword_type, page_index, page_size)
         else:
             return func(keyword, keyword_type)
+
+    return wrapped
+
+
+def validate_pagination_parameters(func):
+    """
+    验证翻页参数page_index, page_size
+    Args:
+        func:
+
+    Returns:
+
+    """
+    @functools.wraps(func)
+    def wrapped(*args):
+        # 获取函数签名
+        sig = inspect.signature(func)
+
+        # 绑定参数
+        bound_args = sig.bind(*args)
+        bound_args.apply_defaults()
+
+        # 获取参数名和值
+        arguments = bound_args.arguments
+
+        if 'page_index' in arguments:
+            try:
+                assert 0 < arguments.get('page_index') <= MAX_PAGE
+            except (AssertionError, TypeError):
+                return 0, Error.PARAMS_ERROR, None, None
+        if 'page_size' in arguments:
+            try:
+                assert 0 < arguments.get('page_size') <= MAX_PAGE_SIZE
+            except (AssertionError, TypeError):
+                return 0, Error.PARAMS_ERROR, None, None
+
+        return func(*args)
 
     return wrapped
 
