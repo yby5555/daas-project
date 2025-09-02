@@ -23,7 +23,7 @@ from apps.logic.permission import sign_auth
 from apps.logic.estate.office import (
     logic_office_search,
     logic_enterprise_office_stats,
-    logic_settle_in_enterprise
+    logic_settle_in_enterprise, logic_enterprise_office_province_stats
 )
 
 api = Blueprint('office', __name__, url_prefix='/office')
@@ -53,9 +53,10 @@ def office_search():
     keyword = request.args.get('matchKeyword')
     keyword_type = request.args.get('keywordType', default='name')
     address = request.args.get('address')
+    office_tag = request.args.get('officeTag')
     page_index = request.args.get('pageIndex', default=1, type=int)
     page_size = request.args.get('pageSize', default=10, type=int)
-    code, error, result, req_info = logic_office_search(keyword, keyword_type, address, page_index, page_size)
+    code, error, result, req_info = logic_office_search(keyword, keyword_type, address, office_tag, page_index, page_size)
     if code != 1:
         return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
     return jsonify(stat=1, data=result, reqInfo=req_info), HTTPStatus.OK
@@ -86,6 +87,36 @@ def enterprise_office_stats():
     page_index = request.args.get('pageIndex', default=1, type=int)
     page_size = request.args.get('pageSize', default=10, type=int)
     code, error, result, req_info = logic_enterprise_office_stats(keyword, keyword_type, page_index, page_size)
+    if code != 1:
+        return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
+    return jsonify(stat=1, data=result, reqInfo=req_info), HTTPStatus.OK
+
+
+@limiter.limit("50 per second")
+@api.route('/enterprise_office_province_stats', methods=['GET'])
+@sign_auth
+def enterprise_office_province_stats():
+    """
+    ## 企业办公地址统计
+
+        GET `/internal_api/daas/estate/office/enterprise_office_province_stats`
+
+    Params:
+    * `matchKeyword`
+    * `keywordType`
+    * `pageIndex`
+    * `pageSize`
+
+    Returns:
+    * `value`
+
+    ---
+    """
+    keyword = request.args.get('matchKeyword')
+    keyword_type = request.args.get('keywordType', default='name')
+    page_index = request.args.get('pageIndex', default=1, type=int)
+    page_size = request.args.get('pageSize', default=10, type=int)
+    code, error, result, req_info = logic_enterprise_office_province_stats(keyword, keyword_type, page_index, page_size)
     if code != 1:
         return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
     return jsonify(stat=1, data=result, reqInfo=req_info), HTTPStatus.OK
