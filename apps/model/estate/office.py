@@ -30,6 +30,7 @@ class Office(Base):
     * `officeSettleTypeOrder` (int) - 入驻方式排序-工商注册入驻/办公地址入驻
     * `estateId` (str) - 楼盘id
     * `estateName` (str) - 楼盘名
+    * `officeTags` (list of str) - 办公地址标签列表
     """
 
     COL_NAME = 'daas_office'
@@ -43,3 +44,4 @@ class Office(Base):
         officeSettleTypeOrder = 'officeSettleTypeOrder'
         estateId = 'estateId'
         estateName = 'estateName'
+        officeTags = 'officeTags'
