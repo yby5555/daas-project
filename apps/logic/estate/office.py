@@ -11,7 +11,7 @@
     :date created: 2025-01-06, 21:49:43
     :python version: 3.7
 """
-from apps.api_internal import Error, MAX_PAGE_SIZE
+from apps.api_internal import Error, MAX_PAGE_SIZE, OFFICE_SEARCH_MAX_PAGE_SIZE
 from apps.utils.id_helper import la_id_to_name_id, name_id_to_la_id
 from apps.model.estate.office import Office
 from apps.model.estate.office_stats import OfficeStats
@@ -102,7 +102,7 @@ def logic_office_search(keyword, keyword_type, address, office_tags, page_index,
 
     # 验证翻页参数
     try:
-        assert page_index > 0 and page_size <= MAX_PAGE_SIZE
+        assert page_index > 0 and page_size <= OFFICE_SEARCH_MAX_PAGE_SIZE
     except (AssertionError, TypeError):
         return 0, Error.PARAMS_ERROR, None, None
 
