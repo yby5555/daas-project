@@ -12,8 +12,10 @@
 
 """
 import functools
+import inspect
 
 from hashlib import md5
+from http import HTTPStatus
 from itertools import product
 from string import ascii_letters
 from typing import List, Dict, Tuple, Union
@@ -21,8 +23,11 @@ from typing import List, Dict, Tuple, Union
 import pinyin
 import ujson as ujson
 
-from flask import Response
+from flask import Response, request
 from pypinyin import pinyin as ppinyin, Style
+
+from apps.api_internal import Error, MAX_PAGE, MAX_PAGE_SIZE
+from apps.extensions.flask import jsonify
 
 
 def get_all_keys(value: Dict) -> List:
@@ -255,3 +260,76 @@ def parse_form_to_dict(form):
         else:
             result[key] = values[0]
     return result
+
+
+def validate_pagination_params(func, max_page=MAX_PAGE, max_page_size=MAX_PAGE_SIZE):
+    """
+    验证翻页参数page_index, page_size
+    Args:
+        func: 路由函数
+        max_page: 最大页数限制
+        max_page_size: 最大每页数量限制
+
+    Returns:
+
+    """
+    @functools.wraps(func)
+    def wrapped(*args, **kwargs):
+        if request.method == "GET":
+            page_index = request.args.get('pageIndex', default=1, type=int)
+            page_size = request.args.get('pageSize', default=10, type=int)
+        elif request.method == "POST":
+            page_index = request.form.get('pageIndex', default=1, type=int)
+            page_size = request.form.get('pageSize', default=10, type=int)
+        else:
+            return func(*args, **kwargs)
+
+        try:
+            assert 0 < page_index <= max_page
+        except (AssertionError, TypeError):
+            return jsonify(stat=0, **Error.PARAMS_ERROR), HTTPStatus.BAD_REQUEST
+        try:
+            assert 0 < page_size <= max_page_size
+        except (AssertionError, TypeError):
+            return jsonify(stat=0, **Error.PARAMS_ERROR), HTTPStatus.BAD_REQUEST
+
+        return func(*args, **kwargs)
+
+    return wrapped
+
+
+def query_mongo_paginate(model, query, fields, sort=None, page=1, size=10, pop_id=True):
+    """
+    通用翻页查询
+    Args:
+        model: 数据模型
+        query: 查询条件
+        fields: 查询字段
+        sort: 排序条件
+        page: 偏移量
+        size: 限制数据量
+        pop_id: 是否丢弃_id
+
+    Returns:
+
+    """
+    # Note：表数据量大不要使用此函数，count_documents会扫描全表（即使query使用了索引），性能差
+    total = model.s_col.count_documents(query)
+    if fields:
+        cursor = model.s_col.find(query, fields)
+    else:
+        cursor = model.s_col.find(query)
+    # 排序
+    if sort:
+        cursor = cursor.sort(sort)
+    # 翻页
+    offset = (page - 1) * size
+    cursor = cursor.skip(offset).limit(size)
+
+    result = []
+    for doc in cursor:
+        if pop_id:
+            doc.pop('_id', None)
+        result.append(doc)
+
+    return result, total

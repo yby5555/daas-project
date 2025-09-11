@@ -51,3 +51,6 @@ api.register_blueprint(new_retail_api)
 
 from .website import website_api
 api.register_blueprint(website_api)
+
+from .culture_tourism import culture_tourism_api
+api.register_blueprint(culture_tourism_api)

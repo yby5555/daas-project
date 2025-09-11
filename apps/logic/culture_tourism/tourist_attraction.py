@@ -1,0 +1,114 @@
+# -*- coding: utf-8 -*-
+"""
+    tourist_attraction.py
+    ~~~~~~~
+    
+    
+    
+    :author: YangYongKeng
+    :copyright: (c) 2025, Tungee
+    :date created: 2025-09-11
+    :python version: 3.8
+"""
+from apps.api_internal import Error
+from apps.constants.common import TUNGEE_STATIC_URL
+from apps.model.culture_tourism.tourist_attraction import TouristAttraction
+from apps.utils.common import query_mongo_paginate
+from apps.utils.id_helper import la_id_to_name_id, name_id_to_la_id
+
+
+def logic_tourist_attraction_search(form_data):
+    """
+    旅游景区查询
+    Args:
+        form_data:
+
+    Returns:
+
+    """
+    # 翻页参数
+    page_index = form_data.get('pageIndex', 1)
+    page_size = form_data.get('pageSize', 10)
+
+    # 构造查询条件
+    query = {}
+    if form_data.get(TouristAttraction.Field.taName):
+        query.update({
+            TouristAttraction.Field.taName: {
+                '$regex': form_data[TouristAttraction.Field.taName]
+            }
+        })
+    if form_data.get(TouristAttraction.Field.taCategory):
+        query.update({
+            TouristAttraction.Field.taCategory: form_data[TouristAttraction.Field.taCategory]
+        })
+    if form_data.get(TouristAttraction.Field.taProvince):
+        query.update({
+            TouristAttraction.Field.taProvince: form_data[TouristAttraction.Field.taProvince]
+        })
+    if form_data.get(TouristAttraction.Field.taCity):
+        query.update({
+            TouristAttraction.Field.taCity: form_data[TouristAttraction.Field.taCity]
+        })
+
+    # 返回字段
+    fields = [
+        TouristAttraction.Field.taName,
+        TouristAttraction.Field.taCategory,
+        TouristAttraction.Field.taProvince,
+        TouristAttraction.Field.taCity,
+        TouristAttraction.Field.taRegion,
+        TouristAttraction.Field.taEvaluationYear,
+        TouristAttraction.Field.taPublishDate,
+        TouristAttraction.Field.taImage,
+    ]
+
+    attractions, total = query_mongo_paginate(
+        TouristAttraction, query, fields, sort=None,
+        page=page_index,
+        size=page_size,
+        pop_id=False
+    )
+
+    for attraction in attractions:
+        attraction[TouristAttraction.Field._id] = name_id_to_la_id(attraction[TouristAttraction.Field._id])
+
+        if attraction.get(TouristAttraction.Field.taImage):
+            attraction[TouristAttraction.Field.taImage] = TUNGEE_STATIC_URL + attraction[TouristAttraction.Field.taImage]
+
+        # TODO 补充运营主体
+
+    if attractions:
+        result = {
+            'dataList': attractions,
+            'dataCount': len(attractions),
+            'dataPage': page_index,
+            'dataTotal': total
+        }
+        return 1, {}, result, None
+
+    return 0, Error.GET_DATA_FAIL, None, None
+
+
+def logic_tourist_attraction_details(attraction_id):
+    """
+    旅游景区详情
+    Args:
+        attraction_id:
+
+    Returns:
+
+    """
+    try:
+        attraction_id = la_id_to_name_id(attraction_id)
+    except:
+        return 0, Error.PARAMS_ERROR, None, None
+
+    attraction = TouristAttraction.s_col.find_one(attraction_id)
+
+    # TODO 从api大模型表获取详情信息
+
+    if attraction:
+        return 1, {}, attraction, None
+    else:
+        return 0, Error.GET_DATA_FAIL, None, None
