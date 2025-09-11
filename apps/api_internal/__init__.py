@@ -22,6 +22,7 @@ class Error:
 
 MAX_PAGE_SIZE = 10
 ES_MAX_PAGE_SIZE = 50
+OFFICE_SEARCH_MAX_PAGE_SIZE = 50
 MAX_PAGE = 10000
 
 
@@ -50,3 +51,6 @@ api.register_blueprint(new_retail_api)
 
 from .website import website_api
 api.register_blueprint(website_api)
+
+from .culture_tourism import culture_tourism_api
+api.register_blueprint(culture_tourism_api)
