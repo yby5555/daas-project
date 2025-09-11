@@ -135,9 +135,9 @@ def logic_countryside_search(form_data):
                 '$regex': form_data[TouristAttraction.Field.taName]
             }
         })
-    if form_data.get(TouristAttraction.Field.taCategory):
+    if form_data.get(TouristAttraction.Field.taBatchNumber):
         query.update({
-            TouristAttraction.Field.taCategory: form_data[TouristAttraction.Field.taCategory]
+            TouristAttraction.Field.taBatchNumber: form_data[TouristAttraction.Field.taBatchNumber]
         })
     if form_data.get(TouristAttraction.Field.taProvince):
         query.update({
@@ -151,7 +151,7 @@ def logic_countryside_search(form_data):
     # 返回字段
     fields = [
         TouristAttraction.Field.taName,
-        TouristAttraction.Field.taCategory,
+        TouristAttraction.Field.taBatchNumber,
         TouristAttraction.Field.taProvince,
         TouristAttraction.Field.taCity,
         TouristAttraction.Field.taRegion,
