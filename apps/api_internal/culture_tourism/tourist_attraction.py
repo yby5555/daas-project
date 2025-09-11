@@ -21,10 +21,10 @@ from apps.logic.culture_tourism.tourist_attraction import logic_tourist_attracti
 from apps.logic.permission import sign_auth
 from apps.utils.common import validate_pagination_params
 
-api = Blueprint('culture_tourism', __name__, url_prefix='/culture_tourism')
+api = Blueprint('tourist_attraction', __name__, url_prefix='/tourist_attraction')
 
 
-@api.route('/tourist_attraction/search', methods=["POST"])
+@api.route('/search', methods=["POST"])
 @validate_pagination_params
 @sign_auth
 @limiter.limit("50 per second")
@@ -39,7 +39,7 @@ def tourist_attraction_search():
     return jsonify(stat=1, data=result), HTTPStatus.OK
 
 
-@api.route('/tourist_attraction/<attraction_id>')
+@api.route('/<attraction_id>')
 @sign_auth
 @limiter.limit("50 per second")
 def tourist_attraction_details(attraction_id):

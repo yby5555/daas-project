@@ -51,6 +51,8 @@ def logic_tourist_attraction_search(form_data):
             TouristAttraction.Field.taCity: form_data[TouristAttraction.Field.taCity]
         })
 
+    print(query)
+
     # 返回字段
     fields = [
         TouristAttraction.Field.taName,
