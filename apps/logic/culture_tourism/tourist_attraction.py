@@ -17,7 +17,7 @@ from apps.utils.common import query_mongo_paginate
 from apps.utils.id_helper import la_id_to_name_id, name_id_to_la_id
 
 
-def logic_tourist_attraction_search(form_data):
+def logic_scenic_area_search(form_data):
     """
     旅游景区查询
     Args:
@@ -92,7 +92,7 @@ def logic_tourist_attraction_search(form_data):
     return 0, Error.GET_DATA_FAIL, None, None
 
 
-def logic_tourist_attraction_details(attraction_id):
+def logic_scenic_area_details(attraction_id):
     """
     旅游景区详情
     Args:
