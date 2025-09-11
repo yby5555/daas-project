@@ -69,10 +69,10 @@ def countryside_search():
     return jsonify(stat=1, data=result), HTTPStatus.OK
 
 
-@api.route('/countryside/<attraction_id>', methods=["POST"])
+@api.route('/countryside/<attraction_id>')
 @sign_auth
 @limiter.limit("50 per second")
-def countryside_search(attraction_id):
+def countryside_details(attraction_id):
     """
     乡村查询
     """
