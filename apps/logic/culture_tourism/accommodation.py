@@ -65,9 +65,9 @@ def logic_accommodation_search(form_data):
     # 注册资本
     reg_capital_range = {}
     if form_data.get('regCapitalMin'):
-        reg_capital_range['$gte'] = form_data['regCapitalMin']
+        reg_capital_range['$gte'] = form_data.get('regCapitalMin', type=int)
     if form_data.get('regCapitalMax'):
-        reg_capital_range['$lte'] = form_data['regCapitalMax']
+        reg_capital_range['$lte'] = form_data.get('regCapitalMax', type=int)
     if reg_capital_range:
         query.update({
             'regCapital.value': reg_capital_range
@@ -89,6 +89,7 @@ def logic_accommodation_search(form_data):
         Accommodation.Field.foundTime,
         Accommodation.Field.regCapital,
         Accommodation.Field.address,
+        Accommodation.Field.operStatus,
     ]
 
     accommodations, total = query_mongo_paginate(
@@ -98,7 +99,8 @@ def logic_accommodation_search(form_data):
     )
 
     for accommodation in accommodations:
-        accommodation[Accommodation.Field.nameId] = name_id_to_la_id(accommodation[Accommodation.Field.nameId])
+        if accommodation.get(Accommodation.Field.nameId):
+            accommodation[Accommodation.Field.nameId] = name_id_to_la_id(accommodation[Accommodation.Field.nameId])
 
     if accommodations:
         result = {

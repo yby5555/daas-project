@@ -19,6 +19,8 @@ class Accommodation(StaticBase):
 
     class Field:
         _id = '_id'
+        uuid = 'uuid'
+        sourceType = 'sourceType'
         taName = 'taName'  # 酒店/民宿名称
         taType = 'taType'  # 旅宿类型
         taLicenseNumber = 'taLicenseNumber'  # 标牌编号

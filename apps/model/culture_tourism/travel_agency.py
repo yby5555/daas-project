@@ -20,7 +20,10 @@ class TravelAgency(StaticBase):
 
     class Field:
         _id = '_id'
+        uuid = 'uuid'
         taName = 'taName'
+        contentSource = 'contentSource'
+        sourceType = 'sourceType'
         taType = 'taType'  # 旅宿类型
         taLicenseNumber = 'taLicenseNumber'  # 标牌编号
         taAddress = 'taAddress'

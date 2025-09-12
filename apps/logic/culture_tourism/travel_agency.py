@@ -61,9 +61,9 @@ def logic_travel_agency_search(form_data):
     # 注册资本
     reg_capital_range = {}
     if form_data.get('regCapitalMin'):
-        reg_capital_range['$gte'] = form_data['regCapitalMin']
+        reg_capital_range['$gte'] = form_data.get('regCapitalMin', type=int)
     if form_data.get('regCapitalMax'):
-        reg_capital_range['$lte'] = form_data['regCapitalMax']
+        reg_capital_range['$lte'] = form_data.get('regCapitalMax', type=int)
     if reg_capital_range:
         query.update({
             'regCapital.value': reg_capital_range
@@ -95,7 +95,8 @@ def logic_travel_agency_search(form_data):
     )
 
     for travel_agency in travel_agencies:
-        travel_agency[TravelAgency.Field.nameId] = name_id_to_la_id(travel_agency[TravelAgency.Field.nameId])
+        if travel_agency.get(TravelAgency.Field.nameId):
+            travel_agency[TravelAgency.Field.nameId] = name_id_to_la_id(travel_agency[TravelAgency.Field.nameId])
 
     if travel_agencies:
         result = {
