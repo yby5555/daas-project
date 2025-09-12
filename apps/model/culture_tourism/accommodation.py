@@ -25,6 +25,7 @@ class Accommodation(StaticBase):
         taType = 'taType'  # 旅宿类型
         taLicenseNumber = 'taLicenseNumber'  # 标牌编号
         taBatchNumber = 'taBatchNumber'  # 批次
+        taPublishDate = 'taPublishDate'  # 发布时间
         taProvince = 'taProvince'
         taCity = 'taCity'
         name = 'name'  # 经营主体
