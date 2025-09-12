@@ -82,6 +82,11 @@ def logic_scenic_area_search(form_data):
         if attraction.get(TouristAttraction.Field.taImage):
             attraction[TouristAttraction.Field.taImage] = TUNGEE_STATIC_URL + attraction[TouristAttraction.Field.taImage]
 
+        if attraction.get(TouristAttraction.Field.taOperatingEntity):
+            for entity in attraction[TouristAttraction.Field.taOperatingEntity]:
+                if entity.get('nameId'):
+                    entity['nameId'] = name_id_to_la_id(entity['nameId'])
+
     if attractions:
         result = {
             'dataList': attractions,
@@ -137,7 +142,14 @@ def logic_scenic_area_details(attraction_id):
         # 补充详情
         if details:
             attraction.update(details)
+
         attraction[TouristAttraction.Field._id] = name_id_to_la_id(attraction[TouristAttraction.Field._id])
+
+        if attraction.get(TouristAttraction.Field.taOperatingEntity):
+            for entity in attraction[TouristAttraction.Field.taOperatingEntity]:
+                if entity.get('nameId'):
+                    entity['nameId'] = name_id_to_la_id(entity['nameId'])
+
         return 1, {}, attraction, None
     else:
         return 0, Error.GET_DATA_FAIL, None, None
