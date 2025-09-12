@@ -66,7 +66,7 @@ def logic_travel_agency_search(form_data):
         reg_capital_range['$lte'] = form_data.get('regCapitalMax', type=int)
     if reg_capital_range:
         query.update({
-            'regCapital.value': reg_capital_range
+            TravelAgency.Field.regCapitalRmb: reg_capital_range
         })
     # 营业状态
     if form_data.get(TravelAgency.Field.operStatus):
