@@ -91,6 +91,7 @@ def logic_accommodation_search(form_data):
         Accommodation.Field.regCapital,
         Accommodation.Field.address,
         Accommodation.Field.operStatus,
+        Accommodation.Field.logo,
     ]
 
     sort = [
