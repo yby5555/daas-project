@@ -70,7 +70,8 @@ def logic_scenic_area_search(form_data):
     ]
 
     sort = [
-        (TouristAttraction.Field.taImage, -1)
+        (TouristAttraction.Field.hasImage, -1),
+        (TouristAttraction.Field.score, -1),
     ]
 
     attractions, total = query_mongo_paginate(
@@ -200,6 +201,7 @@ def logic_countryside_search(form_data):
     fields = [
         TouristAttraction.Field.taName,
         TouristAttraction.Field.taBatchNumber,
+        TouristAttraction.Field.taLicenseNumber,
         TouristAttraction.Field.taProvince,
         TouristAttraction.Field.taCity,
         TouristAttraction.Field.taRegion,
@@ -210,7 +212,8 @@ def logic_countryside_search(form_data):
     ]
 
     sort = [
-        (TouristAttraction.Field.taImage, -1)
+        (TouristAttraction.Field.hasImage, -1),
+        (TouristAttraction.Field.score, -1),
     ]
 
     attractions, total = query_mongo_paginate(

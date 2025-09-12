@@ -85,13 +85,18 @@ def logic_travel_agency_search(form_data):
         TravelAgency.Field.legalRepresentative,
         TravelAgency.Field.foundTime,
         TravelAgency.Field.regCapital,
+        TravelAgency.Field.operStatus,
         TravelAgency.Field.address,
         TravelAgency.Field.annualTurnoverAlgValue,
         TravelAgency.Field.businessTags,
     ]
 
+    sort = [
+        (TravelAgency.Field.isOperating, 1)
+    ]
+
     travel_agencies, total = query_mongo_paginate(
-        TravelAgency, query, fields, sort=None,
+        TravelAgency, query, fields, sort=sort,
         page=page_index,
         size=page_size,
     )

@@ -93,8 +93,12 @@ def logic_accommodation_search(form_data):
         Accommodation.Field.operStatus,
     ]
 
+    sort = [
+        (Accommodation.Field.isOperating, -1)
+    ]
+
     accommodations, total = query_mongo_paginate(
-        Accommodation, query, fields, sort=None,
+        Accommodation, query, fields, sort=sort,
         page=page_index,
         size=page_size,
     )
