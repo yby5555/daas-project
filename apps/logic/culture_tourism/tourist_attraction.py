@@ -67,6 +67,7 @@ def logic_scenic_area_search(form_data):
         TouristAttraction.Field.taOperatingEntity,
         TouristAttraction.Field.taImage,
         TouristAttraction.Field.taImageLink,
+        TouristAttraction.Field.taBatchNumber,
     ]
 
     sort = [
