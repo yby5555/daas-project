@@ -163,7 +163,7 @@ def logic_event_query(event_type, event_date_start, event_date_end, page_index, 
 
     sort = [
         (EnterpriseEvents.Field.eventDate, -1),
-        ('_id', 1)
+        # ('_id', 1)
     ]
 
     # 查询mongo
