@@ -35,6 +35,8 @@ def common_report_search(model, search_query, sort_query, page_index, page_size,
     """
 
     skip = (page_index - 1) * page_size
+    if sort_query:
+        sort_query.append(('_id', 1))
     cursor = model.s_col.find(search_query, fields).sort(sort_query)
     total = model.s_col.count_documents(search_query)
     result_list = list(cursor.skip(skip).limit(page_size))

@@ -15,7 +15,7 @@ from datetime import datetime
 import re
 
 from apps.api_internal import ES_MAX_PAGE_SIZE, MAX_PAGE, MAX_PAGE_SIZE, Error
-from apps.logic.industrial_merchants import query_mongo_paginate
+from apps.utils.common import query_mongo_paginate
 from apps.model.new_retail.commodity import Commodity
 from apps.utils.id_helper import la_id_to_name_id, name_id_to_la_id
 
