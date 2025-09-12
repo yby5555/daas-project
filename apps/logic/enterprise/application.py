@@ -45,7 +45,7 @@ def logic_get_application_by_name_id(name_id):
     name_id = la_id_to_name_id(name_id)
     query = {Application.Field.nameId: name_id}
     cursor = Application.s_col.find(query, fields).sort(
-        [(Application.Field.appUpgradeTime, -1), (Application.Field.appRate, -1)]
+        [(Application.Field.appUpgradeTime, -1), (Application.Field.appRate, -1), ('_id', 1)]
     )
     total = Application.s_col.count_documents(query)
     rtn_data_dict = dict()

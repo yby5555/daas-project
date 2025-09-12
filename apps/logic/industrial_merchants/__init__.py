@@ -121,6 +121,7 @@ def query_mongo_paginate(model, query, fields, sort, page=1, size=10, pop_id=Tru
         cursor = model.s_col.find(query)
     # 排序
     if sort:
+        sort.append(('_id', 1))
         cursor = cursor.sort(sort)
     # 翻页
     offset = (page - 1) * size
