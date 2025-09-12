@@ -83,6 +83,7 @@ def logic_accommodation_search(form_data):
         Accommodation.Field.taName,
         Accommodation.Field.taType,
         Accommodation.Field.taLicenseNumber,
+        Accommodation.Field.taPublishDate,
         Accommodation.Field.name,
         Accommodation.Field.nameId,
         Accommodation.Field.legalRepresentative,

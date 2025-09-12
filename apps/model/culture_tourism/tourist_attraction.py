@@ -10,10 +10,10 @@
     :date created: 2025-09-11
     :python version: 3.8
 """
-from apps.model.base import Base
+from apps.model.base import Base, StaticBase
 
 
-class TouristAttraction(Base):
+class TouristAttraction(StaticBase):
     """景区"""
     COL_NAME = 'tourist_attraction'
 
@@ -25,6 +25,7 @@ class TouristAttraction(Base):
         taBatchNumber = 'taBatchNumber'  # 认定/公示批次
         taEvaluationYear = 'taEvaluationYear'  # 评定/入选年份
         taLicenseNumber = 'taLicenseNumber'  # 编号
+        taOperatingEntity = 'taOperatingEntity'  # 运营主体
         taImage = 'taImage'  # 景区oss图片链接
         taImageLink = 'taImageLink'  # 景区图片链接
         taRegion = 'taRegion'  # 所属地区
