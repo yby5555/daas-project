@@ -40,4 +40,6 @@ class TravelAgency(StaticBase):
         regCapital = 'regCapital'  # 注册资本
         operStatus = 'operStatus'  # 企业状态
         legalRepresentative = 'legalRepresentative'  # 法定代表人
+        annualTurnoverAlgValue = 'annualTurnoverAlgValue'  # 年营业额
+        businessTags = 'businessTags'  # 标签
 
