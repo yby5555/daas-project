@@ -87,7 +87,8 @@ def logic_enterprise_query(match_keyword, keyword_type, event_type):
         })
 
     sort = [
-        (EnterpriseEvents.Field.eventDate, 1)
+        (EnterpriseEvents.Field.eventDate, 1),
+        ('_id', 1)
     ]
 
     events = EnterpriseEvents.s_col.find(query).sort(sort).limit(5000)
@@ -161,7 +162,8 @@ def logic_event_query(event_type, event_date_start, event_date_end, page_index, 
         })
 
     sort = [
-        (EnterpriseEvents.Field.eventDate, -1)
+        (EnterpriseEvents.Field.eventDate, -1),
+        ('_id', 1)
     ]
 
     # 查询mongo

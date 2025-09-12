@@ -196,7 +196,7 @@ def logic_economic_overview(match_keyword, keyword_type):
         Yearbook.Field.fixedAssetInvestmentRate,
         Yearbook.Field.retailSalesConsumerGoods,
         Yearbook.Field.retailSalesConsumerGoodsRate,
-    ]).sort([(Yearbook.Field.year, -1)]):
+    ]).sort([(Yearbook.Field.year, -1), ('_id', 1)]):
         key = f'{doc.get(Yearbook.Field.province)}-{doc.get(Yearbook.Field.city)}'
         # GDP
         if doc.get(Yearbook.Field.GDP):
@@ -326,7 +326,7 @@ def logic_infrastructure(match_keyword, keyword_type):
     result_map = defaultdict(dict)
     data_version = ''
 
-    for doc in Yearbook.s_col.find(query, fields).sort([(Yearbook.Field.year, -1)]):
+    for doc in Yearbook.s_col.find(query, fields).sort([(Yearbook.Field.year, -1), ('_id', 1)]):
         key = f'{doc.get(Yearbook.Field.province)}-{doc.get(Yearbook.Field.city)}'
         result = result_map[key]
         result.update({
@@ -428,7 +428,7 @@ def logic_population(match_keyword, keyword_type):
     result_map = defaultdict(dict)
     data_version = ''
 
-    for doc in Yearbook.s_col.find(query, fields).sort([(Yearbook.Field.year, -1)]):
+    for doc in Yearbook.s_col.find(query, fields).sort([(Yearbook.Field.year, -1), ('_id', 1)]):
         key = f'{doc.get(Yearbook.Field.province)}-{doc.get(Yearbook.Field.city)}'
         result = result_map[key]
         result.update({
@@ -538,7 +538,7 @@ def logic_financial_data(match_keyword, keyword_type):
     result_map = defaultdict(dict)
     data_version = ''
 
-    for doc in Yearbook.s_col.find(query, fields).sort([(Yearbook.Field.year, -1)]):
+    for doc in Yearbook.s_col.find(query, fields).sort([(Yearbook.Field.year, -1), ('_id', 1)]):
         key = f'{doc.get(Yearbook.Field.province)}-{doc.get(Yearbook.Field.city)}'
         result = result_map[key]
         result.update({
