@@ -74,7 +74,6 @@ def logic_high_potential_group_pagination(potential_tag, province, city, distric
     sort = [
         (HighPotentialGroup.Field.foundTime, -1),
         (HighPotentialGroup.Field.socialCreditCode, -1),
-        ('_id', 1)
     ]
 
     result, total = query_mongo_paginate(
