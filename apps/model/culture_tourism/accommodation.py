@@ -33,6 +33,7 @@ class Accommodation(StaticBase):
         address = 'address'  # 注册地址
         foundTime = 'foundTime'  # 注册时长
         regCapital = 'regCapital'  # 注册资本
+        regCapitalRmb = 'regCapitalRmb'  # 注册资本-人民币
         operStatus = 'operStatus'  # 企业状态
         legalRepresentative = 'legalRepresentative'  # 法定代表人
         logo = 'logo'
