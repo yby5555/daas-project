@@ -26,7 +26,8 @@ import ujson as ujson
 from flask import Response, request
 from pypinyin import pinyin as ppinyin, Style
 
-from apps.api_internal import Error, MAX_PAGE, MAX_PAGE_SIZE
+from apps.constants.common import MAX_PAGE, MAX_PAGE_SIZE
+from apps.constants.error_code import Error
 from apps.extensions.flask import jsonify
 
 

@@ -12,3 +12,7 @@
 """
 # 图片OSS前缀
 TUNGEE_STATIC_URL = "https://tungee-static.oss-cn-shenzhen.aliyuncs.com/"
+
+# 翻页限制
+MAX_PAGE_SIZE = 10
+MAX_PAGE = 10000
