@@ -73,6 +73,7 @@ def logic_scenic_area_search(form_data):
     sort = [
         (TouristAttraction.Field.hasImage, -1),
         (TouristAttraction.Field.score, -1),
+        (TouristAttraction.Field._id, 1),
     ]
 
     attractions, total = query_mongo_paginate(
@@ -215,6 +216,7 @@ def logic_countryside_search(form_data):
     sort = [
         (TouristAttraction.Field.hasImage, -1),
         (TouristAttraction.Field.score, -1),
+        (TouristAttraction.Field._id, 1),
     ]
 
     attractions, total = query_mongo_paginate(
