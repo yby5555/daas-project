@@ -12,6 +12,15 @@ mongodb.pwd: ''
 mongodb.is_replica: false
 mongodb.replica: ''
 
+# 静态文件Mongo
+static_mongodb.host: 'localhost:27017'
+static_mongodb.database: 'kh_static'
+static_mongodb.is_auth: false
+static_mongodb.user: ''
+static_mongodb.pwd: ''
+static_mongodb.is_replica: false
+static_mongodb.replica: ''
+
 # Redis
 redis.host: '127.0.0.1'
 redis.port: '6379'
