@@ -17,3 +17,9 @@ culture_tourism_api = Blueprint('culture_tourism', __name__, url_prefix='/daas/c
 
 from . import tourist_attraction
 culture_tourism_api.register_blueprint(tourist_attraction.api)
+
+from . import accommodation
+culture_tourism_api.register_blueprint(accommodation.api)
+
+from . import travel_agency
+culture_tourism_api.register_blueprint(travel_agency.api)

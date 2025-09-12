@@ -4,7 +4,7 @@ from pymongo import MongoClient
 
 from ..configs import cluster_configs
 
-__all__ = ['mongodb']
+__all__ = ['mongodb', 'static_mongodb']
 
 
 def get_mongodb(database, host='localhost:27017', is_auth=False,
@@ -66,3 +66,15 @@ mongodb = get_mongodb(
     replica=cluster_configs['mongodb.replica'],
 )
 
+
+static_mongodb = get_mongodb(
+    database=cluster_configs['static_mongodb.database'],
+    host=cluster_configs['static_mongodb.host'],
+    is_auth=cluster_configs['static_mongodb.is_auth'],
+    auth_mechanism=cluster_configs.get(
+        'static_mongodb.auth_mechanism', 'SCRAM-SHA-1'),
+    user=cluster_configs['static_mongodb.user'],
+    pwd=cluster_configs['static_mongodb.pwd'],
+    is_replica=cluster_configs['static_mongodb.is_replica'],
+    replica=cluster_configs['static_mongodb.replica'],
+)
