@@ -86,6 +86,8 @@ def logic_travel_agency_search(form_data):
         TravelAgency.Field.foundTime,
         TravelAgency.Field.regCapital,
         TravelAgency.Field.address,
+        TravelAgency.Field.annualTurnoverAlgValue,
+        TravelAgency.Field.businessTags,
     ]
 
     travel_agencies, total = query_mongo_paginate(

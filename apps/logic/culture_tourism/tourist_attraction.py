@@ -69,8 +69,12 @@ def logic_scenic_area_search(form_data):
         TouristAttraction.Field.taImageLink,
     ]
 
+    sort = [
+        (TouristAttraction.Field.taImage, -1)
+    ]
+
     attractions, total = query_mongo_paginate(
-        TouristAttraction, query, fields, sort=None,
+        TouristAttraction, query, fields, sort=sort,
         page=page_index,
         size=page_size,
         pop_id=False
@@ -205,8 +209,12 @@ def logic_countryside_search(form_data):
         TouristAttraction.Field.taImageLink,
     ]
 
+    sort = [
+        (TouristAttraction.Field.taImage, -1)
+    ]
+
     attractions, total = query_mongo_paginate(
-        TouristAttraction, query, fields, sort=None,
+        TouristAttraction, query, fields, sort=sort,
         page=page_index,
         size=page_size,
         pop_id=False
