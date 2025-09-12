@@ -35,3 +35,5 @@ class TouristAttraction(StaticBase):
         taSource = 'taSource'  # 来源
         taId = 'taId'  # 网站景区ID
         taUrl = 'taUrl'  # 源链接
+        hasImage = 'hasImage'
+        score = 'score'

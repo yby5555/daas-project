@@ -42,4 +42,5 @@ class TravelAgency(StaticBase):
         legalRepresentative = 'legalRepresentative'  # 法定代表人
         annualTurnoverAlgValue = 'annualTurnoverAlgValue'  # 年营业额
         businessTags = 'businessTags'  # 标签
+        isOperating = 'isOperating'
 

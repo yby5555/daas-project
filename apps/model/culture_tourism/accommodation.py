@@ -35,3 +35,4 @@ class Accommodation(StaticBase):
         regCapital = 'regCapital'  # 注册资本
         operStatus = 'operStatus'  # 企业状态
         legalRepresentative = 'legalRepresentative'  # 法定代表人
+        isOperating = 'isOperating'
