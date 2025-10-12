@@ -93,3 +93,23 @@ test_request(endpoint, params)
   'innovationAbilityGrade': 'A',
   'nameId': '37622fe9314536df'}}
 ```
+
+## 安装automcp环境
+- python版本要求：3.10
+```
+# 创建新的虚拟环境
+virtualenv automcp_venv -p python3.10
+
+# 加载虚拟环境
+source automcp_venv/bin/activate
+
+# 安装闭源大模型包
+pip3 install apps/mcp_server/auto_mcp/pkg/alephllm-0.1.1-py3-none-any.whl -i https://mirrors.aliyun.com/pypi/simple/
+
+# 安装统一其他包版本
+pip3 install -r automcp_requirements.txt -i https://mirrors.aliyun.com/pypi/simple/
+
+# 设置环境变量
+vim ~/.bashrc
+填入export LLM_CONFIGS=/你的大语言模型配置路径/llm_config.yaml
+```
