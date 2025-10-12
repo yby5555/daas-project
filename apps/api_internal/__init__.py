@@ -54,3 +54,6 @@ api.register_blueprint(website_api)
 
 from .culture_tourism import culture_tourism_api
 api.register_blueprint(culture_tourism_api)
+
+from .auto_mcp import auto_mcp_api
+api.register_blueprint(auto_mcp_api)

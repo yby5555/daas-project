@@ -29,7 +29,7 @@ def search_mcp_tools():
     """
     ## 查找合适的mcp工具
 
-    GET /api/auto-mcp/search_mcp_tools
+    GET /internal_api/daas/auto-mcp/search_mcp_tools
     Params:
         * query (str) - 待拆分的语句
     Return:

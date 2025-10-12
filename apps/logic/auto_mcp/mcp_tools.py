@@ -13,6 +13,7 @@
 """
 
 import json
+from apps.api_internal import Error
 from alephllm.utils.logger import get_logger
 from apps.configs.mcp_configs import mcp_configs
 from apps.utils.auto_mcp.chains import (
@@ -119,6 +120,8 @@ def logic_search_mcp_tools(query: str, recall_topk: int = 5, reranker_topk: int 
 
             step += 1
     except Exception as e:
-        raise Exception(f"工具查询失败: {str(e)}")
-    return mcp_parameter
+        return 0, Error.PARAMS_ERROR, None
+    if mcp_parameter:
+        return 1, None, {'dataList': mcp_parameter}
+    return 0, Error.GET_DATA_FAIL, None
 
