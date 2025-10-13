@@ -1,7 +1,7 @@
 from pymongo.collection import Collection
 from pymongo.read_preferences import ReadPreference
 
-from ..datasource.mongo import mongodb, static_mongodb
+from apps.datasource.mongo import mongodb, static_mongodb
 
 
 class _Metaclass(type):
