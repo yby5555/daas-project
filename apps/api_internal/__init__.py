@@ -1,3 +1,4 @@
+import importlib
 from flask import Blueprint
 
 api = Blueprint('internal_api', __name__)
@@ -59,8 +60,8 @@ from . import (
 # api.register_blueprint(auto_mcp_api)
 
 internal_blueprint_configs = [
-    ('estate', 'estate_api', '/daas/estate'),
-    ('auto_mcp', 'auto_mcp_api', '/daas/auto_mcp'),
+    ('apps.api_internal.estate', 'estate_api', '/daas/estate'),
+    ('apps.api_internal.auto_mcp', 'auto_mcp_api', '/daas/auto_mcp'),
 ]
 
 
@@ -75,11 +76,11 @@ def register_blueprints_with_try(api, configs):
         module_name, blueprint_name, url_prefix = config # 解包配置
         try:
             # 动态导入模块
-            module = __import__(f'.{module_name}', fromlist=[blueprint_name])
+            module = importlib.import_module(module_name)
             # 从模块中获取蓝图对象
             blueprint = getattr(module, blueprint_name)
             # 注册蓝图
-            api.register_blueprint(blueprint, url_prefix=url_prefix)
+            api.register_blueprint(blueprint, url_prefix=url_prefix, name=blueprint_name)
             print(f"成功注册蓝图: {module_name}.{blueprint_name} 到前缀 '{url_prefix}'")
         except ImportError as e:
             print(f"导入模块 {module_name} 失败: {e}")
