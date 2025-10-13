@@ -31,29 +31,62 @@ from . import (
     increment,
 )
 
-from .estate import estate_api
-api.register_blueprint(estate_api)
+# from .estate import estate_api
+# api.register_blueprint(estate_api)
+#
+# from .listed_enterprise import api as listed_enterprise_api
+# api.register_blueprint(listed_enterprise_api)
+#
+# from .industrial_merchants import industrial_merchants_api
+# api.register_blueprint(industrial_merchants_api)
+#
+# from .macro_statistics import macro_statistics_api
+# api.register_blueprint(macro_statistics_api)
+#
+# from .enterprise import enterprise_api
+# api.register_blueprint(enterprise_api)
+#
+# from .new_retail import new_retail_api
+# api.register_blueprint(new_retail_api)
+#
+# from .website import website_api
+# api.register_blueprint(website_api)
+#
+# from .culture_tourism import culture_tourism_api
+# api.register_blueprint(culture_tourism_api)
+#
+# from .auto_mcp import auto_mcp_api
+# api.register_blueprint(auto_mcp_api)
 
-from .listed_enterprise import api as listed_enterprise_api
-api.register_blueprint(listed_enterprise_api)
+internal_blueprint_configs = [
+    ('estate', 'estate_api', '/daas/estate'),
+    ('auto_mcp', 'auto_mcp_api', '/daas/auto_mcp'),
+]
 
-from .industrial_merchants import industrial_merchants_api
-api.register_blueprint(industrial_merchants_api)
 
-from .macro_statistics import macro_statistics_api
-api.register_blueprint(macro_statistics_api)
+def register_blueprints_with_try(api, configs):
+    """
+    使用for循环和try-except批量注册蓝图
 
-from .enterprise import enterprise_api
-api.register_blueprint(enterprise_api)
+    :param api: Flask应用实例或API实例
+    :param configs: 蓝图配置列表，每个元素是一个元组 (模块名, 蓝图变量名, url_prefix)
+    """
+    for config in configs:
+        module_name, blueprint_name, url_prefix = config # 解包配置
+        try:
+            # 动态导入模块
+            module = __import__(f'.{module_name}', fromlist=[blueprint_name])
+            # 从模块中获取蓝图对象
+            blueprint = getattr(module, blueprint_name)
+            # 注册蓝图
+            api.register_blueprint(blueprint, url_prefix=url_prefix)
+            print(f"成功注册蓝图: {module_name}.{blueprint_name} 到前缀 '{url_prefix}'")
+        except ImportError as e:
+            print(f"导入模块 {module_name} 失败: {e}")
+        except AttributeError as e:
+            print(f"在模块 {module_name} 中未找到蓝图对象 {blueprint_name}: {e}")
+        except Exception as e:
+            print(f"注册蓝图 {module_name}.{blueprint_name} 时发生未知错误: {e}")
 
-from .new_retail import new_retail_api
-api.register_blueprint(new_retail_api)
 
-from .website import website_api
-api.register_blueprint(website_api)
-
-from .culture_tourism import culture_tourism_api
-api.register_blueprint(culture_tourism_api)
-
-from .auto_mcp import auto_mcp_api
-api.register_blueprint(auto_mcp_api)
+register_blueprints_with_try(api, internal_blueprint_configs)
