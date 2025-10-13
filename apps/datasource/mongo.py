@@ -2,7 +2,7 @@ import urllib.parse
 
 from pymongo import MongoClient
 
-from ..configs import cluster_configs
+from apps.configs import cluster_configs
 
 __all__ = ['mongodb', 'static_mongodb']
 

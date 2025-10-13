@@ -15,10 +15,10 @@
 from flask import Blueprint
 
 
-api = Blueprint("listed_enterprise", __name__, url_prefix='/daas/listed_enterprise')
+listed_enterprise_api = Blueprint("listed_enterprise", __name__, url_prefix='/daas/listed_enterprise')
 
 from . import (
     stock_report
 )
 
-api.register_blueprint(stock_report.api)
+listed_enterprise_api.register_blueprint(stock_report.api)
