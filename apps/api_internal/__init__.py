@@ -32,35 +32,42 @@ from . import (
     increment,
 )
 
-# from .estate import estate_api
-# api.register_blueprint(estate_api)
-#
-# from .listed_enterprise import api as listed_enterprise_api
-# api.register_blueprint(listed_enterprise_api)
-#
-# from .industrial_merchants import industrial_merchants_api
-# api.register_blueprint(industrial_merchants_api)
-#
-# from .macro_statistics import macro_statistics_api
-# api.register_blueprint(macro_statistics_api)
-#
-# from .enterprise import enterprise_api
-# api.register_blueprint(enterprise_api)
-#
-# from .new_retail import new_retail_api
-# api.register_blueprint(new_retail_api)
-#
-# from .website import website_api
-# api.register_blueprint(website_api)
-#
-# from .culture_tourism import culture_tourism_api
-# api.register_blueprint(culture_tourism_api)
-#
-# from .auto_mcp import auto_mcp_api
-# api.register_blueprint(auto_mcp_api)
+from .estate import estate_api
+api.register_blueprint(estate_api)
+
+from .listed_enterprise import listed_enterprise_api
+api.register_blueprint(listed_enterprise_api)
+
+from .industrial_merchants import industrial_merchants_api
+api.register_blueprint(industrial_merchants_api)
+
+from .macro_statistics import macro_statistics_api
+api.register_blueprint(macro_statistics_api)
+
+from .enterprise import enterprise_api
+api.register_blueprint(enterprise_api)
+
+from .new_retail import new_retail_api
+api.register_blueprint(new_retail_api)
+
+from .website import website_api
+api.register_blueprint(website_api)
+
+from .culture_tourism import culture_tourism_api
+api.register_blueprint(culture_tourism_api)
+
+from .auto_mcp import auto_mcp_api
+api.register_blueprint(auto_mcp_api)
 
 internal_blueprint_configs = [
     ('apps.api_internal.estate', 'estate_api', '/daas/estate'),
+    ('apps.api_internal.listed_enterprise', 'listed_enterprise_api', '/daas/listed_enterprise'),
+    ('apps.api_internal.industrial_merchants', 'industrial_merchants_api', '/daas/industrial_merchants'),
+    ('apps.api_internal.macro_statistics', 'macro_statistics_api', '/daas/macro_statistics'),
+    ('apps.api_internal.enterprise', 'enterprise_api', '/daas/enterprise'),
+    ('apps.api_internal.new_retail', 'new_retail_api', '/daas/new_retail'),
+    ('apps.api_internal.website', 'website_api', '/daas/website'),
+    ('apps.api_internal.culture_tourism', 'culture_tourism_api', '/daas/culture_tourism'),
     ('apps.api_internal.auto_mcp', 'auto_mcp_api', '/daas/auto_mcp'),
 ]
 
