@@ -51,3 +51,12 @@ oss:
 
 increment:
   download_path: ''
+
+# 旷湖内部mongodb
+kuanghu_mongodb.host: 'localhost:27017'
+kuanghu_mongodb.database: 'kh_static'
+kuanghu_mongodb.is_auth: false
+kuanghu_mongodb.user: ''
+kuanghu_mongodb.pwd: ''
+kuanghu_mongodb.is_replica: false
+kuanghu_mongodb.replica: ''
