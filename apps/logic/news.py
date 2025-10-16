@@ -61,7 +61,7 @@ def get_news_query_command(keyword, pub_date_start, pub_date_end, source, start=
         'query': {'bool': {'must': must_list}},
         'sort': get_news_sort_list(keyword),
         'from': 0,
-        'size': 5000,
+        'size': 2000,
         'track_total_hits': True
     }
     return body
@@ -97,8 +97,8 @@ def logic_search_news(keyword, pub_date_start, pub_date_end, news_source, start,
         rtn_dict[news_title] = _tmp_dict
     # 应用层去重固定返回前100条数据，并动态计算total值
     if rtn_dict:
-        total = len(rtn_dict) if len(rtn_dict) <= 100 else total
-        for doc in list(rtn_dict.values())[:100]:
+        total = len(rtn_dict) if len(rtn_dict) <= 500 else total
+        for doc in list(rtn_dict.values())[:500]:
             rtn_data.append(doc)
         return 1, None, {
             'dataList': rtn_data,
@@ -125,11 +125,12 @@ def logic_get_hot_news(start, end):
         News.Field.informationHotSource, News.Field.informationHotScore,
         News.Field.informationHotDesc, News.Field.informationLink,
         News.Field.informationHotTag, News.Field.informationBrief,
-        News.Field.informationText, News.Field.update_time
+        News.Field.informationText, News.Field.update_time,
+        News.Field.informationSource,
     ]
     # 读全部 - 应用层去重，交给前端进行分页
     cursor = News.s_col.find(query, fields).sort([(News.Field.informationHotScore, -1)])
-    total = News.s_col.count_documents(query)
+    # total = News.s_col.count_documents(query)
     rtn_dict = dict()
     rtn_data = list()
     for doc in cursor:
