@@ -36,7 +36,7 @@ def pre_process_doc(doc):
     pub_time = doc[News.Field.informationPublishTime]
     title = doc[News.Field.informationTitle]
     source = doc[News.Field.informationSource]
-    _id = md5('_'.join([title, source, pub_time]).encode()).hexdigest()
+    _id = md5('_'.join([title, source, str(pub_time)]).encode()).hexdigest()
     doc['_id'] = la_id_to_name_id(_id)
     return doc
 
@@ -56,6 +56,7 @@ def mongo_cut_fields(doc):
         News.Field.informationSource,
         News.Field.informationText,
         News.Field.informationTitle,
+        News.Field.update_time,
     ]
     tmp_doc = {_: doc.get(_) for _ in fields if doc.get(_)}
     return tmp_doc
