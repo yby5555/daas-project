@@ -47,4 +47,23 @@ def estate_list():
     return jsonify(stat=1, data=result), HTTPStatus.OK
 
 
+@api.route('/estate_details/<estate_id>')
+@sign_auth
+@limiter.limit("50 per second")
+def estate_details(estate_id):
+    """
+    楼宇大数据详情页
+
+    Args:
+        estate_id:
+
+    Returns:
+
+    """
+    code, error, result, req_info = logic_estate_details(estate_id)
+    if code != 1:
+        return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
+    return jsonify(stat=1, data=result), HTTPStatus.OK
+
+
 

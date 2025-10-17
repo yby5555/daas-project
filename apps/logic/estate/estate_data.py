@@ -79,6 +79,7 @@ def logic_estate_list(keyword, address, property_type, industry_theme, page_inde
         Estate.Field.estateEnterpriseCount,
         Estate.Field.estateBuildingArea,
         Estate.Field.estateAverageRentPrice,
+        # TODO: 补充在地在册、在册企业
     ]
 
     total, estate_list = query_mongo_paginate(Estate, query, fields, sort=None, page=page_index, size=page_size, pop_id=False)
@@ -94,3 +95,51 @@ def logic_estate_list(keyword, address, property_type, industry_theme, page_inde
         }, None
 
     return 0, Error.GET_DATA_FAIL, None, None
+
+
+def logic_estate_details(estate_id):
+    """
+    楼宇大数据详情页
+    Args:
+        estate_id:
+
+    Returns:
+
+    """
+    try:
+        estate_id = la_id_to_name_id(estate_id)
+    except:
+        return 0, Error.PARAMS_ERROR, None, None
+
+    estate_details = Estate.s_col.find_one(
+        estate_id,
+        [
+            Estate.Field.estateName,
+            Estate.Field.estatePropertyType,
+            Estate.Field.estateThemeList,
+            Estate.Field.topIndustries,
+            Estate.Field.estateAliasName,
+            Estate.Field.estateBuildingArea,
+            Estate.Field.estateAverageRentPrice,
+            Estate.Field.estateAddress,
+            Estate.Field.estateDeveloper,
+            Estate.Field.estatePropertyEnterprise,
+            Estate.Field.estatePropertyType,
+            Estate.Field.estateBusinessCircle,
+            Estate.Field.estateBuildingArea,
+            Estate.Field.estateCompletionTime,
+            Estate.Field.estateTotalLayer,
+            Estate.Field.estateParkingSpace,
+            Estate.Field.estatePropertyCosts,
+            Estate.Field.estateLiftQuantity,
+            Estate.Field.estateDesc,
+            Estate.Field.aroundFacilities,
+            # TODO: 补充在地在册、在册企业
+        ]
+    )
+
+    if estate_details:
+        estate_details[Estate.Field._id] = name_id_to_la_id(estate_details[Estate.Field._id])
+        return 1, {}, estate_details, None
+    else:
+        return 0, Error.GET_DATA_FAIL, None, None
