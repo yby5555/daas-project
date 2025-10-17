@@ -1,0 +1,50 @@
+# -*- coding: utf-8 -*-
+"""
+    estate_data.py
+    ~~~~~~~
+    
+    楼宇大数据接口
+    
+    :author: YangYongKeng
+    :copyright: (c) 2025, Tungee
+    :date created: 2025-10-16
+    :python version: 3.8
+"""
+from http import HTTPStatus
+
+from flask import Blueprint, request
+
+from apps.extensions.flask import jsonify
+from apps.logic.api_limit import limiter
+from apps.logic.estate.estate_data import logic_estate_list, logic_estate_details
+from apps.logic.permission import sign_auth
+from apps.utils.common import validate_pagination_params
+
+api = Blueprint('estate_data', __name__, url_prefix='/daas/estate_data')
+
+
+@api.route('/estate_list', methods=['POST'])
+@validate_pagination_params
+@sign_auth
+@limiter.limit("50 per second")
+def estate_list():
+    """
+    楼宇大数据列表页查询
+    Returns:
+
+    """
+    keyword = request.form.get('keyword', default='')
+    address = request.form.get('estateAddress', default='')
+    property_type = request.form.get('estatePropertyType', default='')
+    industry_theme = request.form.get('estateThemeList', default='')
+    page_index = request.form.get('pageIndex', default=1, type=int)
+    page_size = request.form.get('pageSize', default=10, type=int)
+
+    code, error, result, req_info = logic_estate_list(keyword, address, property_type, industry_theme, page_index, page_size)
+
+    if code != 1:
+        return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
+    return jsonify(stat=1, data=result), HTTPStatus.OK
+
+
+

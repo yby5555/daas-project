@@ -17,8 +17,10 @@ estate_api = Blueprint('estate', __name__, url_prefix='/daas/estate')
 
 from . import (
     estate,
-    office
+    office,
+    estate_data
 )
 
 estate_api.register_blueprint(estate.api)
 estate_api.register_blueprint(office.api)
+estate_api.register_blueprint(estate_data.api)

@@ -29,6 +29,8 @@ class Estate(Base):
     * `estateDeveloper` (str) - 开发商
     * `estatePropertyEnterprise` (str) - 物业公司
     * `estatePropertyType` (str) - 物业类型(楼盘数据中的estateTypeCal)
+    * `estateThemeList` (list of str) - 楼盘主题列表
+    * `topIndustries` (list of str) - 数量前三的一级行业
     * `estateBusinessCircle` (str) - 商圈
     * `estateBuildingArea` (str) - 总建筑面积
     * `estateCompletionTime` (str) - 竣工时间
@@ -134,6 +136,8 @@ class Estate(Base):
         estateDeveloper = 'estateDeveloper'
         estatePropertyEnterprise = 'estatePropertyEnterprise'
         estatePropertyType = 'estatePropertyType'
+        estateThemeList = 'estateThemeList'
+        topIndustries = 'topIndustries'
         estateBusinessCircle = 'estateBusinessCircle'
         estateBuildingArea = 'estateBuildingArea'
         estateCompletionTime = 'estateCompletionTime'
