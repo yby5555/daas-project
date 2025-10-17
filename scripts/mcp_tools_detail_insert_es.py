@@ -15,7 +15,7 @@
 import sys
 from alephllm.utils.io import read_json
 from apps.configs.mcp_configs import mcp_configs
-from apps.mcp_server.auto_mcp.utils.chains import StoreChain
+from apps.utils.auto_mcp.chains import StoreChain
 
 
 def main(input_path):
