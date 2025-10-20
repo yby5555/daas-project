@@ -68,6 +68,14 @@ def logic_estate_list(keyword, address, property_type, industry_theme, page_inde
             {Estate.Field.estateThemeList: industry_theme}
         )
 
+    # 需要对入驻企业为0，且状态为未发布的进行过滤
+    query.update({
+        # 入驻企业不为0
+        Estate.Field.estateEnterpriseCount: {'$ne': 0},
+        # 状态为手工录入或已发布
+        Estate.Field.status: {'$in': [1, 2]}
+    })
+
     # 导出字段
     fields = [
         Estate.Field.estateName,

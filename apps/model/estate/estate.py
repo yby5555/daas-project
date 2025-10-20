@@ -69,6 +69,20 @@ class Estate(Base):
     * `estateCoords` (dict) - 电子围栏
         * `gridType` (str) 电子围栏类型-polygon/multipolygon
         * `coords` (list of list of list of list of float) 坐标点
+    * `status` (int) - 楼盘状态
+        * `0` - 未发布
+        * `1` - 手工录入
+        * `2` - 已发布
+        * `3` - 已删除
+    * `aroundFacilities` (list of dict) - 周边设施
+        * `type` (str) 类型
+        * `distance` (float) 距离
+        * `name` (str) 名称
+        * `location` (dict) 坐标
+            * `lng` (float) 经度
+            * `lat` (float) 纬度
+        * `address` (str) 地址
+        * `ooStoreId` (str) ooStore表_id
 
     * `estateEnterpriseSettleInByEnterpriseCount` (int) - 工商注册入驻企业数量
     * `estateEnterpriseSettleInByOfficeAddressCount` (int) - 办公地址入企业数量
@@ -125,15 +139,6 @@ class Estate(Base):
         * `estateName` (str) 楼盘名称
     * `estateEnterpriseActiveCount` (int) - 注册地址入驻企业活跃数量
     * `estateOfficeAddressActiveCount` (int) - 办公地址入驻企业活跃数量
-    * `aroundFacilities` (list of dict) - 周边设施
-        * `type` (str) 类型
-        * `distance` (float) 距离
-        * `name` (str) 名称
-        * `location` (dict) 坐标
-            * `lng` (float) 经度
-            * `lat` (float) 纬度
-        * `address` (str) 地址
-        * `ooStoreId` (str) ooStore表_id
     """
 
     COL_NAME = 'daas_estate'
@@ -162,6 +167,7 @@ class Estate(Base):
         estateLngAndLat = 'estateLngAndLat'
         estateCoords = 'estateCoords'
         estateEnterpriseIds = 'estateEnterpriseIds'
+        status = 'status'
         aroundFacilities = 'aroundFacilities'
 
         estateEnterpriseSettleInByEnterpriseCount = 'estateEnterpriseSettleInByEnterpriseCount'
