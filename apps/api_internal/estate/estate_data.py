@@ -16,7 +16,7 @@ from flask import Blueprint, request
 
 from apps.extensions.flask import jsonify
 from apps.logic.api_limit import limiter
-from apps.logic.estate.estate_data import logic_estate_list, logic_estate_details
+from apps.logic.estate.estate_data import logic_estate_list, logic_estate_details, logic_estate_analysis
 from apps.logic.permission import sign_auth
 from apps.utils.common import validate_pagination_params
 
@@ -52,7 +52,7 @@ def estate_list():
 @limiter.limit("50 per second")
 def estate_details(estate_id):
     """
-    楼宇大数据详情页
+    楼宇大数据详情页-楼宇信息
 
     Args:
         estate_id:
@@ -61,6 +61,26 @@ def estate_details(estate_id):
 
     """
     code, error, result, req_info = logic_estate_details(estate_id)
+    if code != 1:
+        return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
+    return jsonify(stat=1, data=result), HTTPStatus.OK
+
+
+
+@api.route('/estate_analysis/<estate_id>')
+@sign_auth
+@limiter.limit("50 per second")
+def estate_analysis(estate_id):
+    """
+    楼宇大数据详情页-楼宇分析
+
+    Args:
+        estate_id:
+
+    Returns:
+
+    """
+    code, error, result, req_info = logic_estate_analysis(estate_id)
     if code != 1:
         return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
     return jsonify(stat=1, data=result), HTTPStatus.OK
