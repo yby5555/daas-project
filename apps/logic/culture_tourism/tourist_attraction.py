@@ -51,6 +51,10 @@ def logic_scenic_area_search(form_data):
         query.update({
             TouristAttraction.Field.taCity: form_data[TouristAttraction.Field.taCity]
         })
+    if form_data.get(TouristAttraction.Field.taBatchNumber):
+        query.update({
+            TouristAttraction.Field.taBatchNumber: form_data[TouristAttraction.Field.taBatchNumber]
+        })
 
     # 限定国标景区
     query.update({TouristAttraction.Field.taType: "国标景区"})
@@ -67,10 +71,17 @@ def logic_scenic_area_search(form_data):
         TouristAttraction.Field.taOperatingEntity,
         TouristAttraction.Field.taImage,
         TouristAttraction.Field.taImageLink,
+        TouristAttraction.Field.taBatchNumber,
+        TouristAttraction.Field.taAddressValue,
+    ]
+
+    sort = [
+        (TouristAttraction.Field.hasImage, -1),
+        (TouristAttraction.Field.score, -1),
     ]
 
     attractions, total = query_mongo_paginate(
-        TouristAttraction, query, fields, sort=None,
+        TouristAttraction, query, fields, sort=sort,
         page=page_index,
         size=page_size,
         pop_id=False
@@ -79,8 +90,13 @@ def logic_scenic_area_search(form_data):
     for attraction in attractions:
         attraction[TouristAttraction.Field._id] = name_id_to_la_id(attraction[TouristAttraction.Field._id])
 
-        if attraction.get(TouristAttraction.Field.taImage):
-            attraction[TouristAttraction.Field.taImage] = TUNGEE_STATIC_URL + attraction[TouristAttraction.Field.taImage]
+        # if attraction.get(TouristAttraction.Field.taImage):
+        #     attraction[TouristAttraction.Field.taImage] = TUNGEE_STATIC_URL + attraction[TouristAttraction.Field.taImage]
+
+        if attraction.get(TouristAttraction.Field.taOperatingEntity):
+            for entity in attraction[TouristAttraction.Field.taOperatingEntity]:
+                if entity.get('nameId'):
+                    entity['nameId'] = name_id_to_la_id(entity['nameId'])
 
     if attractions:
         result = {
@@ -108,19 +124,12 @@ def logic_scenic_area_details(attraction_id):
     except:
         return 0, Error.PARAMS_ERROR, None, None
 
-    attraction = TouristAttraction.s_col.find_one(
-        attraction_id,
-        [
-            TouristAttraction.Field.taName,
-            TouristAttraction.Field.taType,
-            TouristAttraction.Field.taBatchNumber,
-        ]
-    )
-
-    details = AttractionDetails.s_col.find_one(
+    scenic_area_details = AttractionDetails.s_col.find_one(
         attraction_id,
         [
             AttractionDetails.Field.taName,
+            AttractionDetails.Field.taCategory,
+            AttractionDetails.Field.taBatchNumber,
             AttractionDetails.Field.taAddress,
             AttractionDetails.Field.taLandArea,
             AttractionDetails.Field.taBuildingArea,
@@ -133,12 +142,15 @@ def logic_scenic_area_details(attraction_id):
         ]
     )
 
-    if attraction:
-        # 补充详情
-        if details:
-            attraction.update(details)
-        attraction[TouristAttraction.Field._id] = name_id_to_la_id(attraction[TouristAttraction.Field._id])
-        return 1, {}, attraction, None
+    if scenic_area_details:
+        scenic_area_details[TouristAttraction.Field._id] = name_id_to_la_id(scenic_area_details[TouristAttraction.Field._id])
+
+        if scenic_area_details.get(TouristAttraction.Field.taOperatingEntity):
+            for entity in scenic_area_details[TouristAttraction.Field.taOperatingEntity]:
+                if entity.get('nameId'):
+                    entity['nameId'] = name_id_to_la_id(entity['nameId'])
+
+        return 1, {}, scenic_area_details, None
     else:
         return 0, Error.GET_DATA_FAIL, None, None
 
@@ -184,6 +196,7 @@ def logic_countryside_search(form_data):
     fields = [
         TouristAttraction.Field.taName,
         TouristAttraction.Field.taBatchNumber,
+        TouristAttraction.Field.taLicenseNumber,
         TouristAttraction.Field.taProvince,
         TouristAttraction.Field.taCity,
         TouristAttraction.Field.taRegion,
@@ -193,8 +206,13 @@ def logic_countryside_search(form_data):
         TouristAttraction.Field.taImageLink,
     ]
 
+    sort = [
+        (TouristAttraction.Field.hasImage, -1),
+        (TouristAttraction.Field.score, -1),
+    ]
+
     attractions, total = query_mongo_paginate(
-        TouristAttraction, query, fields, sort=None,
+        TouristAttraction, query, fields, sort=sort,
         page=page_index,
         size=page_size,
         pop_id=False
@@ -232,33 +250,22 @@ def logic_countryside_details(attraction_id):
     except:
         return 0, Error.PARAMS_ERROR, None, None
 
-    attraction = TouristAttraction.s_col.find_one(
+    countryside_details = AttractionDetails.s_col.find_one(
         attraction_id,
         [
-            TouristAttraction.Field.taName,
-            TouristAttraction.Field.taBatchNumber,
-            TouristAttraction.Field.taLicenseNumber,
-        ]
-    )
-
-    details = AttractionDetails.s_col.find_one(
-        attraction_id,
-        [
+            AttractionDetails.Field.taName,
             AttractionDetails.Field.taAddress,
-            AttractionDetails.Field.taProvince,
-            AttractionDetails.Field.taCity,
-            AttractionDetails.Field.taDistrict,
+            AttractionDetails.Field.taCategory,
+            AttractionDetails.Field.taBatchNumber,
+            AttractionDetails.Field.taLicenseNumber,
             AttractionDetails.Field.taLandArea,
             AttractionDetails.Field.taIntroduction,
             AttractionDetails.Field.taPlanning,
         ]
     )
 
-    if attraction:
-        # 补充详情
-        if details:
-            attraction.update(details)
-        attraction[TouristAttraction.Field._id] = name_id_to_la_id(attraction[TouristAttraction.Field._id])
-        return 1, {}, attraction, None
+    if countryside_details:
+        countryside_details[TouristAttraction.Field._id] = name_id_to_la_id(countryside_details[TouristAttraction.Field._id])
+        return 1, {}, countryside_details, None
     else:
         return 0, Error.GET_DATA_FAIL, None, None

@@ -21,11 +21,9 @@ class AttractionDetails(StaticBase):
     class Field:
         _id = '_id'
         taName = 'taName'  # 景区名
-        # taBatchNumber = 'taBatchNumber'  # 公布批次
-        # taLicenseNumber = 'taLicenseNumber'  # 编号
-        taProvince = 'taProvince'  # 省
-        taCity = 'taCity'  # 市
-        taDistrict = 'taDistrict'  # 区
+        taCategory = 'taCategory'  # 景区类型
+        taBatchNumber = 'taBatchNumber'  # 公布批次 | 景区等级
+        taLicenseNumber = 'taLicenseNumber'  # 编号
         taAddress = 'taAddress'  # 详细地址
         taOperatingEntity = 'taOperatingEntity'  # 运营主体
         taFeatures = 'taFeatures'  # 核心特色

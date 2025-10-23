@@ -70,7 +70,7 @@ def logic_accommodation_search(form_data):
         reg_capital_range['$lte'] = form_data.get('regCapitalMax', type=int)
     if reg_capital_range:
         query.update({
-            'regCapital.value': reg_capital_range
+            Accommodation.Field.regCapitalRmb: reg_capital_range
         })
     # 营业状态
     if form_data.get(Accommodation.Field.operStatus):
@@ -91,10 +91,15 @@ def logic_accommodation_search(form_data):
         Accommodation.Field.regCapital,
         Accommodation.Field.address,
         Accommodation.Field.operStatus,
+        Accommodation.Field.logo,
+    ]
+
+    sort = [
+        (Accommodation.Field.isOperating, -1),
     ]
 
     accommodations, total = query_mongo_paginate(
-        Accommodation, query, fields, sort=None,
+        Accommodation, query, fields, sort=sort,
         page=page_index,
         size=page_size,
     )

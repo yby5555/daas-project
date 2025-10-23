@@ -5,12 +5,12 @@ from http import HTTPStatus
 from flask import request
 
 from . import api, Error
-from ..extensions import logger
-from ..extensions.flask import jsonify
-from ..logic.api_limit import limiter
-from ..logic.permission import sign_auth
-from ..logic.demo import get_demo_result
-from ..logic.daas import logic_search_stock_report
+from apps.extensions import logger
+from apps.extensions.flask import jsonify
+from apps.logic.api_limit import limiter
+from apps.logic.permission import sign_auth
+from apps.logic.demo import get_demo_result
+from apps.logic.daas import logic_search_stock_report
 
 
 @limiter.limit("5 per day")

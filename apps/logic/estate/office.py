@@ -57,6 +57,7 @@ def common_office_search(model, search_query, page_index, page_size, fields, sor
     skip = (page_index - 1) * page_size
     cursor = model.s_col.find(search_query, fields)
     if sort_query:
+        sort_query.append(('_id', 1))
         cursor = cursor.sort(sort_query)
     total = model.s_col.count_documents(search_query)
     result_list = list(cursor.skip(skip).limit(page_size))

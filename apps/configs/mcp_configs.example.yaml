@@ -1,0 +1,17 @@
+# -------------------------------------------
+# mcp检索器
+# -------------------------------------------
+retriver:
+  elasticsearch:
+      elasticsearch_url: ""
+      index_name: ""
+
+  tei:
+    embedding_url: ""
+
+llm:
+  api_keys: ["your api_keys"]
+  api_base: "your api_base"
+  model: "your model"
+  temperature: 0.1
+  json_mode: False

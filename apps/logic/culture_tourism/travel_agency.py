@@ -66,7 +66,7 @@ def logic_travel_agency_search(form_data):
         reg_capital_range['$lte'] = form_data.get('regCapitalMax', type=int)
     if reg_capital_range:
         query.update({
-            'regCapital.value': reg_capital_range
+            TravelAgency.Field.regCapitalRmb: reg_capital_range
         })
     # 营业状态
     if form_data.get(TravelAgency.Field.operStatus):
@@ -85,11 +85,19 @@ def logic_travel_agency_search(form_data):
         TravelAgency.Field.legalRepresentative,
         TravelAgency.Field.foundTime,
         TravelAgency.Field.regCapital,
+        TravelAgency.Field.operStatus,
         TravelAgency.Field.address,
+        TravelAgency.Field.annualTurnoverAlgValue,
+        TravelAgency.Field.businessTags,
+        TravelAgency.Field.logo,
+    ]
+
+    sort = [
+        (TravelAgency.Field.isOperating, -1),
     ]
 
     travel_agencies, total = query_mongo_paginate(
-        TravelAgency, query, fields, sort=None,
+        TravelAgency, query, fields, sort=sort,
         page=page_index,
         size=page_size,
     )

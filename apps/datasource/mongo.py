@@ -2,7 +2,7 @@ import urllib.parse
 
 from pymongo import MongoClient
 
-from ..configs import cluster_configs
+from apps.configs import cluster_configs
 
 __all__ = ['mongodb', 'static_mongodb']
 
@@ -77,4 +77,17 @@ static_mongodb = get_mongodb(
     pwd=cluster_configs['static_mongodb.pwd'],
     is_replica=cluster_configs['static_mongodb.is_replica'],
     replica=cluster_configs['static_mongodb.replica'],
+)
+
+
+kh_spider_mongodb = get_mongodb(
+    database=cluster_configs['kuanghu_mongodb.database'],
+    host=cluster_configs['kuanghu_mongodb.host'],
+    is_auth=cluster_configs['kuanghu_mongodb.is_auth'],
+    auth_mechanism=cluster_configs.get(
+        'kuanghu_mongodb.auth_mechanism', 'SCRAM-SHA-1'),
+    user=cluster_configs['kuanghu_mongodb.user'],
+    pwd=cluster_configs['kuanghu_mongodb.pwd'],
+    is_replica=cluster_configs['kuanghu_mongodb.is_replica'],
+    replica=cluster_configs['kuanghu_mongodb.replica'],
 )

@@ -38,6 +38,11 @@ class TravelAgency(StaticBase):
         address = 'address'  # 注册地址
         foundTime = 'foundTime'  # 注册时长
         regCapital = 'regCapital'  # 注册资本
+        regCapitalRmb = 'regCapitalRmb'  # 注册资本-人民币
         operStatus = 'operStatus'  # 企业状态
         legalRepresentative = 'legalRepresentative'  # 法定代表人
+        annualTurnoverAlgValue = 'annualTurnoverAlgValue'  # 年营业额
+        businessTags = 'businessTags'  # 标签
+        logo = 'logo'
+        isOperating = 'isOperating'
 
