@@ -221,8 +221,8 @@ def logic_countryside_search(form_data):
     for attraction in attractions:
         attraction[TouristAttraction.Field._id] = name_id_to_la_id(attraction[TouristAttraction.Field._id])
 
-        if attraction.get(TouristAttraction.Field.taImage):
-            attraction[TouristAttraction.Field.taImage] = TUNGEE_STATIC_URL + attraction[TouristAttraction.Field.taImage]
+        # if attraction.get(TouristAttraction.Field.taImage):
+        #     attraction[TouristAttraction.Field.taImage] = TUNGEE_STATIC_URL + attraction[TouristAttraction.Field.taImage]
 
     if attractions:
         result = {
