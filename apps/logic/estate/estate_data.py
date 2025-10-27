@@ -10,10 +10,17 @@
     :date created: 2025-10-16
     :python version: 3.8
 """
+import logging
+
 from apps.api_internal import Error
+from apps.constants.common import ES_MAX_PAGE_SIZE, MAX_PAGE
 from apps.model.estate.estate import Estate
+from apps.model.estate.estate_enterprise import EstateEnterprise
 from apps.utils.common import query_mongo_paginate
 from apps.utils.id_helper import name_id_to_la_id, la_id_to_name_id
+
+
+logger = logging.getLogger('default')
 
 
 def logic_estate_list(keyword, address, property_type, industry_theme, page_index, page_size):
@@ -262,3 +269,331 @@ def logic_estate_analysis(estate_id):
         return 1, {}, estate_details, None
     else:
         return 0, Error.GET_DATA_FAIL, None, None
+
+
+def logic_estate_enterprise(estate_id, form_data):
+    """
+    楼宇大数据-办公企业
+
+    Args:
+        estate_id:
+        form_data:
+
+    Returns:
+
+    """
+    try:
+        estate_id = la_id_to_name_id(estate_id)
+    except:
+        return 0, Error.PARAMS_ERROR, None, None
+
+    # 验证翻页参数
+    page_index = form_data.get('pageIndex', default=1, type=int)
+    page_size = form_data.get('pageSize', default=10, type=int)
+    try:
+        assert 0 < page_index <= MAX_PAGE and 0 < page_size <= ES_MAX_PAGE_SIZE
+    except AssertionError:
+        return 0, Error.PARAMS_ERROR, None
+
+    must_list = []
+
+    # 入驻信息查询条件
+    settle_must_list = [
+        # 入驻楼盘
+        {"term": {"estateList.estateId": estate_id}}
+    ]
+
+    # 入驻分类
+    if form_data.get('settleType'):
+        settle_must_list.append(
+            {"term": {"estateList.settleType": form_data['settleType']}}
+        )
+
+    # 入驻时间
+    if form_data.get('settleTime'):
+        min_date = form_data.get('settleTime', {}).get('min')
+        max_date = form_data.get('settleTime', {}).get('max')
+        date_range = {}
+        if min_date:
+            date_range['gte'] = min_date
+        if max_date:
+            date_range['lte'] = max_date
+        settle_must_list.append(
+            {"range": {"estateList.settleTime": date_range}}
+        )
+
+    # 楼盘入驻信息嵌套查询
+    settle_nested_query = {
+        "nested": {
+            "path": "estateList",
+            "query": {
+                "bool": {
+                    "must": settle_must_list
+                }
+            }
+        }
+    }
+    must_list.append(settle_nested_query)
+
+    # 办公地址-多级查询（允许筛选不是该入驻楼盘的办公地址）
+    office_should_list = []
+    if form_data.get('officeAddressList'):
+        for office_level_list in form_data.get('officeAddressList', []):
+            office_must = []
+            for field, value in zip(
+                    ['officeProvince', 'officeCity', 'officeDistrict'],
+                    office_level_list
+            ):
+                office_must.append({
+                    'term': {f'estateList.settleAddress.{field}': value}
+                })
+            office_should_list.append({"bool": {"must": office_must}})
+
+    # 办公地址-详细地址
+    if form_data.get('officeAddressValue'):
+        for value in form_data.get('officeAddressValue', []):
+            office_should_list.append(
+                {"match_phrase": {"estateList.settleAddress.officeAddress": value}}
+            )
+
+    # 办公地址嵌套查询
+    if office_should_list:
+        office_nested_query = {
+            "nested": {
+                "path": "estateList",
+                "query": {
+                    "bool": {
+                        "should": office_should_list
+                    }
+                }
+            }
+        }
+        must_list.append(office_nested_query)
+
+    # 注册地址-区域分级
+    address_should_list = []
+    if form_data.get(EstateEnterprise.Field.address):
+        for address_level_list in form_data.get('addressList', []):
+            address_must = []
+            for field, value in zip(
+                    ['province', 'city', 'district'],
+                    address_level_list
+            ):
+                address_must.append({
+                    'term': {f'address.{field}': value}
+                })
+            address_should_list.append({"bool": {"must": address_must}})
+
+    # 注册地址-详细地址
+    if form_data.get('addressValue'):
+        for value in form_data.get('addressValue', []):
+            address_should_list.append(
+                {"match_phrase": {"address.value": value}}
+            )
+
+    if address_should_list:
+        must_list.append({'bool': {'should': address_should_list}})
+
+    # 最新工商地址变更时间
+    if form_data.get(EstateEnterprise.Field.lastAddressChangeDate):
+        min_date = form_data.get(EstateEnterprise.Field.lastAddressChangeDate, {}).get('min')
+        max_date = form_data.get(EstateEnterprise.Field.lastAddressChangeDate, {}).get('max')
+        date_range = {}
+        if min_date:
+            date_range['gte'] = min_date
+        if max_date:
+            date_range['lte'] = max_date
+        must_list.append(
+            {"range": {EstateEnterprise.Field.lastAddressChangeDate: date_range}}
+        )
+
+    # 营业状态
+    if form_data.get(EstateEnterprise.Field.operStatus_v2):
+        must_list.append({
+            "term": {"operStatus_v2.first": form_data[EstateEnterprise.Field.operStatus_v2]}
+        })
+
+    # 注册时长
+    if form_data.get(EstateEnterprise.Field.foundTime):
+        min_date = form_data.get(EstateEnterprise.Field.foundTime, {}).get('min')
+        max_date = form_data.get(EstateEnterprise.Field.foundTime, {}).get('max')
+        date_range = {}
+        if min_date:
+            date_range['gte'] = min_date
+        if max_date:
+            date_range['lte'] = max_date
+        must_list.append(
+            {"range": {EstateEnterprise.Field.foundTime: date_range}}
+        )
+
+    # 注册资本
+    if form_data.get(EstateEnterprise.Field.regCapitalRmb):
+        min_value = form_data.get(EstateEnterprise.Field.regCapitalRmb, {}).get('min')
+        max_value = form_data.get(EstateEnterprise.Field.regCapitalRmb, {}).get('max')
+        value_range = {}
+        if min_value:
+            value_range['gte'] = min_value
+        if max_value:
+            value_range['lte'] = max_value
+        must_list.append(
+            {"range": {EstateEnterprise.Field.regCapitalRmb: value_range}}
+        )
+
+    # 所属行业
+    if form_data.get('industryList'):
+        industry_should_list = []
+        for industry_level_list in form_data.get('industryList', []):
+            industry_must = []
+            for industry_level, value in zip(
+                [
+                    EstateEnterprise.Field.firstIndustriesV2,
+                    EstateEnterprise.Field.secondIndustriesV2,
+                    EstateEnterprise.Field.thirdIndustriesV2,
+                    EstateEnterprise.Field.fourthIndustriesV2,
+                ],
+                industry_level_list
+            ):
+                industry_must.append(
+                    {"term": {industry_level: value}}
+                )
+            if industry_must:
+                industry_should_list.append({
+                    "bool": {"must": industry_must}
+                })
+        if industry_should_list:
+            must_list.append({"bool": {"should": industry_should_list}})
+
+    # 是否经营异常（有经营异常:1,无经营异常:没有该字段）
+    if EstateEnterprise.Field.isAnomaly in form_data:
+        value = form_data[EstateEnterprise.Field.isAnomaly]
+        if value == 1:
+            must_list.append({"exists": {"field": EstateEnterprise.Field.isAnomaly}})
+        elif value == 0:
+            must_list.append({"bool": {"must_not": {"exists": {"field": EstateEnterprise.Field.isAnomaly}}}})
+
+    # 榜单企业、规上企业
+    for tag in [
+        EstateEnterprise.Field.isSpecializedAndNew,
+        EstateEnterprise.Field.isSpecializedAndNewGiant,
+        EstateEnterprise.Field.isUnicornEnterprise,
+        EstateEnterprise.Field.isGazelleEnterprise,
+        EstateEnterprise.Field.isTopEnterprise,
+        EstateEnterprise.Field.isManufacturing500,
+        EstateEnterprise.Field.isFactory500,
+        EstateEnterprise.Field.isPrivate500,
+        EstateEnterprise.Field.isTopEconomic500,
+        EstateEnterprise.Field.isGreenFactory,
+        EstateEnterprise.Field.isGreenProduct,
+        EstateEnterprise.Field.isManufacturingChamp,
+        EstateEnterprise.Field.isTechInnovateModel,
+        EstateEnterprise.Field.isEnterpriseTechCenter,
+        EstateEnterprise.Field.isEaglet,
+        EstateEnterprise.Field.isMakerSpace,
+        EstateEnterprise.Field.isHighTechEnterprise,
+        EstateEnterprise.Field.isTechnologySMEs,
+        EstateEnterprise.Field.isInnovativeSMEnterprise,
+        EstateEnterprise.Field.isAboveScaleIndustry,
+        EstateEnterprise.Field.isAboveScaleService,
+        EstateEnterprise.Field.isAboveScaleWholesaleRetail,
+        EstateEnterprise.Field.isAboveScaleAccommodationCatering,
+    ]:
+        if tag in form_data:
+            value = form_data[tag]
+            if value == 1:
+                must_list.append({"exists": {"field": tag}})
+            elif value == 0:
+                must_list.append({"bool": {"must_not": {"exists": {"field": tag}}}})
+
+    # 企业名称
+    if form_data.get(EstateEnterprise.Field.name):
+        must_list.append(
+            {
+                "multi_match": {
+                    "query": form_data[EstateEnterprise.Field.name],
+                    "type": "phrase",
+                    "fields": ["name", "name.short", "name.pinyin"]
+                }
+            }
+        )
+
+    # 构造查询条件
+    query = {
+        "bool": {
+            "must": must_list
+        }
+    }
+    logger.info(query)
+
+    # 导出字段
+    fields = [
+        EstateEnterprise.Field.name,
+        EstateEnterprise.Field.operStatus_v2,
+        EstateEnterprise.Field.enterpriseScaleAlgValueV2,
+        EstateEnterprise.Field.isSpecializedAndNew,
+        EstateEnterprise.Field.isSpecializedAndNewGiant,
+        EstateEnterprise.Field.isUnicornEnterprise,
+        EstateEnterprise.Field.isGazelleEnterprise,
+        EstateEnterprise.Field.isTopEnterprise,
+        EstateEnterprise.Field.isManufacturing500,
+        EstateEnterprise.Field.isFactory500,
+        EstateEnterprise.Field.isPrivate500,
+        EstateEnterprise.Field.isTopEconomic500,
+        EstateEnterprise.Field.isGreenFactory,
+        EstateEnterprise.Field.isGreenProduct,
+        EstateEnterprise.Field.isManufacturingChamp,
+        EstateEnterprise.Field.isTechInnovateModel,
+        EstateEnterprise.Field.isEnterpriseTechCenter,
+        EstateEnterprise.Field.isEaglet,
+        EstateEnterprise.Field.isMakerSpace,
+        EstateEnterprise.Field.isHighTechEnterprise,
+        EstateEnterprise.Field.isTechnologySMEs,
+        EstateEnterprise.Field.isInnovativeSMEnterprise,
+        EstateEnterprise.Field.isAboveScaleIndustry,
+        EstateEnterprise.Field.isAboveScaleService,
+        EstateEnterprise.Field.isAboveScaleWholesaleRetail,
+        EstateEnterprise.Field.isAboveScaleAccommodationCatering,
+        EstateEnterprise.Field.regCapitalOrigin,
+        EstateEnterprise.Field.foundTime,
+        EstateEnterprise.Field.address,
+        EstateEnterprise.Field.legalRepresentative,
+        EstateEnterprise.Field.firstIndustriesV2,
+        EstateEnterprise.Field.secondIndustriesV2,
+        EstateEnterprise.Field.thirdIndustriesV2,
+        EstateEnterprise.Field.fourthIndustriesV2,
+        EstateEnterprise.Field.estateList
+    ]
+
+    # 排序条件
+    sort = []
+
+    search_params = {
+        "from": (page_index - 1) * page_size,
+        "size": page_size,
+        "query": query,  # 查询条件
+        "_source": fields,
+        "sort": sort,  # 排序规则
+        "aggs": dict(),  # 目前搜索没有聚合条件
+        "track_total_hits": True,  # 返回的total使用真实total，否则超过1w时，结果返回的total是 大于等于(gte)10000
+        "track_scores": True,  # 是否无论如何也进行评分(有排序条件的时候，是不会计算评分的，_score为空)
+    }
+
+    es_data = EstateEnterprise.es_connector.search(search_params)
+
+    total = es_data["hits"]["total"]["value"]
+    hits = es_data["hits"]["hits"]
+    result_list = list()
+    for hit in hits:
+        result = hit['_source']
+        result[EstateEnterprise.Field._id] = name_id_to_la_id(hit[EstateEnterprise.Field._id])
+        result_list.append(result)
+
+    if result_list:
+        return 1, {}, {
+            'dataList': result_list,
+            'dataCount': len(result_list),
+            'dataPage': page_index,
+            'dataTotal': total
+        }, None
+
+    return 0, Error.GET_DATA_FAIL, None, None
+
