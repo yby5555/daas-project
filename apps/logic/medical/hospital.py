@@ -166,6 +166,10 @@ def logic_hospital_details(hospital_id):
             hospital_details.update(operating_entity)
 
         hospital_details[Hospital.Field._id] = name_id_to_la_id(hospital_details[Hospital.Field._id])
+        # 科室数量
+        hospital_details['hospitalDepartmentCount'] = len(hospital_details.get(Hospital.Field.hospitalDepartment, []))
+        # 院区数量
+        hospital_details['hospitalCampusCount'] = len(hospital_details.get(Hospital.Field.hospitalAddressDetail, []))
 
         req_info = {'nameId': hospital_details['nameId']}
         return 1, {}, hospital_details, req_info
