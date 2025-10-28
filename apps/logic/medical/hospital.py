@@ -79,6 +79,7 @@ def logic_hospital_search(form_data):
         Hospital.Field.hospitalName,
         Hospital.Field.hospitalIntroduction,
         Hospital.Field.hospitalLevel,
+        Hospital.Field.hospitalType,
         Hospital.Field.hospitalProfessionalType,
         Hospital.Field.hospitalProvince,
         Hospital.Field.hospitalCity,
