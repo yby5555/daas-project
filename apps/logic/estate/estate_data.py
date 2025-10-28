@@ -305,9 +305,16 @@ def logic_estate_enterprise(estate_id, form_data):
 
     # 入驻分类
     if form_data.get('settleType'):
-        settle_must_list.append(
-            {"term": {"estateList.settleType": form_data['settleType']}}
-        )
+        settle_type_mapping = {
+            '在地在册': 'local_and_registered',
+            '在册企业': 'registered_enterprise',
+            '在地办公': 'operate_locally'
+        }
+        settle_type_value = settle_type_mapping.get(form_data['settleType'])
+        if settle_type_value:
+            settle_must_list.append(
+                {"term": {"estateList.settleType": settle_type_value}}
+            )
 
     # 入驻时间
     if form_data.get('settleTime'):
