@@ -94,6 +94,7 @@ def logic_travel_agency_search(form_data):
 
     sort = [
         (TravelAgency.Field.isOperating, -1),
+        ('_id', 1)
     ]
 
     travel_agencies, total = query_mongo_paginate(
