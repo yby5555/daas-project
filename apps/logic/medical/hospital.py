@@ -158,12 +158,14 @@ def logic_hospital_details(hospital_id):
     )
 
     if hospital_details:
+        req_info = {}
         # 查询运营主体
         operating_entity = HospitalOperatingEntity.s_col.find_one(hospital_details[Hospital.Field._id])
         if operating_entity:
             operating_entity[HospitalOperatingEntity.Field.nameId] = name_id_to_la_id(
                 operating_entity[HospitalOperatingEntity.Field.nameId])
             hospital_details.update(operating_entity)
+            req_info.update({'nameId': hospital_details[HospitalOperatingEntity.Field.nameId]})
 
         hospital_details[Hospital.Field._id] = name_id_to_la_id(hospital_details[Hospital.Field._id])
         # 科室数量
@@ -171,7 +173,6 @@ def logic_hospital_details(hospital_id):
         # 院区数量
         hospital_details['hospitalCampusCount'] = len(hospital_details.get(Hospital.Field.hospitalAddressDetail, []))
 
-        req_info = {'nameId': hospital_details['nameId']}
-        return 1, {}, hospital_details, req_info
+        return 1, {}, hospital_details, req_info if req_info else None
     else:
         return 0, Error.GET_DATA_FAIL, None, None
