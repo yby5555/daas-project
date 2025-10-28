@@ -380,7 +380,8 @@ def logic_manufacturer_commodities(name_id, page_index, page_size):
 
     sort = [
         (Commodity.Field.hasImage, -1),
-        (Commodity.Field.commodityCompanyListedDate, -1)
+        (Commodity.Field.commodityCompanyListedDate, -1),
+        ('_id', 1)
     ]
     
     result, total = query_mongo_paginate(Commodity, query, fields, sort, page=page_index, size=page_size, pop_id=False)
