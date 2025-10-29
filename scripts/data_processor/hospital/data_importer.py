@@ -2,8 +2,9 @@
 """
     data_importer.py
     ~~~~~~~
-    
-    
+
+    # 执行命令
+    python -m scripts.data_processor.hospital.data_importer
     
     :author: YangYongKeng
     :copyright: (c) 2025, Tungee
@@ -46,7 +47,6 @@ def process_doc(doc):
 
         # 补充字段
         for target_field, supply_field in [
-            (InnerHospital.Field.hospitalDesc, HospitalOperatingEntity.Field.new_hospitalDesc),
             (InnerHospital.Field.hospitalContact, HospitalOperatingEntity.Field.new_hospitalContact),
             (InnerHospital.Field.hospitalAddressDetail, HospitalOperatingEntity.Field.new_hospitalAddressDetail),
             (InnerHospital.Field.hospitalProvince, HospitalOperatingEntity.Field.new_hospitalProvince),
@@ -55,6 +55,12 @@ def process_doc(doc):
         ]:
             if doc.get(target_field) is None and operating_entity.get(supply_field):
                 doc[target_field] = operating_entity[supply_field]
+
+        # 简介特殊处理
+        if (
+                doc.get(InnerHospital.Field.hospitalDesc) is None or doc.get(InnerHospital.Field.hospitalDesc) == '暂无医院简介'
+        ) and operating_entity.get(HospitalOperatingEntity.Field.new_hospitalDesc):
+            doc[Hospital.Field.hospitalDesc] = operating_entity[HospitalOperatingEntity.Field.new_hospitalDesc]
 
     # 增加业务字段
     if doc.get(InnerHospital.Field.hospitalDesc):
