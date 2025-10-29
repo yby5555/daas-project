@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-    hospital_mapping.py
+    hospital_operating_entity.py
     ~~~~~~~
     
     
@@ -19,5 +19,13 @@ class HospitalOperatingEntity(StaticBase):
 
     class Field:
         _id = '_id'  # 医院id
+        hospitalName = 'hospitalName'
         nameId = 'nameId'  # 企业id
         operatingEntity = 'operatingEntity'  # 运营主体
+        # 补充字段
+        new_hospitalDesc = 'new_hospitalDesc'
+        new_hospitalContact = 'new_hospitalContact'
+        new_hospitalProvince = 'new_hospitalProvince'
+        new_hospitalCity = 'new_hospitalCity'
+        new_hospitalDistrict = 'new_hospitalDistrict'
+        new_hospitalAddressDetail = 'new_hospitalAddressDetail'
