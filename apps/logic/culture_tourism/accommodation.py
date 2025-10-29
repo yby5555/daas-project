@@ -96,6 +96,7 @@ def logic_accommodation_search(form_data):
 
     sort = [
         (Accommodation.Field.isOperating, -1),
+        ('_id', 1)
     ]
 
     accommodations, total = query_mongo_paginate(
