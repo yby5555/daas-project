@@ -107,8 +107,7 @@ def logic_hospital_search(form_data):
     #     size=page_size,
     #     pop_id=False
     # )
-
-    hospitals = Hospital.s_col.aggregate([
+    pipeline = [
         {
             "$addFields": {
                 "hasDesc": {
@@ -159,9 +158,21 @@ def logic_hospital_search(form_data):
                 for field in fields
             }
         }
-    ])
+    ]
+    result = Hospital.s_col.aggregate([
+        {
+            "$facet": {
+                "hospitals": pipeline,
+                "total": [
+                    {"$match": query},
+                    {"$count": "count"}
+                ]
+            }
+        }
+    ]).next()
 
-    hospitals = list(hospitals)
+    hospitals = result['hospitals']
+    total = result['total'][0]['count']
     for hospital in hospitals:
         # 查询运营主体
         operating_entity = HospitalOperatingEntity.s_col.find_one(hospital[Hospital.Field._id])
@@ -181,7 +192,7 @@ def logic_hospital_search(form_data):
             'dataList': hospitals,
             'dataCount': len(hospitals),
             'dataPage': page_index,
-            # 'dataTotal': total
+            'dataTotal': total
         }
         return 1, {}, result, None
 
