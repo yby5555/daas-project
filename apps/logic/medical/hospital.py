@@ -116,6 +116,8 @@ def logic_hospital_search(form_data):
 
     for hospital in hospitals:
         hospital[Hospital.Field._id] = name_id_to_la_id(hospital[Hospital.Field._id])
+        if hospital.get(Hospital.Field.nameId):
+            hospital[Hospital.Field.nameId] = name_id_to_la_id(hospital[Hospital.Field.nameId])
 
     if hospitals:
         result = {
@@ -167,10 +169,12 @@ def logic_hospital_details(hospital_id):
     )
 
     if hospital_details:
+        req_info = {}
+
         hospital_details[Hospital.Field._id] = name_id_to_la_id(hospital_details[Hospital.Field._id])
 
-        req_info = {}
         if hospital_details.get(Hospital.Field.nameId):
+            hospital_details[Hospital.Field.nameId] = name_id_to_la_id(hospital_details[Hospital.Field.nameId])
             req_info['nameId'] = hospital_details.get(Hospital.Field.nameId)
 
         return 1, {}, hospital_details, req_info if req_info else None
