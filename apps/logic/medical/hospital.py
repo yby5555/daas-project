@@ -37,9 +37,18 @@ def logic_hospital_search(form_data):
     # 关键词（医院名称）
     if form_data.get(Hospital.Field.hospitalName):
         query.update({
-            Hospital.Field.hospitalName: {
-                '$regex': form_data[Hospital.Field.hospitalName]
-            }
+            '$or': [
+                {
+                    Hospital.Field.hospitalName: {
+                        '$regex': form_data[Hospital.Field.hospitalName]
+                    }
+                },
+                {
+                    Hospital.Field.hospitalIntroduction: {
+                        '$regex': form_data[Hospital.Field.hospitalName]
+                    }
+                }
+            ]
         })
 
     # 医院类型
@@ -88,17 +97,71 @@ def logic_hospital_search(form_data):
         Hospital.Field.hospitalDepartment,
     ]
 
-    sort = [
-        (Hospital.Field._id, 1)
-    ]
+    # sort = [
+    #     (Hospital.Field._id, 1)
+    # ]
+    #
+    # hospitals, total = query_mongo_paginate(
+    #     Hospital, query, fields, sort=sort,
+    #     page=page_index,
+    #     size=page_size,
+    #     pop_id=False
+    # )
 
-    hospitals, total = query_mongo_paginate(
-        Hospital, query, fields, sort=sort,
-        page=page_index,
-        size=page_size,
-        pop_id=False
-    )
+    hospitals = Hospital.s_col.aggregate([
+        {
+            "$addFields": {
+                "hasDesc": {
+                    "$cond": {
+                        "if": {
+                            "$gt": ["$hospitalDesc", None]
+                        },
+                        "then": 1,
+                        "else": 0
+                    }
+                },
+                "hasContact": {
+                    "$cond": {
+                        "if": {
+                            "$gt": ["$hospitalContact", None]
+                        },
+                        "then": 1,
+                        "else": 0
+                    }
+                },
+                "hospitalDepartmentCount": {
+                    "$size": {
+                        "$ifNull": ["$hospitalDepartment", []]
+                    }
+                }
+            }
+        },
+        {
+            "$match": query
+        },
+        {
+            "$sort": {
+                "hasDesc": -1,
+                "hasContact": -1,
+                "hospitalDepartmentCount": -1,
+                Hospital.Field._id: 1
+            }
+        },
+        {
+            "$skip": (page_index - 1) * page_size
+        },
+        {
+            "$limit": page_size
+        },
+        {
+            "$project": {
+                field: 1
+                for field in fields
+            }
+        }
+    ])
 
+    hospitals = list(hospitals)
     for hospital in hospitals:
         # 查询运营主体
         operating_entity = HospitalOperatingEntity.s_col.find_one(hospital[Hospital.Field._id])
@@ -118,7 +181,7 @@ def logic_hospital_search(form_data):
             'dataList': hospitals,
             'dataCount': len(hospitals),
             'dataPage': page_index,
-            'dataTotal': total
+            # 'dataTotal': total
         }
         return 1, {}, result, None
 
@@ -146,6 +209,7 @@ def logic_hospital_details(hospital_id):
             Hospital.Field.hospitalName,
             Hospital.Field.hospitalIntroduction,
             Hospital.Field.hospitalLevel,
+            Hospital.Field.hospitalType,
             Hospital.Field.hospitalProfessionalType,
             Hospital.Field.hospitalProvince,
             Hospital.Field.hospitalCity,
