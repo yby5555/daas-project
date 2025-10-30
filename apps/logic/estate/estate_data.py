@@ -15,6 +15,7 @@ import logging
 from apps.api_internal import Error
 from apps.constants.common import ES_MAX_PAGE_SIZE, MAX_PAGE
 from apps.model.estate.estate import Estate
+from apps.model.estate.estate_analysis import EstateAnalysis
 from apps.model.estate.estate_enterprise import EstateEnterprise
 from apps.utils.common import query_mongo_paginate
 from apps.utils.id_helper import name_id_to_la_id, la_id_to_name_id
@@ -94,11 +95,21 @@ def logic_estate_list(keyword, address, property_type, industry_theme, page_inde
         Estate.Field.estateEnterpriseCount,
         Estate.Field.estateBuildingArea,
         Estate.Field.estateAverageRentPrice,
-        # TODO: 补充在地在册、在册企业
     ]
 
     total, estate_list = query_mongo_paginate(Estate, query, fields, sort=None, page=page_index, size=page_size, pop_id=False)
     for estate in estate_list:
+        # 补充在地在册数量、在册企业数量
+        estate_analysis = EstateAnalysis.s_col.find_one(
+            estate[Estate.Field._id],
+            [
+                EstateAnalysis.Field.localRegisteredCount,
+                EstateAnalysis.Field.registeredEnterpriseCount,
+            ]
+        )
+        if estate_analysis:
+            estate.update(estate_analysis)
+
         estate[Estate.Field._id] = name_id_to_la_id(estate[Estate.Field._id])
 
     if estate_list:
@@ -149,11 +160,21 @@ def logic_estate_details(estate_id):
             Estate.Field.estateLiftQuantity,
             Estate.Field.estateDesc,
             Estate.Field.aroundFacilities,
-            # TODO: 补充在地在册、在册企业
         ]
     )
 
     if estate_details:
+        # 补充在地在册数量、在册企业数量
+        estate_analysis = EstateAnalysis.s_col.find_one(
+            estate_details[Estate.Field._id],
+            [
+                EstateAnalysis.Field.localRegisteredCount,
+                EstateAnalysis.Field.registeredEnterpriseCount,
+            ]
+        )
+        if estate_analysis:
+            estate_details.update(estate_analysis)
+
         estate_details[Estate.Field._id] = name_id_to_la_id(estate_details[Estate.Field._id])
         return 1, {}, estate_details, None
     else:
