@@ -573,7 +573,7 @@ def logic_estate_yearbook(estate_id, form_data):
         return 0, Error.PARAMS_ERROR, None, None
 
     # 必选参数
-    filter_type = form_data.get('filter_type', default='全部', type=str)
+    filter_type = form_data.get('filterType', default='全部', type=str)
     year = form_data.get('year')
 
     try:
