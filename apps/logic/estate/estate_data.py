@@ -81,7 +81,7 @@ def logic_estate_list(keyword, address, property_type, industry_theme, page_inde
         # 入驻企业不为0
         Estate.Field.estateEnterpriseCount: {'$ne': 0},
         # 状态为手工录入或已发布
-        Estate.Field.status: {'$in': [1, 2]}
+        Estate.Field.status: {'$nin': [0, 3]}  # 1,2,null
     })
 
     # 导出字段
@@ -97,7 +97,7 @@ def logic_estate_list(keyword, address, property_type, industry_theme, page_inde
         Estate.Field.estateAverageRentPrice,
     ]
 
-    total, estate_list = query_mongo_paginate(Estate, query, fields, sort=None, page=page_index, size=page_size, pop_id=False)
+    estate_list, total = query_mongo_paginate(Estate, query, fields, sort=None, page=page_index, size=page_size, pop_id=False)
     for estate in estate_list:
         # 补充在地在册数量、在册企业数量
         estate_analysis = EstateAnalysis.s_col.find_one(

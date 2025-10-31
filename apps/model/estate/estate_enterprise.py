@@ -94,8 +94,6 @@ class EstateEnterprise(Base):
     isAboveScaleWholesaleRetail = IntegerField()
     isAboveScaleAccommodationCatering = IntegerField()
     """
-    COL_NAME = 'estate_enterprise'
-
     index = cluster_configs.get("es.estate_enterprise_index")
 
     es_connector = Connector(es_client, index)

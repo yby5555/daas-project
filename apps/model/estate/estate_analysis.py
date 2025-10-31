@@ -106,6 +106,8 @@ class EstateAnalysis(Base):
         })
 
     """
+    COL_NAME = 'daas_estate_analysis'
+
     class Field:
         _id = '_id'  # 楼盘ID
         totalCount = 'totalCount'  # 入驻企业总数

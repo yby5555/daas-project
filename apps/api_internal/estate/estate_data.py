@@ -22,7 +22,7 @@ from apps.logic.estate.estate_data import logic_estate_list, logic_estate_detail
 from apps.logic.permission import sign_auth
 from apps.utils.common import validate_pagination_params
 
-api = Blueprint('estate_data', __name__, url_prefix='/daas/estate_data')
+api = Blueprint('estate_data', __name__, url_prefix='/estate_data')
 
 
 @api.route('/estate_list', methods=['POST'])
