@@ -18,7 +18,7 @@ from apps.constants.common import MAX_PAGE, ES_MAX_PAGE_SIZE
 from apps.extensions.flask import jsonify
 from apps.logic.api_limit import limiter
 from apps.logic.estate.estate_data import logic_estate_list, logic_estate_details, logic_estate_analysis, \
-    logic_estate_enterprise
+    logic_estate_enterprise, logic_estate_yearbook
 from apps.logic.permission import sign_auth
 from apps.utils.common import validate_pagination_params
 
