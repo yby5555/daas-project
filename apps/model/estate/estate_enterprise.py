@@ -45,6 +45,22 @@ class EstateEnterprise(Base):
             'sourceMergeDetail': MapField(StringField(), ListField(StringField())) # 源详情
         })
     }))
+    historyFoundList = ListField(DictField({
+        'estateId': StringField(),
+        'date': StringField(),
+    }))
+    historyLossList = ListField(DictField({
+        'estateId': StringField(),
+        'date': StringField(),
+    }))
+    historySettleInList = ListField(DictField({
+        'estateId': StringField(),
+        'date': StringField(),
+    }))
+    historyMoveOutList = ListField(DictField({
+        'estateId': StringField(),
+        'date': StringField(),
+    }))
     # 企业信息
     name = StringField()
     legalRepresentative = StringField()
@@ -101,6 +117,10 @@ class EstateEnterprise(Base):
     class Field:
         _id = '_id'
         estateList = 'estateList'
+        historyFoundList = 'historyFoundList'
+        historyLossList = 'historyLossList'
+        historySettleInList = 'historySettleInList'
+        historyMoveOutList = 'historyMoveOutList'
         name = 'name'
         legalRepresentative = 'legalRepresentative'
         address = 'address'

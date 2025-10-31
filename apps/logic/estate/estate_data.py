@@ -11,6 +11,7 @@
     :python version: 3.8
 """
 import logging
+import re
 
 from apps.api_internal import Error
 from apps.constants.common import ES_MAX_PAGE_SIZE, MAX_PAGE
@@ -226,7 +227,7 @@ def logic_estate_enterprise(estate_id, form_data):
     try:
         assert 0 < page_index <= MAX_PAGE and 0 < page_size <= ES_MAX_PAGE_SIZE
     except AssertionError:
-        return 0, Error.PARAMS_ERROR, None
+        return 0, Error.PARAMS_ERROR, None, None
 
     must_list = []
 
@@ -537,3 +538,242 @@ def logic_estate_enterprise(estate_id, form_data):
 
     return 0, Error.GET_DATA_FAIL, None, None
 
+
+def logic_estate_yearbook(estate_id, form_data):
+    """
+    楼宇大数据-楼宇年鉴
+
+    同一个所属楼盘id下：
+
+        2025的存量企业列表 = 【在地在册+在册办公】列表
+
+        2025的迁入企业列表 =[i for i in 历史迁入企业列表 if i in 存量企业列表]
+        2025的新增企业列表 =[i for i in 历史新增企业列表 if i in存量企业列表]
+        2025的迁出企业列表 =[i for i in 历史迁出企业列表 if date>=20250101  and date<=20251231]
+        2025的灭失企业列表 =[i for i in 历史灭失企业列表 if date>=20250101  and date<=20251231]
+
+    Args:
+        estate_id:
+        form_data:
+
+    Returns:
+
+    """
+    try:
+        estate_id = la_id_to_name_id(estate_id)
+    except:
+        return 0, Error.PARAMS_ERROR, None, None
+
+    # 验证翻页参数
+    page_index = form_data.get('pageIndex', default=1, type=int)
+    page_size = form_data.get('pageSize', default=10, type=int)
+    try:
+        assert 0 < page_index <= MAX_PAGE and 0 < page_size <= ES_MAX_PAGE_SIZE
+    except AssertionError:
+        return 0, Error.PARAMS_ERROR, None, None
+
+    # 必选参数
+    filter_type = form_data.get('filter_type', default='全部', type=str)
+    year = form_data.get('year')
+
+    try:
+        assert filter_type in ['全部', '新增', '灭失', '迁入', '迁出']
+        assert re.match(r'\d{4}', year)
+    except:
+        return 0, Error.PARAMS_ERROR, None, None
+
+    # 导出字段
+    fields = [
+        EstateEnterprise.Field.name,
+        EstateEnterprise.Field.operStatus_v2,
+        EstateEnterprise.Field.enterpriseScaleAlgValueV2,
+        EstateEnterprise.Field.isSpecializedAndNew,
+        EstateEnterprise.Field.isSpecializedAndNewGiant,
+        EstateEnterprise.Field.isUnicornEnterprise,
+        EstateEnterprise.Field.isGazelleEnterprise,
+        EstateEnterprise.Field.isTopEnterprise,
+        EstateEnterprise.Field.isManufacturing500,
+        EstateEnterprise.Field.isFactory500,
+        EstateEnterprise.Field.isPrivate500,
+        EstateEnterprise.Field.isTopEconomic500,
+        EstateEnterprise.Field.isGreenFactory,
+        EstateEnterprise.Field.isGreenProduct,
+        EstateEnterprise.Field.isManufacturingChamp,
+        EstateEnterprise.Field.isTechInnovateModel,
+        EstateEnterprise.Field.isEnterpriseTechCenter,
+        EstateEnterprise.Field.isEaglet,
+        EstateEnterprise.Field.isMakerSpace,
+        EstateEnterprise.Field.isHighTechEnterprise,
+        EstateEnterprise.Field.isTechnologySMEs,
+        EstateEnterprise.Field.isInnovativeSMEnterprise,
+        EstateEnterprise.Field.isAboveScaleIndustry,
+        EstateEnterprise.Field.isAboveScaleService,
+        EstateEnterprise.Field.isAboveScaleWholesaleRetail,
+        EstateEnterprise.Field.isAboveScaleAccommodationCatering,
+        EstateEnterprise.Field.regCapitalOrigin,
+        EstateEnterprise.Field.foundTime,
+        EstateEnterprise.Field.address,
+        EstateEnterprise.Field.legalRepresentative,
+        EstateEnterprise.Field.firstIndustriesV2,
+        EstateEnterprise.Field.secondIndustriesV2,
+        EstateEnterprise.Field.thirdIndustriesV2,
+        EstateEnterprise.Field.fourthIndustriesV2,
+        EstateEnterprise.Field.estateList,
+    ]
+
+    # 年鉴筛选年份
+    date_range = {
+        'gte': f'{year}-01-01',
+        'lte': f'{year}-12-31',
+    }
+
+    # 新增企业查询（历史新增+现存企业）
+    found_query = {
+        "bool": {
+            "must": [
+                # 历史新增
+                {
+                    "nested": {
+                        "path": EstateEnterprise.Field.historyFoundList,
+                        "query": {
+                            "range": {
+                                "historyFoundList.date": date_range
+                            }
+                        }
+                    }
+                },
+                # 现存企业
+                {
+                    "nested": {
+                        "path": "estateList",
+                        "query": {
+                            "term": {
+                                "estateList.estateId": estate_id
+                            }
+                        }
+                    }
+                }
+            ]
+        }
+    }
+
+    # 灭失企业查询
+    loss_query = {
+        "nested": {
+            "path": EstateEnterprise.Field.historyLossList,
+            "query": {
+                "range": {
+                    "historyLossList.date": date_range
+                }
+            }
+        }
+    }
+
+    # 迁入企业查询（历史迁入+现存企业）
+    settle_in_query = {
+        "bool": {
+            "must": [
+                # 历史迁入
+                {
+                    "nested": {
+                        "path": EstateEnterprise.Field.historySettleInList,
+                        "query": {
+                            "range": {
+                                "historySettleInList.date": date_range
+                            }
+                        }
+                    }
+                },
+                # 现存企业
+                {
+                    "nested": {
+                        "path": "estateList",
+                        "query": {
+                            "term": {
+                                "estateList.estateId": estate_id
+                            }
+                        }
+                    }
+                }
+            ]
+        }
+    }
+
+    # 迁出企业查询
+    move_out_query = {
+        "nested": {
+            "path": EstateEnterprise.Field.historyMoveOutList,
+            "query": {
+                "range": {
+                    "historyMoveOutList.date": date_range
+                }
+            }
+        }
+    }
+
+    # 构造查询条件
+    if filter_type == '新增':
+        query = found_query
+        fields.append(EstateEnterprise.Field.historyFoundList)
+    elif filter_type == '灭失':
+        query = loss_query
+        fields.append(EstateEnterprise.Field.historyLossList)
+    elif filter_type == '迁入':
+        query = settle_in_query
+        fields.append(EstateEnterprise.Field.historySettleInList)
+    elif filter_type == '迁出':
+        query = move_out_query
+        fields.append(EstateEnterprise.Field.historyMoveOutList)
+    else:
+        query = {
+            "bool": {
+                "should": [
+                    found_query,
+                    loss_query,
+                    settle_in_query,
+                    move_out_query
+                ]
+            }
+        }
+        fields.extend([
+            EstateEnterprise.Field.historyFoundList,
+            EstateEnterprise.Field.historyLossList,
+            EstateEnterprise.Field.historySettleInList,
+            EstateEnterprise.Field.historyMoveOutList,
+        ])
+
+    logger.info(query)
+
+    # 排序条件
+    sort = []
+
+    search_params = {
+        "from": (page_index - 1) * page_size,
+        "size": page_size,
+        "query": query,  # 查询条件
+        "_source": fields,
+        "sort": sort,  # 排序规则
+        "aggs": dict(),  # 目前搜索没有聚合条件
+        "track_total_hits": True,  # 返回的total使用真实total，否则超过1w时，结果返回的total是 大于等于(gte)10000
+        "track_scores": True,  # 是否无论如何也进行评分(有排序条件的时候，是不会计算评分的，_score为空)
+    }
+
+    es_data = EstateEnterprise.es_connector.search(search_params)
+
+    total = es_data["hits"]["total"]["value"]
+    hits = es_data["hits"]["hits"]
+    result_list = list()
+    for hit in hits:
+        result = hit['_source']
+        result[EstateEnterprise.Field._id] = name_id_to_la_id(hit[EstateEnterprise.Field._id])
+        result_list.append(result)
+
+    if result_list:
+        return 1, {}, {
+            'dataList': result_list,
+            'dataCount': len(result_list),
+            'dataPage': page_index,
+            'dataTotal': total
+        }, None
+
+    return 0, Error.GET_DATA_FAIL, None, None

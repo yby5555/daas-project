@@ -108,3 +108,25 @@ def estate_enterprise(estate_id):
     if code != 1:
         return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
     return jsonify(stat=1, data=result), HTTPStatus.OK
+
+
+@api.route('/estate_yearbook/<estate_id>', methods=['POST'])
+@sign_auth
+@limiter.limit("50 per second")
+def estate_yearbook(estate_id):
+    """
+    楼宇大数据-楼宇年鉴
+
+    form_data:
+        settleType:
+
+    Args:
+        estate_id:
+
+    Returns:
+
+    """
+    code, error, result, req_info = logic_estate_yearbook(estate_id, request.form)
+    if code != 1:
+        return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
+    return jsonify(stat=1, data=result), HTTPStatus.OK
