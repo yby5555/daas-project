@@ -11,6 +11,8 @@
     :python version: 3.6
 
 """
+from datetime import datetime
+
 from apps.api_internal.news import news_api as api
 
 from http import HTTPStatus
@@ -44,6 +46,8 @@ def get_news_detail():
         return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
 
     doc = News.s_col.find_one({"_id": news_id}) or {}
+    if isinstance(doc.get(News.Field.informationPublishTime), datetime):
+        doc[News.Field.informationPublishTime] = doc[News.Field.informationPublishTime].astimezone()
 
     return jsonify(data=doc)
 
