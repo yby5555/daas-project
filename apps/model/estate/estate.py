@@ -29,6 +29,9 @@ class Estate(Base):
     * `estateDeveloper` (str) - 开发商
     * `estatePropertyEnterprise` (str) - 物业公司
     * `estatePropertyType` (str) - 物业类型(楼盘数据中的estateTypeCal)
+    * `estateThemeList` (list of str) - 楼盘主题列表
+    * `topIndustries` (list of str) - 数量前三的一级行业
+    * `estateDesc` (str) - 楼盘简介
     * `estateBusinessCircle` (str) - 商圈
     * `estateBuildingArea` (str) - 总建筑面积
     * `estateCompletionTime` (str) - 竣工时间
@@ -66,6 +69,20 @@ class Estate(Base):
     * `estateCoords` (dict) - 电子围栏
         * `gridType` (str) 电子围栏类型-polygon/multipolygon
         * `coords` (list of list of list of list of float) 坐标点
+    * `status` (int) - 楼盘状态
+        * `0` - 未发布
+        * `1` - 手工录入
+        * `2` - 已发布
+        * `3` - 已删除
+    * `aroundFacilities` (list of dict) - 周边设施
+        * `type` (str) 类型
+        * `distance` (float) 距离
+        * `name` (str) 名称
+        * `location` (dict) 坐标
+            * `lng` (float) 经度
+            * `lat` (float) 纬度
+        * `address` (str) 地址
+        * `ooStoreId` (str) ooStore表_id
 
     * `estateEnterpriseSettleInByEnterpriseCount` (int) - 工商注册入驻企业数量
     * `estateEnterpriseSettleInByOfficeAddressCount` (int) - 办公地址入企业数量
@@ -134,6 +151,9 @@ class Estate(Base):
         estateDeveloper = 'estateDeveloper'
         estatePropertyEnterprise = 'estatePropertyEnterprise'
         estatePropertyType = 'estatePropertyType'
+        estateDesc = 'estateDesc'
+        estateThemeList = 'estateThemeList'
+        topIndustries = 'topIndustries'
         estateBusinessCircle = 'estateBusinessCircle'
         estateBuildingArea = 'estateBuildingArea'
         estateCompletionTime = 'estateCompletionTime'
@@ -147,6 +167,8 @@ class Estate(Base):
         estateLngAndLat = 'estateLngAndLat'
         estateCoords = 'estateCoords'
         estateEnterpriseIds = 'estateEnterpriseIds'
+        status = 'status'
+        aroundFacilities = 'aroundFacilities'
 
         estateEnterpriseSettleInByEnterpriseCount = 'estateEnterpriseSettleInByEnterpriseCount'
         estateEnterpriseSettleInByOfficeAddressCount = 'estateEnterpriseSettleInByOfficeAddressCount'
