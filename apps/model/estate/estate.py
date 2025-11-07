@@ -147,6 +147,7 @@ class Estate(Base):
         _id = '_id'
         estateName = 'estateName'
         estateAliasName = 'estateAliasName'
+        estateMainPicture = 'estateMainPicture'
         estateAddress = 'estateAddress'
         estateDeveloper = 'estateDeveloper'
         estatePropertyEnterprise = 'estatePropertyEnterprise'

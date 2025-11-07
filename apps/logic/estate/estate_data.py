@@ -88,6 +88,7 @@ def logic_estate_list(keyword, address, property_type, industry_theme, page_inde
     # 导出字段
     fields = [
         Estate.Field.estateName,
+        Estate.Field.estateMainPicture,
         Estate.Field.estatePropertyType,
         Estate.Field.estateThemeList,
         Estate.Field.topIndustries,
@@ -142,6 +143,7 @@ def logic_estate_details(estate_id):
         estate_id,
         [
             Estate.Field.estateName,
+            Estate.Field.estateMainPicture,
             Estate.Field.estatePropertyType,
             Estate.Field.estateThemeList,
             Estate.Field.topIndustries,
