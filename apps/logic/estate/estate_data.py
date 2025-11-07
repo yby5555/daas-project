@@ -14,7 +14,7 @@ import logging
 import re
 
 from apps.api_internal import Error
-from apps.constants.common import ES_MAX_PAGE_SIZE, MAX_PAGE
+from apps.constants.common import ES_MAX_PAGE_SIZE, MAX_PAGE, TUNGEE_STATIC_URL
 from apps.model.estate.estate import Estate
 from apps.model.estate.estate_analysis import EstateAnalysis
 from apps.model.estate.estate_enterprise import EstateEnterprise
@@ -112,6 +112,9 @@ def logic_estate_list(keyword, address, property_type, industry_theme, page_inde
         if estate_analysis:
             estate.update(estate_analysis)
 
+        if estate.get(Estate.Field.estateMainPicture):
+            estate[Estate.Field.estateMainPicture] = TUNGEE_STATIC_URL + estate[Estate.Field.estateMainPicture]
+
         estate[Estate.Field._id] = name_id_to_la_id(estate[Estate.Field._id])
 
     if estate_list:
@@ -177,6 +180,9 @@ def logic_estate_details(estate_id):
         )
         if estate_analysis:
             estate_details.update(estate_analysis)
+
+        if estate_details.get(Estate.Field.estateMainPicture):
+            estate_details[Estate.Field.estateMainPicture] = TUNGEE_STATIC_URL + estate_details[Estate.Field.estateMainPicture]
 
         estate_details[Estate.Field._id] = name_id_to_la_id(estate_details[Estate.Field._id])
         return 1, {}, estate_details, None
