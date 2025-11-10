@@ -67,7 +67,7 @@ def logic_estate_theme_stats():
         }
     ])
     agg_result = [
-        {"type": each["_id"], "count": each["count"]}
+        {"theme": each["_id"], "count": each["count"]}
         for each in agg_result
     ]
 
