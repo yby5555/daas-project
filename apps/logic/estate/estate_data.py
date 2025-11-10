@@ -214,7 +214,7 @@ def logic_estate_details(estate_id):
             Estate.Field.estatePropertyCosts,
             Estate.Field.estateLiftQuantity,
             Estate.Field.estateDesc,
-            Estate.Field.aroundFacilities,
+            Estate.Field.estateLngAndLat,
         ]
     )
 
