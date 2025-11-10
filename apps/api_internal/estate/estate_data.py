@@ -14,15 +14,48 @@ from http import HTTPStatus
 
 from flask import Blueprint, request
 
-from apps.constants.common import MAX_PAGE, ES_MAX_PAGE_SIZE
 from apps.extensions.flask import jsonify
 from apps.logic.api_limit import limiter
 from apps.logic.estate.estate_data import logic_estate_list, logic_estate_details, logic_estate_analysis, \
-    logic_estate_enterprise, logic_estate_yearbook
+    logic_estate_enterprise, logic_estate_yearbook, logic_estate_type_stats, logic_estate_theme_stats
 from apps.logic.permission import sign_auth
 from apps.utils.common import validate_pagination_params
 
 api = Blueprint('estate_data', __name__, url_prefix='/estate_data')
+
+
+@api.route('/estate_type_stats')
+@sign_auth
+@limiter.limit("50 per second")
+def estate_type_stats():
+    """
+    楼宇大数据首页-类型统计
+
+    Returns:
+
+    """
+
+    code, error, result, req_info = logic_estate_type_stats()
+    if code != 1:
+        return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
+    return jsonify(stat=1, data=result), HTTPStatus.OK
+
+
+@api.route('/estate_theme_stats')
+@sign_auth
+@limiter.limit("50 per second")
+def estate_theme_stats():
+    """
+    楼宇大数据首页-产业主题统计
+
+    Returns:
+
+    """
+
+    code, error, result, req_info = logic_estate_theme_stats()
+    if code != 1:
+        return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
+    return jsonify(stat=1, data=result), HTTPStatus.OK
 
 
 @api.route('/estate_list', methods=['POST'])

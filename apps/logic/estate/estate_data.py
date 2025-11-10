@@ -25,6 +25,55 @@ from apps.utils.id_helper import name_id_to_la_id, la_id_to_name_id
 logger = logging.getLogger('default')
 
 
+def logic_estate_type_stats():
+    """
+    楼宇大数据首页-类型统计
+
+    Returns:
+
+    """
+    agg_result = Estate.s_col.aggregate([
+        {
+            "$group": {
+                "_id": "$estatePropertyType",
+                "count": {"$sum": "$estateEnterpriseCount"}
+            }
+        }
+    ])
+    agg_result = [
+        {"type": each["_id"], "count": each["count"]}
+        for each in agg_result
+    ]
+
+    return 1, None, agg_result, None
+
+
+def logic_estate_theme_stats():
+    """
+    楼宇大数据首页-产业主题统计
+
+    Returns:
+
+    """
+    agg_result = Estate.s_col.aggregate([
+        {
+            "$unwind": "$estateThemeList"
+        },
+        {
+            "$group": {
+                "_id": "$estateThemeList",
+                "count": {"$sum": 1}
+            }
+        }
+    ])
+    agg_result = [
+        {"type": each["_id"], "count": each["count"]}
+        for each in agg_result
+    ]
+
+    return 1, None, agg_result, None
+
+
 def logic_estate_list(keyword, address, property_type, industry_theme, page_index, page_size):
     """
     楼宇大数据列表页查询
