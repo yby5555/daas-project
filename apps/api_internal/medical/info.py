@@ -46,7 +46,9 @@ def medical_info_details():
     资料详情
     Returns:
     """
-    code, error, result, req_info = logic_medical_info_details()
+    medical_info_id = request.args.get('medical_info_id')
+    medical_info_type = request.args.get('medical_info_type')
+    code, error, result, req_info = logic_medical_info_details(medical_info_id, medical_info_type)
 
     if code != 1:
         return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST

@@ -107,18 +107,15 @@ def logic_medical_info_search(form_data):
     return 0, Error.GET_DATA_FAIL, None, None
 
 
-def logic_medical_info_details():
+def logic_medical_info_details(medical_info_id, medical_info_type):
     """
     医疗大数据-资料详情
 
     Returns:
 
     """
-    medical_info_id = request.args.get('medical_info_id', type=str)
-    medical_info_type = request.args.get('medical_info_type', type=str)
     try:
-        assert medical_info_id is not None
-        assert medical_info_type is not None
+        assert medical_info_id and medical_info_type
     except:
         return 0, Error.PARAMS_ERROR, None, None
 
