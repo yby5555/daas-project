@@ -1,0 +1,317 @@
+# -*- coding: utf-8 -*-
+"""
+    info.py
+    ~~~~~~~
+    
+    
+    
+    :author: YangYongKeng
+    :copyright: (c) 2025, Tungee
+    :date created: 2025-11-11
+    :python version: 3.8
+"""
+from flask import request
+
+from apps.api_internal import Error
+from apps.model.medical.check import Check
+from apps.model.medical.disease import Disease
+from apps.model.medical.medical_info import MedicalInfo
+from apps.model.medical.treatment import Treatment
+from apps.model.medical.vaccine import Vaccine
+from apps.utils.common import query_mongo_paginate
+from apps.utils.id_helper import name_id_to_la_id, la_id_to_name_id
+
+
+def logic_medical_info_search(form_data):
+    """
+    医疗大数据-资料查询
+
+    Args:
+        form_data:
+
+    Returns:
+
+    """
+    # 翻页参数
+    page_index = form_data.get('pageIndex', default=1, type=int)
+    page_size = form_data.get('pageSize', default=10, type=int)
+
+    # 构造查询条件
+    query = {}
+
+    # 关键词
+    if form_data.get('keyword'):
+        keyword = form_data['keyword']
+        query.update({
+            '$or': [
+                {
+                    MedicalInfo.Field.medicalName: {
+                        '$regex': keyword
+                    }
+                },
+                {
+                    MedicalInfo.Field.medicalAlias: {
+                        '$regex': keyword
+                    }
+                },
+                {
+                    MedicalInfo.Field.medicalIntroduction: {
+                        '$regex': keyword
+                    }
+                }
+            ]
+        })
+
+    # 就诊科室
+    if form_data.get(MedicalInfo.Field.medicalDepartmentList):
+        query.update({
+            MedicalInfo.Field.medicalDepartmentList: form_data[MedicalInfo.Field.medicalDepartmentList]
+        })
+
+    # 返回字段
+    fields = [
+        MedicalInfo.Field.medicalName,
+        MedicalInfo.Field.medicalType,
+        MedicalInfo.Field.medicalAlias,
+        MedicalInfo.Field.medicalDepartmentList,
+        MedicalInfo.Field.medicalComplications,
+        MedicalInfo.Field.medicalIntroduction,
+        MedicalInfo.Field.diseaseRelatedList,
+    ]
+
+    sort = None
+
+    medical_infos, total = query_mongo_paginate(
+        MedicalInfo, query, fields, sort=sort,
+        page=page_index,
+        size=page_size,
+        pop_id=False
+    )
+
+    for medical_info in medical_infos:
+        medical_info[MedicalInfo.Field._id] = name_id_to_la_id(medical_info[MedicalInfo.Field._id])
+
+        for disease in medical_info.get(MedicalInfo.Field.diseaseRelatedList, []):
+            if disease.get('name_id'):
+                disease['name_id'] = name_id_to_la_id(disease['name_id'])
+
+    if medical_infos:
+        result = {
+            'dataList': medical_infos,
+            'dataCount': len(medical_infos),
+            'dataPage': page_index,
+            'dataTotal': total
+        }
+        return 1, {}, result, None
+
+    return 0, Error.GET_DATA_FAIL, None, None
+
+
+def logic_medical_info_details():
+    """
+    医疗大数据-资料详情
+
+    Returns:
+
+    """
+    medical_info_id = request.args.get('medical_info_id', type=str)
+    medical_info_type = request.args.get('medical_info_type', type=str)
+    try:
+        assert medical_info_id is not None
+        assert medical_info_type is not None
+    except:
+        return 0, Error.PARAMS_ERROR, None, None
+
+    if medical_info_type == Check.COL_NAME:
+        return logic_check_details(medical_info_id)
+    elif medical_info_type == Disease.COL_NAME:
+        return logic_disease_details(medical_info_id)
+    elif medical_info_type == Treatment.COL_NAME:
+        return logic_treatment_details(medical_info_id)
+    elif medical_info_type == Vaccine.COL_NAME:
+        return logic_vaccine_details(medical_info_id)
+    else:
+        return 0, Error.PARAMS_ERROR, None, None
+
+
+def logic_check_details(medical_info_id):
+    """
+    检查详情页
+
+    Args:
+        medical_info_id:
+
+    Returns:
+
+    """
+    try:
+        medical_info_id = la_id_to_name_id(medical_info_id)
+    except:
+        return 0, Error.PARAMS_ERROR, None, None
+
+    check_details = Check.s_col.find_one(
+        medical_info_id,
+        [
+            Check.Field.checkName,
+            Check.Field.checkDepartmentList,
+            Check.Field.checkDisease,
+            Check.Field.checkIntroduction,
+            Check.Field.checkPurpose,
+            Check.Field.checkPrepare,
+            Check.Field.checkBody,
+            Check.Field.checkMethod,
+            Check.Field.checkTaboo,
+            Check.Field.checkRisk,
+            Check.Field.checkDiseaseRelatedList,
+            Check.Field.checkHospitalList,
+        ]
+    )
+
+    if check_details:
+        check_details[Check.Field._id] = name_id_to_la_id(check_details[Check.Field._id])
+
+        for disease in check_details.get(Check.Field.checkDiseaseRelatedList, []):
+            if disease.get('name_id'):
+                disease['name_id'] = name_id_to_la_id(disease['name_id'])
+
+        for hospital in check_details.get(Check.Field.checkHospitalList, []):
+            if hospital.get('nameId'):
+                hospital['nameId'] = name_id_to_la_id(hospital['nameId'])
+
+        return 1, {}, check_details, None
+    else:
+        return 0, Error.GET_DATA_FAIL, None, None
+
+
+def logic_disease_details(medical_info_id):
+    """
+    疾病详情页
+
+    Args:
+        medical_info_id:
+
+    Returns:
+
+    """
+    try:
+        medical_info_id = la_id_to_name_id(medical_info_id)
+    except:
+        return 0, Error.PARAMS_ERROR, None, None
+
+    disease_details = Disease.s_col.find_one(
+        medical_info_id,
+        [
+            Disease.Field.diseaseName,
+            Disease.Field.diseaseAlias,
+            Disease.Field.diseaseIntroduction,
+            Disease.Field.diseaseCauses,
+            Disease.Field.diseaseSymptoms,
+            Disease.Field.diseasePrevention,
+            Disease.Field.diseaseExaminations,
+            Disease.Field.diseaseTreatment,
+            Disease.Field.diseaseRelatedList,
+            Disease.Field.diseaseRelatedCheckList,
+            Disease.Field.diseaseCheckHospitalList,
+        ]
+    )
+
+    if disease_details:
+        disease_details[Disease.Field._id] = name_id_to_la_id(disease_details[Disease.Field._id])
+
+        for disease in disease_details.get(Disease.Field.diseaseRelatedList, []):
+            if disease.get('name_id'):
+                disease['name_id'] = name_id_to_la_id(disease['name_id'])
+
+        for check in disease_details.get(Disease.Field.diseaseRelatedCheckList, []):
+            if check.get('name_id'):
+                check['name_id'] = name_id_to_la_id(check['name_id'])
+
+        for hospital in disease_details.get(Disease.Field.diseaseCheckHospitalList, []):
+            if hospital.get('nameId'):
+                hospital['nameId'] = name_id_to_la_id(hospital['nameId'])
+
+        return 1, {}, disease_details, None
+    else:
+        return 0, Error.GET_DATA_FAIL, None, None
+
+
+def logic_treatment_details(medical_info_id):
+    """
+    治疗详情页
+
+    Args:
+        medical_info_id:
+
+    Returns:
+
+    """
+    try:
+        medical_info_id = la_id_to_name_id(medical_info_id)
+    except:
+        return 0, Error.PARAMS_ERROR, None, None
+
+    treatment_details = Treatment.s_col.find_one(
+        medical_info_id,
+        [
+            Treatment.Field.treatmentName,
+            Treatment.Field.treatmentDepartmentList,
+            Treatment.Field.treatmentDisease,
+            Treatment.Field.treatmentIntroduction,
+            Treatment.Field.treatmentPrepare,
+            Treatment.Field.treatmentTaboo,
+            Treatment.Field.treatmentRisk,
+            Treatment.Field.treatmentDiseaseRelatedList,
+            Treatment.Field.treatmentHospitalList,
+        ]
+    )
+
+    if treatment_details:
+        treatment_details[Treatment.Field._id] = name_id_to_la_id(treatment_details[Treatment.Field._id])
+
+        for disease in treatment_details.get(Treatment.Field.treatmentDiseaseRelatedList, []):
+            if disease.get('name_id'):
+                disease['name_id'] = name_id_to_la_id(disease['name_id'])
+
+        for hospital in treatment_details.get(Treatment.Field.treatmentHospitalList, []):
+            if hospital.get('nameId'):
+                hospital['nameId'] = name_id_to_la_id(hospital['nameId'])
+
+        return 1, {}, treatment_details, None
+    else:
+        return 0, Error.GET_DATA_FAIL, None, None
+
+
+def logic_vaccine_details(medical_info_id):
+    """
+    疫苗详情页
+
+    Args:
+        medical_info_id:
+
+    Returns:
+
+    """
+    try:
+        medical_info_id = la_id_to_name_id(medical_info_id)
+    except:
+        return 0, Error.PARAMS_ERROR, None, None
+
+    vaccine_details = Vaccine.s_col.find_one(
+        medical_info_id,
+        [
+            Vaccine.Field.vaccineName,
+            Vaccine.Field.vaccineIntroduction,
+            Vaccine.Field.vaccineEfficacy,
+            Vaccine.Field.vaccineGuidance,
+            Vaccine.Field.vaccineReaction,
+            Vaccine.Field.vaccineTaboo,
+            Vaccine.Field.vaccinePrecautions,
+        ]
+    )
+
+    if vaccine_details:
+        vaccine_details[Vaccine.Field._id] = name_id_to_la_id(vaccine_details[Vaccine.Field._id])
+
+        return 1, {}, vaccine_details, None
+    else:
+        return 0, Error.GET_DATA_FAIL, None, None
