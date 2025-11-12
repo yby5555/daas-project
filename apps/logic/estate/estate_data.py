@@ -586,12 +586,16 @@ def logic_estate_enterprise(estate_id, form_data):
 
         # 提取入驻信息（智能建议）
         for estate in result.pop(EstateEnterprise.Field.estateList, []):
-            if estate['estateId'] == estate_id and estate.get('officeEstateSettleInInfo'):
+            if estate['estateId'] != estate_id:
+                continue
+            if estate.get('officeEstateSettleInInfo'):
                 result['officeEstateSettleInInfo'] = estate['officeEstateSettleInInfo']
                 if result['officeEstateSettleInInfo'].get('preAlterEstateId'):
                     result['officeEstateSettleInInfo']['preAlterEstateId'] = name_id_to_la_id(
                         result['officeEstateSettleInInfo']['preAlterEstateId']
                     )
+            if estate.get('settleAddress'):
+                result['settleAddress'] = estate['settleAddress']
 
         result_list.append(result)
 
