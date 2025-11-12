@@ -10,7 +10,6 @@
     :date created: 2025-11-11
     :python version: 3.8
 """
-from flask import request
 
 from apps.api_internal import Error
 from apps.model.medical.check import Check
@@ -92,8 +91,8 @@ def logic_medical_info_search(form_data):
         medical_info[MedicalInfo.Field._id] = name_id_to_la_id(medical_info[MedicalInfo.Field._id])
 
         for disease in medical_info.get(MedicalInfo.Field.diseaseRelatedList, []):
-            if disease.get('name_id'):
-                disease['name_id'] = name_id_to_la_id(disease['name_id'])
+            if disease.get('nameId'):
+                disease['nameId'] = name_id_to_la_id(disease['nameId'])
 
     if medical_infos:
         result = {
@@ -168,8 +167,8 @@ def logic_check_details(medical_info_id):
         check_details[Check.Field._id] = name_id_to_la_id(check_details[Check.Field._id])
 
         for disease in check_details.get(Check.Field.checkDiseaseRelatedList, []):
-            if disease.get('name_id'):
-                disease['name_id'] = name_id_to_la_id(disease['name_id'])
+            if disease.get('nameId'):
+                disease['nameId'] = name_id_to_la_id(disease['nameId'])
 
         for hospital in check_details.get(Check.Field.checkHospitalList, []):
             if hospital.get('nameId'):
@@ -216,12 +215,12 @@ def logic_disease_details(medical_info_id):
         disease_details[Disease.Field._id] = name_id_to_la_id(disease_details[Disease.Field._id])
 
         for disease in disease_details.get(Disease.Field.diseaseRelatedList, []):
-            if disease.get('name_id'):
-                disease['name_id'] = name_id_to_la_id(disease['name_id'])
+            if disease.get('nameId'):
+                disease['nameId'] = name_id_to_la_id(disease['nameId'])
 
         for check in disease_details.get(Disease.Field.diseaseRelatedCheckList, []):
-            if check.get('name_id'):
-                check['name_id'] = name_id_to_la_id(check['name_id'])
+            if check.get('nameId'):
+                check['nameId'] = name_id_to_la_id(check['nameId'])
 
         for hospital in disease_details.get(Disease.Field.diseaseCheckHospitalList, []):
             if hospital.get('nameId'):
@@ -266,8 +265,8 @@ def logic_treatment_details(medical_info_id):
         treatment_details[Treatment.Field._id] = name_id_to_la_id(treatment_details[Treatment.Field._id])
 
         for disease in treatment_details.get(Treatment.Field.treatmentDiseaseRelatedList, []):
-            if disease.get('name_id'):
-                disease['name_id'] = name_id_to_la_id(disease['name_id'])
+            if disease.get('nameId'):
+                disease['nameId'] = name_id_to_la_id(disease['nameId'])
 
         for hospital in treatment_details.get(Treatment.Field.treatmentHospitalList, []):
             if hospital.get('nameId'):
