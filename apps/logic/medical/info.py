@@ -61,6 +61,19 @@ def logic_medical_info_search(form_data):
             ]
         })
 
+    # 资料分类
+    medical_type_mapping = {
+        '疾病': 'Disease',
+        '疫苗': 'Vaccine',
+        '检查': 'Check',
+        '治疗': 'Treatment',
+    }
+    if form_data.get(MedicalInfo.Field.medicalType):
+        medical_type = medical_type_mapping.get(form_data[MedicalInfo.Field.medicalType])
+        query.update({
+            MedicalInfo.Field.medicalType: medical_type
+        })
+
     # 就诊科室
     if form_data.get(MedicalInfo.Field.medicalDepartmentList):
         query.update({
