@@ -83,7 +83,7 @@ def check_process_method(doc):
         if doc.get(export_field):
             new_doc[import_field] = doc[export_field]
 
-    new_doc[MedicalInfo.Field.medicalType] = Check.COL_NAME
+    new_doc[MedicalInfo.Field.medicalType] = '检查'
 
     return new_doc
 
@@ -115,7 +115,7 @@ def disease_process_method(doc):
     if doc.get(Disease.Field.diseaseClassification):
         new_doc[MedicalInfo.Field.medicalDepartmentList] = [i['first_class'] for i in doc[Disease.Field.diseaseClassification]]
 
-    new_doc[MedicalInfo.Field.medicalType] = Disease.COL_NAME
+    new_doc[MedicalInfo.Field.medicalType] = '疾病'
 
     return new_doc
 
@@ -144,7 +144,7 @@ def treatment_process_method(doc):
         if doc.get(export_field):
             new_doc[import_field] = doc[export_field]
 
-    new_doc[MedicalInfo.Field.medicalType] = Treatment.COL_NAME
+    new_doc[MedicalInfo.Field.medicalType] = '治疗'
 
     return new_doc
 
@@ -171,7 +171,7 @@ def vaccine_process_method(doc):
         if doc.get(export_field):
             new_doc[import_field] = doc[export_field]
 
-    new_doc[MedicalInfo.Field.medicalType] = Vaccine.COL_NAME
+    new_doc[MedicalInfo.Field.medicalType] = '疫苗'
 
     return new_doc
 
