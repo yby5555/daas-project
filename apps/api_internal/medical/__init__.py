@@ -17,3 +17,5 @@ medical_api = Blueprint('medical', __name__, url_prefix='/daas/medical')
 
 from . import hospital
 medical_api.register_blueprint(hospital.api)
+from . import info
+medical_api.register_blueprint(info.api)
