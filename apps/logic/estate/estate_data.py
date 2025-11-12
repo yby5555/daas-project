@@ -583,6 +583,16 @@ def logic_estate_enterprise(estate_id, form_data):
     for hit in hits:
         result = hit['_source']
         result[EstateEnterprise.Field._id] = name_id_to_la_id(hit[EstateEnterprise.Field._id])
+
+        # 提取入驻信息（智能建议）
+        for estate in result.pop(EstateEnterprise.Field.estateList, []):
+            if estate['estateId'] == estate_id and estate.get('officeEstateSettleInInfo'):
+                result['officeEstateSettleInInfo'] = estate['officeEstateSettleInInfo']
+                if result['officeEstateSettleInInfo'].get('preAlterEstateId'):
+                    result['officeEstateSettleInInfo']['preAlterEstateId'] = name_id_to_la_id(
+                        result['officeEstateSettleInInfo']['preAlterEstateId']
+                    )
+
         result_list.append(result)
 
     if result_list:
