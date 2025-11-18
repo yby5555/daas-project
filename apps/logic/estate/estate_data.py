@@ -1007,10 +1007,8 @@ def logic_estate_yearbook_stats(estate_id, args):
             }
         }
 
-    logger.info(query)
-
     # 运行时字段
-    runtime_painless_script = f"""
+    painless_script = f"""
         String targetEid = '{estate_id}'; // 占位符2：替换为实际的 estate_id
         String filterType = '{filter_type}'; // 占位符3：替换为 新增/灭失/迁入/迁出/全部
     """ + """
@@ -1070,10 +1068,11 @@ def logic_estate_yearbook_stats(estate_id, args):
         }
     """
 
+    # es7.11以后
     runtime_mappings = {
         "target_year": {
             "type": "long",
-            "script": runtime_painless_script
+            "script": painless_script
         }
     }
 
@@ -1107,9 +1106,9 @@ def logic_estate_yearbook_stats(estate_id, args):
         "track_scores": True,  # 是否无论如何也进行评分(有排序条件的时候，是不会计算评分的，_score为空)
     }
 
-    es_data = EstateEnterprise.es_connector.search(search_params)
+    logger.info(search_params)
 
-    print(es_data)
+    es_data = EstateEnterprise.es_connector.search(search_params)
     buckets = es_data["aggregations"]["year_stats"]["buckets"]
     result = list()
     for bucket in buckets:
