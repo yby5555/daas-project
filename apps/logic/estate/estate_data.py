@@ -41,7 +41,7 @@ def logic_estate_type_stats():
         }
     ])
     agg_result = [
-        {"type": each["_id"], "count": each["count"]}
+        {"key": each["_id"], "count": each["count"]}
         for each in agg_result
     ]
 
@@ -67,7 +67,7 @@ def logic_estate_theme_stats():
         }
     ])
     agg_result = [
-        {"theme": each["_id"], "count": each["count"]}
+        {"key": each["_id"], "count": each["count"]}
         for each in agg_result
     ]
 
