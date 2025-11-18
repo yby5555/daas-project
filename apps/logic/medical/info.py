@@ -88,6 +88,7 @@ def logic_medical_info_search(form_data):
         MedicalInfo.Field.medicalDepartmentList,
         MedicalInfo.Field.medicalComplications,
         MedicalInfo.Field.medicalIntroduction,
+        MedicalInfo.Field.diseaseProneGroup,
         MedicalInfo.Field.diseaseRelatedList,
     ]
 
@@ -212,6 +213,8 @@ def logic_disease_details(medical_info_id):
         [
             Disease.Field.diseaseName,
             Disease.Field.diseaseAlias,
+            Disease.Field.diseaseDepartment,
+            Disease.Field.diseaseProneGroup,
             Disease.Field.diseaseIntroduction,
             Disease.Field.diseaseCauses,
             Disease.Field.diseaseSymptoms,
@@ -238,6 +241,10 @@ def logic_disease_details(medical_info_id):
         for hospital in disease_details.get(Disease.Field.diseaseCheckHospitalList, []):
             if hospital.get('nameId'):
                 hospital['nameId'] = name_id_to_la_id(hospital['nameId'])
+
+        for department in disease_details.get(Disease.Field.diseaseDepartment, []):
+            if department.get('nameId'):
+                department['nameId'] = name_id_to_la_id(department['nameId'])
 
         return 1, {}, disease_details, None
     else:
