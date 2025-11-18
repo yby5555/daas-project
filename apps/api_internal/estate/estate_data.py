@@ -17,7 +17,8 @@ from flask import Blueprint, request
 from apps.extensions.flask import jsonify
 from apps.logic.api_limit import limiter
 from apps.logic.estate.estate_data import logic_estate_list, logic_estate_details, logic_estate_analysis, \
-    logic_estate_enterprise, logic_estate_yearbook, logic_estate_type_stats, logic_estate_theme_stats
+    logic_estate_enterprise, logic_estate_yearbook, logic_estate_type_stats, logic_estate_theme_stats, \
+    logic_estate_yearbook_stats
 from apps.logic.permission import sign_auth
 from apps.utils.common import validate_pagination_params
 
@@ -160,6 +161,28 @@ def estate_yearbook(estate_id):
 
     """
     code, error, result, req_info = logic_estate_yearbook(estate_id, request.form)
+    if code != 1:
+        return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
+    return jsonify(stat=1, data=result), HTTPStatus.OK
+
+
+@api.route('/estate_yearbook_stats/<estate_id>')
+@sign_auth
+@limiter.limit("50 per second")
+def estate_yearbook_stats(estate_id):
+    """
+    楼宇大数据-楼宇年鉴
+
+    form_data:
+        settleType:
+
+    Args:
+        estate_id:
+
+    Returns:
+
+    """
+    code, error, result, req_info = logic_estate_yearbook_stats(estate_id, request.args)
     if code != 1:
         return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
     return jsonify(stat=1, data=result), HTTPStatus.OK
