@@ -707,8 +707,11 @@ def logic_estate_yearbook(estate_id, form_data):
                     "nested": {
                         "path": EstateEnterprise.Field.historyFoundList,
                         "query": {
-                            "range": {
-                                "historyFoundList.date": date_range
+                            "bool": {
+                                "must": [
+                                    {"range": {"historyFoundList.date": date_range}},
+                                    {"term": {"historyFoundList.estateId": estate_id}},
+                                ]
                             }
                         }
                     }
@@ -733,8 +736,11 @@ def logic_estate_yearbook(estate_id, form_data):
         "nested": {
             "path": EstateEnterprise.Field.historyLossList,
             "query": {
-                "range": {
-                    "historyLossList.date": date_range
+                "bool": {
+                    "must": [
+                        {"range": {"historyLossList.date": date_range}},
+                        {"term": {"historyLossList.estateId": estate_id}},
+                    ]
                 }
             }
         }
@@ -749,8 +755,11 @@ def logic_estate_yearbook(estate_id, form_data):
                     "nested": {
                         "path": EstateEnterprise.Field.historySettleInList,
                         "query": {
-                            "range": {
-                                "historySettleInList.date": date_range
+                            "bool": {
+                                "must": [
+                                    {"range": {"historySettleInList.date": date_range}},
+                                    {"term": {"historySettleInList.estateId": estate_id}},
+                                ]
                             }
                         }
                     }
@@ -775,8 +784,11 @@ def logic_estate_yearbook(estate_id, form_data):
         "nested": {
             "path": EstateEnterprise.Field.historyMoveOutList,
             "query": {
-                "range": {
-                    "historyMoveOutList.date": date_range
+                "bool": {
+                    "must": [
+                        {"range": {"historyMoveOutList.date": date_range}},
+                        {"term": {"historyMoveOutList.estateId": estate_id}},
+                    ]
                 }
             }
         }
