@@ -41,7 +41,7 @@ def logic_estate_type_stats():
         }
     ])
     agg_result = [
-        {"type": each["_id"], "count": each["count"]}
+        {"key": each["_id"], "count": each["count"]}
         for each in agg_result
     ]
 
@@ -67,7 +67,7 @@ def logic_estate_theme_stats():
         }
     ])
     agg_result = [
-        {"theme": each["_id"], "count": each["count"]}
+        {"key": each["_id"], "count": each["count"]}
         for each in agg_result
     ]
 
@@ -707,8 +707,11 @@ def logic_estate_yearbook(estate_id, form_data):
                     "nested": {
                         "path": EstateEnterprise.Field.historyFoundList,
                         "query": {
-                            "range": {
-                                "historyFoundList.date": date_range
+                            "bool": {
+                                "must": [
+                                    {"range": {"historyFoundList.date": date_range}},
+                                    {"term": {"historyFoundList.estateId": estate_id}},
+                                ]
                             }
                         }
                     }
@@ -733,8 +736,11 @@ def logic_estate_yearbook(estate_id, form_data):
         "nested": {
             "path": EstateEnterprise.Field.historyLossList,
             "query": {
-                "range": {
-                    "historyLossList.date": date_range
+                "bool": {
+                    "must": [
+                        {"range": {"historyLossList.date": date_range}},
+                        {"term": {"historyLossList.estateId": estate_id}},
+                    ]
                 }
             }
         }
@@ -749,8 +755,11 @@ def logic_estate_yearbook(estate_id, form_data):
                     "nested": {
                         "path": EstateEnterprise.Field.historySettleInList,
                         "query": {
-                            "range": {
-                                "historySettleInList.date": date_range
+                            "bool": {
+                                "must": [
+                                    {"range": {"historySettleInList.date": date_range}},
+                                    {"term": {"historySettleInList.estateId": estate_id}},
+                                ]
                             }
                         }
                     }
@@ -775,8 +784,11 @@ def logic_estate_yearbook(estate_id, form_data):
         "nested": {
             "path": EstateEnterprise.Field.historyMoveOutList,
             "query": {
-                "range": {
-                    "historyMoveOutList.date": date_range
+                "bool": {
+                    "must": [
+                        {"range": {"historyMoveOutList.date": date_range}},
+                        {"term": {"historyMoveOutList.estateId": estate_id}},
+                    ]
                 }
             }
         }
@@ -846,5 +858,270 @@ def logic_estate_yearbook(estate_id, form_data):
             'dataPage': page_index,
             'dataTotal': total
         }, None
+
+    return 0, Error.GET_DATA_FAIL, None, None
+
+
+def logic_estate_yearbook_stats(estate_id, args):
+    """
+    楼宇大数据-楼宇年鉴-年鉴统计
+
+    同一个所属楼盘id下：
+
+        2025的存量企业列表 = 【在地在册+在册办公】列表
+
+        2025的迁入企业列表 =[i for i in 历史迁入企业列表 if i in 存量企业列表]
+        2025的新增企业列表 =[i for i in 历史新增企业列表 if i in存量企业列表]
+        2025的迁出企业列表 =[i for i in 历史迁出企业列表 if date>=20250101  and date<=20251231]
+        2025的灭失企业列表 =[i for i in 历史灭失企业列表 if date>=20250101  and date<=20251231]
+
+    Args:
+        estate_id:
+        args:
+
+    Returns:
+
+    """
+    try:
+        estate_id = la_id_to_name_id(estate_id)
+    except:
+        return 0, Error.PARAMS_ERROR, None, None
+
+    # 必选参数
+    filter_type = args.get('filterType', default='全部', type=str)
+    try:
+        assert filter_type in ['全部', '新增', '灭失', '迁入', '迁出']
+    except:
+        return 0, Error.PARAMS_ERROR, None, None
+
+    # 新增企业查询（历史新增+现存企业）
+    found_query = {
+        "bool": {
+            "must": [
+                # 历史新增
+                {
+                    "nested": {
+                        "path": EstateEnterprise.Field.historyFoundList,
+                        "query": {
+                            "bool": {
+                                "must": [
+                                    {"term": {"historyFoundList.estateId": estate_id}},
+                                ]
+                            }
+                        }
+                    }
+                },
+                # 现存企业
+                {
+                    "nested": {
+                        "path": "estateList",
+                        "query": {
+                            "term": {
+                                "estateList.estateId": estate_id
+                            }
+                        }
+                    }
+                }
+            ]
+        }
+    }
+
+    # 灭失企业查询
+    loss_query = {
+        "nested": {
+            "path": EstateEnterprise.Field.historyLossList,
+            "query": {
+                "bool": {
+                    "must": [
+                        {"term": {"historyLossList.estateId": estate_id}},
+                    ]
+                }
+            }
+        }
+    }
+
+    # 迁入企业查询（历史迁入+现存企业）
+    settle_in_query = {
+        "bool": {
+            "must": [
+                # 历史迁入
+                {
+                    "nested": {
+                        "path": EstateEnterprise.Field.historySettleInList,
+                        "query": {
+                            "bool": {
+                                "must": [
+                                    {"term": {"historySettleInList.estateId": estate_id}},
+                                ]
+                            }
+                        }
+                    }
+                },
+                # 现存企业
+                {
+                    "nested": {
+                        "path": "estateList",
+                        "query": {
+                            "term": {
+                                "estateList.estateId": estate_id
+                            }
+                        }
+                    }
+                }
+            ]
+        }
+    }
+
+    # 迁出企业查询
+    move_out_query = {
+        "nested": {
+            "path": EstateEnterprise.Field.historyMoveOutList,
+            "query": {
+                "bool": {
+                    "must": [
+                        {"term": {"historyMoveOutList.estateId": estate_id}},
+                    ]
+                }
+            }
+        }
+    }
+
+    # 构造查询条件
+    if filter_type == '新增':
+        query = found_query
+    elif filter_type == '灭失':
+        query = loss_query
+    elif filter_type == '迁入':
+        query = settle_in_query
+    elif filter_type == '迁出':
+        query = move_out_query
+    else:
+        query = {
+            "bool": {
+                "should": [
+                    found_query,
+                    loss_query,
+                    settle_in_query,
+                    move_out_query
+                ]
+            }
+        }
+
+    logger.info(query)
+
+    # 运行时字段
+    runtime_painless_script = f"""
+        String targetEid = '{estate_id}'; // 占位符2：替换为实际的 estate_id
+        String filterType = '{filter_type}'; // 占位符3：替换为 新增/灭失/迁入/迁出/全部
+    """ + """
+        // 1. 校验现存企业（新增/迁入需用到）
+        boolean hasEstate = params._source.estateList?.stream().anyMatch(e -> targetEid.equals(e?.estateId));
+
+        ZonedDateTime min = ZonedDateTime.of(1970,1,1,0,0,0,0, ZoneOffset.UTC);
+        ZonedDateTime max = ZonedDateTime.of(2100,12,31,23,59,59,0, ZoneOffset.UTC);
+
+        // 2. 按 filterType 处理对应列表
+        if (filterType == "新增" || filterType == "全部") {
+          // 新增相关：historyFoundList + 现存企业校验
+          if (params._source.historyFoundList != null) {
+            for (def item : params._source.historyFoundList) {
+              if (item != null && targetEid.equals(item.estateId) && hasEstate) {
+                ZonedDateTime date = ZonedDateTime.parse(item.date + "T00:00:00Z");
+                emit((long)date.getYear());
+              }
+            }
+          }
+        }
+
+        if (filterType == "灭失" || filterType == "全部") {
+          // 灭失相关：historyLossList（无需现存企业校验）
+          if (params._source.historyLossList != null) {
+            for (def item : params._source.historyLossList) {
+              if (item != null && targetEid.equals(item.estateId)) {
+                ZonedDateTime date = ZonedDateTime.parse(item.date + "T00:00:00Z");
+                emit((long)date.getYear());
+              }
+            }
+          }
+        }
+
+        if (filterType == "迁入" || filterType == "全部") {
+          // 迁入相关：historySettleInList + 现存企业校验
+          if (params._source.historySettleInList != null) {
+            for (def item : params._source.historySettleInList) {
+              if (item != null && targetEid.equals(item.estateId) && hasEstate) {
+                ZonedDateTime date = ZonedDateTime.parse(item.date + "T00:00:00Z");
+                emit((long)date.getYear());
+              }
+            }
+          }
+        }
+
+        if (filterType == "迁出" || filterType == "全部") {
+          // 迁出相关：historyMoveOutList（无需现存企业校验）
+          if (params._source.historyMoveOutList != null) {
+            for (def item : params._source.historyMoveOutList) {
+              if (item != null && targetEid.equals(item.estateId)) {
+                ZonedDateTime date = ZonedDateTime.parse(item.date + "T00:00:00Z");
+                emit((long)date.getYear());
+              }
+            }
+          }
+        }
+    """
+
+    runtime_mappings = {
+        "target_year": {
+            "type": "long",
+            "script": runtime_painless_script
+        }
+    }
+
+    # 聚合统计
+    aggs = {
+        "year_stats": {
+            "terms": {
+                "field": "target_year",
+                # "size": 20,  # 覆盖所有可能年份
+                "order": {"_key": "desc"} # 按年份升序
+            },
+            # 可选：统计父文档数（去重），不需要可删除
+            "aggs": {
+                "unique_enterprises": {
+                  "cardinality": {"field": "_id"}
+                }
+            }
+        }
+    }
+
+    # 排序条件
+    sort = []
+
+    search_params = {
+        "size": 0,
+        "query": query,  # 查询条件
+        "sort": sort,  # 排序规则
+        "runtime_mappings": runtime_mappings,
+        "aggs": aggs,  # 目前搜索没有聚合条件
+        "track_total_hits": True,  # 返回的total使用真实total，否则超过1w时，结果返回的total是 大于等于(gte)10000
+        "track_scores": True,  # 是否无论如何也进行评分(有排序条件的时候，是不会计算评分的，_score为空)
+    }
+
+    es_data = EstateEnterprise.es_connector.search(search_params)
+
+    print(es_data)
+    buckets = es_data["aggregations"]["year_stats"]["buckets"]
+    result = list()
+    for bucket in buckets:
+        key = bucket["key"]
+        # 取去重后的值
+        count = bucket["unique_enterprises"]["value"]
+        result.append({
+            'key': key,
+            'count': count,
+        })
+
+    if result:
+        return 1, {}, result, None
 
     return 0, Error.GET_DATA_FAIL, None, None
