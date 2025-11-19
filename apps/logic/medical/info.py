@@ -90,6 +90,7 @@ def logic_medical_info_search(form_data):
         MedicalInfo.Field.medicalIntroduction,
         MedicalInfo.Field.diseaseProneGroup,
         MedicalInfo.Field.diseaseRelatedList,
+        MedicalInfo.Field.checkBody,
     ]
 
     sort = None
@@ -163,6 +164,7 @@ def logic_check_details(medical_info_id):
         medical_info_id,
         [
             Check.Field.checkName,
+            Check.Field.checkAlias,
             Check.Field.checkDepartmentList,
             Check.Field.checkDisease,
             Check.Field.checkIntroduction,
@@ -245,6 +247,8 @@ def logic_disease_details(medical_info_id):
         for department in disease_details.get(Disease.Field.diseaseDepartment, []):
             if department.get('nameId'):
                 department['nameId'] = name_id_to_la_id(department['nameId'])
+
+        Treatment.s_col.find({Treatment.Field.treatmentDiseaseRelatedList + '.nameId': disease_details[Disease.Field._id]})
 
         return 1, {}, disease_details, None
     else:

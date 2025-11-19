@@ -28,6 +28,7 @@ class MedicalInfo(StaticBase):
         medicalIntroduction = 'medicalIntroduction'  # 简介
         medicalComplications = 'medicalComplications'  # 并发症
         diseaseProneGroup = 'diseaseProneGroup'  # 高发人群
+        checkBody = 'checkBody'  # 检查部位
         vaccineGuidance = 'vaccineGuidance'  # 接种指引
         diseaseRelatedList = 'diseaseRelatedList'  # 相关疾病
 

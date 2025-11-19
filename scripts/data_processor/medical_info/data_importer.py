@@ -17,7 +17,7 @@ from pathlib import Path
 from pymongo import UpdateOne
 from tqdm import tqdm
 
-from apps.model.medical.check import Check
+from apps.model.medical.check import Check, InnerCheck
 from apps.model.medical.disease import Disease, InnerDisease
 from apps.model.medical.medical_info import MedicalInfo
 from apps.model.medical.treatment import Treatment
@@ -30,6 +30,12 @@ with open(supply_data_dir.joinpath('disease.json'), 'r', encoding='utf-8') as f:
     for line in f:
         doc = json.loads(line)
         disease_supply_data[doc['_id']] = doc
+
+check_supply_data = {}
+with open(supply_data_dir.joinpath('check.json'), 'r', encoding='utf-8') as f:
+    for line in f:
+        doc = json.loads(line)
+        check_supply_data[doc['_id']] = doc
 
 
 class BaseImporter:
@@ -167,34 +173,72 @@ class DiseaseImporter(BaseImporter):
         return new_doc
 
 
-def check_process_method(doc):
-    """
-    检查表处理方法
+class CheckImporter(BaseImporter):
 
-    Args:
-        doc:
+    def __init__(self):
+        super().__init__(InnerCheck, Check)
 
-    Returns:
+    def process_medical_info(self, doc):
+        supply_data = check_supply_data.get(doc['_id'], {})
 
-    """
-    new_doc = {
-        MedicalInfo.Field._id: doc['_id']
-    }
+        new_doc = {
+            MedicalInfo.Field._id: doc['_id'],
+            MedicalInfo.Field.medicalType: '检查',
+        }
 
-    field_mapping = {
-        Check.Field.checkDepartmentList: MedicalInfo.Field.medicalDepartmentList,
-        Check.Field.checkName: MedicalInfo.Field.medicalName,
-        Check.Field.checkIntroduction: MedicalInfo.Field.medicalIntroduction,
-        Check.Field.checkDiseaseRelatedList: MedicalInfo.Field.diseaseRelatedList,
-    }
+        # 检查名称
+        if doc.get(InnerCheck.Field.checkName):
+            new_doc[MedicalInfo.Field.medicalName] = doc[InnerCheck.Field.checkName]
 
-    for export_field, import_field in field_mapping.items():
-        if doc.get(export_field):
-            new_doc[import_field] = doc[export_field]
+        # 检查别名
+        if supply_data.get('checkAlias'):
+            new_doc[MedicalInfo.Field.medicalAlias] = '、'.join(supply_data['checkAlias'])
 
-    new_doc[MedicalInfo.Field.medicalType] = '检查'
+        # 就诊科室
+        if doc.get(InnerCheck.Field.checkDepartmentList):
+            new_doc[MedicalInfo.Field.medicalDepartmentList] = '、'.join(doc[InnerCheck.Field.checkDepartmentList])
 
-    return new_doc
+        # 相关疾病
+        if doc.get(InnerCheck.Field.checkDiseaseRelatedList):
+            new_doc[MedicalInfo.Field.diseaseRelatedList] = doc[InnerCheck.Field.checkDiseaseRelatedList]
+
+        # 检查部位
+        if doc.get(InnerCheck.Field.checkBody):
+            new_doc[MedicalInfo.Field.checkBody] = doc[InnerCheck.Field.checkBody]
+
+        # 简介
+        if doc.get(InnerCheck.Field.checkIntroduction):
+            new_doc[MedicalInfo.Field.medicalIntroduction] = doc[InnerCheck.Field.checkIntroduction]
+
+        return new_doc
+
+    def process_doc(self, doc):
+        new_doc = {}
+        for field in [
+            Check.Field._id,
+            Check.Field.checkName,
+            Check.Field.checkDepartmentList,
+            Check.Field.checkDisease,
+            Check.Field.checkBody,
+            Check.Field.checkIntroduction,
+            Check.Field.checkPurpose,
+            Check.Field.checkPrepare,
+            Check.Field.checkMethod,
+            Check.Field.checkTaboo,
+            Check.Field.checkRisk,
+            Check.Field.checkDiseaseRelatedList,
+            Check.Field.checkHospitalList,
+        ]:
+            if doc.get(field):
+                new_doc[field] = doc[field]
+
+        # 补充数据
+        supply_data = disease_supply_data.get(doc['_id'], {})
+        # 别名
+        if supply_data.get('checkAlias'):
+            new_doc[Check.Field.checkAlias] = '、'.join(supply_data['checkAlias'])
+
+        return new_doc
 
 
 def treatment_process_method(doc):
@@ -255,7 +299,8 @@ def vaccine_process_method(doc):
 
 def main():
     importer_list = [
-        DiseaseImporter()
+        DiseaseImporter(),
+        CheckImporter(),
     ]
     for importer in tqdm(importer_list, total=len(importer_list), ncols=80, position=0):
         importer.run()
