@@ -88,7 +88,14 @@ def logic_medical_info_search(form_data):
         MedicalInfo.Field.medicalDepartmentList,
         MedicalInfo.Field.medicalComplications,
         MedicalInfo.Field.medicalIntroduction,
-        MedicalInfo.Field.diseaseRelatedList,
+        MedicalInfo.Field.diseaseProneGroup,
+        MedicalInfo.Field.relatedDisease,
+        MedicalInfo.Field.checkBody,
+        MedicalInfo.Field.vaccineRecipient,
+        MedicalInfo.Field.vaccineInjSite,
+        MedicalInfo.Field.vaccineInjMode,
+        MedicalInfo.Field.vaccineInjCount,
+        MedicalInfo.Field.treatmentPreCheck,
     ]
 
     sort = None
@@ -102,10 +109,6 @@ def logic_medical_info_search(form_data):
 
     for medical_info in medical_infos:
         medical_info[MedicalInfo.Field._id] = name_id_to_la_id(medical_info[MedicalInfo.Field._id])
-
-        for disease in medical_info.get(MedicalInfo.Field.diseaseRelatedList, []):
-            if disease.get('nameId'):
-                disease['nameId'] = name_id_to_la_id(disease['nameId'])
 
     if medical_infos:
         result = {
@@ -162,6 +165,7 @@ def logic_check_details(medical_info_id):
         medical_info_id,
         [
             Check.Field.checkName,
+            Check.Field.checkAlias,
             Check.Field.checkDepartmentList,
             Check.Field.checkDisease,
             Check.Field.checkIntroduction,
@@ -212,6 +216,8 @@ def logic_disease_details(medical_info_id):
         [
             Disease.Field.diseaseName,
             Disease.Field.diseaseAlias,
+            Disease.Field.diseaseDepartment,
+            Disease.Field.diseaseProneGroup,
             Disease.Field.diseaseIntroduction,
             Disease.Field.diseaseCauses,
             Disease.Field.diseaseSymptoms,
@@ -219,7 +225,7 @@ def logic_disease_details(medical_info_id):
             Disease.Field.diseaseExaminations,
             Disease.Field.diseaseTreatment,
             Disease.Field.diseaseRelatedList,
-            Disease.Field.diseaseRelatedCheckList,
+            # Disease.Field.diseaseRelatedCheckList,
             Disease.Field.diseaseCheckHospitalList,
         ]
     )
@@ -231,13 +237,43 @@ def logic_disease_details(medical_info_id):
             if disease.get('nameId'):
                 disease['nameId'] = name_id_to_la_id(disease['nameId'])
 
-        for check in disease_details.get(Disease.Field.diseaseRelatedCheckList, []):
-            if check.get('nameId'):
-                check['nameId'] = name_id_to_la_id(check['nameId'])
+        # for check in disease_details.get(Disease.Field.diseaseRelatedCheckList, []):
+        #     if check.get('nameId'):
+        #         check['nameId'] = name_id_to_la_id(check['nameId'])
 
         for hospital in disease_details.get(Disease.Field.diseaseCheckHospitalList, []):
             if hospital.get('nameId'):
                 hospital['nameId'] = name_id_to_la_id(hospital['nameId'])
+
+        for department in disease_details.get(Disease.Field.diseaseDepartment, []):
+            if department.get('nameId'):
+                department['nameId'] = name_id_to_la_id(department['nameId'])
+
+        # 相关检查
+        related_check_list = Check.s_col.find(
+            {Check.Field.checkDiseaseRelatedList + '.nameId': disease_details[Disease.Field._id]},
+            [
+                Check.Field.checkName,
+            ]
+        )
+        if related_check_list:
+            for check in related_check_list:
+                check['nameId'] = name_id_to_la_id(check.pop('_id'))
+                check['source'] = Check.COL_NAME
+            disease_details['relatedCheckList'] = related_check_list
+
+        # 相关治疗
+        related_treatment_list = Treatment.s_col.find(
+            {Treatment.Field.treatmentDiseaseRelatedList + '.nameId': disease_details[Disease.Field._id]},
+            [
+                Treatment.Field.treatmentName,
+            ]
+        )
+        if related_treatment_list:
+            for treatment in related_treatment_list:
+                treatment['nameId'] = name_id_to_la_id(treatment.pop('_id'))
+                treatment['source'] = Treatment.COL_NAME
+            disease_details['relatedTreatmentList'] = related_treatment_list
 
         return 1, {}, disease_details, None
     else:
@@ -265,10 +301,16 @@ def logic_treatment_details(medical_info_id):
             Treatment.Field.treatmentName,
             Treatment.Field.treatmentDepartmentList,
             Treatment.Field.treatmentDisease,
+            Treatment.Field.treatmentComplications,
+            Treatment.Field.treatmentPreCheck,
             Treatment.Field.treatmentIntroduction,
             Treatment.Field.treatmentPrepare,
             Treatment.Field.treatmentTaboo,
             Treatment.Field.treatmentRisk,
+            Treatment.Field.treatmentNutritionAndDiet,
+            Treatment.Field.treatmentPrecautions,
+            Treatment.Field.treatmentRehabilitation,
+            Treatment.Field.treatmentRegularCheck,
             Treatment.Field.treatmentDiseaseRelatedList,
             Treatment.Field.treatmentHospitalList,
         ]
@@ -309,6 +351,10 @@ def logic_vaccine_details(medical_info_id):
         medical_info_id,
         [
             Vaccine.Field.vaccineName,
+            Vaccine.Field.vaccineRecipient,
+            Vaccine.Field.vaccineInjSite,
+            Vaccine.Field.vaccineInjMode,
+            Vaccine.Field.vaccineInjCount,
             Vaccine.Field.vaccineIntroduction,
             Vaccine.Field.vaccineEfficacy,
             Vaccine.Field.vaccineGuidance,

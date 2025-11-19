@@ -27,8 +27,14 @@ class MedicalInfo(StaticBase):
         medicalAlias = 'medicalAlias'  # 别名
         medicalIntroduction = 'medicalIntroduction'  # 简介
         medicalComplications = 'medicalComplications'  # 并发症
-        vaccineGuidance = 'vaccineGuidance'  # 接种指引
-        diseaseRelatedList = 'diseaseRelatedList'  # 相关疾病
+        diseaseProneGroup = 'diseaseProneGroup'  # 高发人群
+        relatedDisease = 'relatedDisease'  # 相关疾病
+        checkBody = 'checkBody'  # 检查部位
+        vaccineRecipient = 'vaccineRecipient'  # 接种对象
+        vaccineInjSite = 'vaccineInjSite'  # 接种部位
+        vaccineInjMode = 'vaccineInjMode'  # 接种方式
+        vaccineInjCount = 'vaccineInjCount'  # 接种次数
+        treatmentPreCheck = 'treatmentPreCheck'  # 术前检查
 
     @classmethod
     def create_indexes(cls):
