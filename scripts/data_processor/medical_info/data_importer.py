@@ -269,7 +269,7 @@ class VaccineImporter(BaseImporter):
 
         # 疫苗名称
         if doc.get(InnerVaccine.Field.vaccineName):
-            new_doc[MedicalInfo.Field.medicalName] = doc[InnerCheck.Field.checkName]
+            new_doc[MedicalInfo.Field.medicalName] = doc[InnerVaccine.Field.vaccineName]
 
         # 接种对象
         if supply_data.get('vaccineRecipient'):
@@ -348,7 +348,7 @@ class TreatmentImporter(BaseImporter):
 
         # 就诊科室
         if doc.get(InnerTreatment.Field.treatmentDepartmentList):
-            new_doc[MedicalInfo.Field.vaccineRecipient] = doc[InnerTreatment.Field.treatmentDepartmentList]
+            new_doc[MedicalInfo.Field.medicalDepartmentList] = doc[InnerTreatment.Field.treatmentDepartmentList]
 
         # 相关疾病
         if doc.get(InnerTreatment.Field.treatmentDiseaseRelatedList):
