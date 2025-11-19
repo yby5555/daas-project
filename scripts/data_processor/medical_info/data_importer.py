@@ -21,7 +21,7 @@ from apps.model.medical.check import Check, InnerCheck
 from apps.model.medical.disease import Disease, InnerDisease
 from apps.model.medical.medical_info import MedicalInfo
 from apps.model.medical.treatment import Treatment
-from apps.model.medical.vaccine import Vaccine
+from apps.model.medical.vaccine import Vaccine, InnerVaccine
 
 supply_data_dir = Path(__file__).parent.joinpath('supply_data')
 
@@ -36,6 +36,12 @@ with open(supply_data_dir.joinpath('check.json'), 'r', encoding='utf-8') as f:
     for line in f:
         doc = json.loads(line)
         check_supply_data[doc['_id']] = doc
+
+vaccine_supply_data = {}
+with open(supply_data_dir.joinpath('vaccine.json'), 'r', encoding='utf-8') as f:
+    for line in f:
+        doc = json.loads(line)
+        vaccine_supply_data[doc['_id']] = doc
 
 
 class BaseImporter:
@@ -124,9 +130,9 @@ class DiseaseImporter(BaseImporter):
 
         # 就诊科室
         if doc.get(InnerDisease.Field.diseaseDepartment):
-            new_doc[MedicalInfo.Field.medicalDepartmentList] = '、'.join([i['name'] for i in doc[InnerDisease.Field.diseaseDepartment]])
+            new_doc[MedicalInfo.Field.medicalDepartmentList] = [i['name'] for i in doc[InnerDisease.Field.diseaseDepartment]]
         # elif supply_data.get('diseaseDeptList'):
-        #     new_doc[MedicalInfo.Field.medicalDepartmentList] = '、'.join(supply_data['diseaseDeptList'])
+        #     new_doc[MedicalInfo.Field.medicalDepartmentList] = supply_data['diseaseDeptList']
 
         # 并发症
         if supply_data.get('diseaseComplicationList'):
@@ -196,11 +202,11 @@ class CheckImporter(BaseImporter):
 
         # 就诊科室
         if doc.get(InnerCheck.Field.checkDepartmentList):
-            new_doc[MedicalInfo.Field.medicalDepartmentList] = '、'.join(doc[InnerCheck.Field.checkDepartmentList])
+            new_doc[MedicalInfo.Field.medicalDepartmentList] = doc[InnerCheck.Field.checkDepartmentList]
 
         # 相关疾病
         if doc.get(InnerCheck.Field.checkDiseaseRelatedList):
-            new_doc[MedicalInfo.Field.diseaseRelatedList] = doc[InnerCheck.Field.checkDiseaseRelatedList]
+            new_doc[MedicalInfo.Field.relatedDisease] = '、'.join(i['name'] for i in doc[InnerCheck.Field.checkDiseaseRelatedList])
 
         # 检查部位
         if doc.get(InnerCheck.Field.checkBody):
@@ -233,10 +239,86 @@ class CheckImporter(BaseImporter):
                 new_doc[field] = doc[field]
 
         # 补充数据
-        supply_data = disease_supply_data.get(doc['_id'], {})
+        supply_data = check_supply_data.get(doc['_id'], {})
         # 别名
         if supply_data.get('checkAlias'):
             new_doc[Check.Field.checkAlias] = '、'.join(supply_data['checkAlias'])
+
+        return new_doc
+
+
+class VaccineImporter(BaseImporter):
+
+    def __init__(self):
+        super().__init__(InnerVaccine, Vaccine)
+
+
+    def process_medical_info(self, doc):
+        supply_data = vaccine_supply_data.get(doc['_id'], {})
+
+        new_doc = {
+            MedicalInfo.Field._id: doc['_id'],
+            MedicalInfo.Field.medicalType: '疫苗',
+        }
+
+        # 疫苗名称
+        if doc.get(InnerVaccine.Field.vaccineName):
+            new_doc[MedicalInfo.Field.medicalName] = doc[InnerCheck.Field.checkName]
+
+        # 接种对象
+        if supply_data.get('vaccineRecipient'):
+            new_doc[MedicalInfo.Field.vaccineRecipient] = supply_data['vaccineRecipient']
+
+        # 接种部位
+        if supply_data.get('vaccineInjSiteList'):
+            new_doc[MedicalInfo.Field.vaccineInjSite] = '、'.join(supply_data['vaccineInjSiteList'])
+
+        # 接种方式
+        if supply_data.get('vaccineInjModeList'):
+            new_doc[MedicalInfo.Field.vaccineInjMode] = '、'.join(supply_data['vaccineInjModeList'])
+
+        # 接种次数
+        if supply_data.get('vaccineInjCount'):
+            new_doc[MedicalInfo.Field.vaccineInjCount] = supply_data['vaccineInjCount']
+
+        # 简介
+        if doc.get(InnerVaccine.Field.vaccineIntroduction):
+            new_doc[MedicalInfo.Field.medicalIntroduction] = doc[InnerVaccine.Field.vaccineIntroduction]
+
+        return new_doc
+
+    def process_doc(self, doc):
+        new_doc = {}
+        for field in [
+            Vaccine.Field._id,
+            Vaccine.Field.vaccineName,
+            Vaccine.Field.vaccineIntroduction,
+            Vaccine.Field.vaccineEfficacy,
+            Vaccine.Field.vaccineGuidance,
+            Vaccine.Field.vaccineReaction,
+            Vaccine.Field.vaccineTaboo,
+            Vaccine.Field.vaccinePrecautions,
+        ]:
+            if doc.get(field):
+                new_doc[field] = doc[field]
+
+        # 补充数据
+        supply_data = vaccine_supply_data.get(doc['_id'], {})
+        # 接种对象
+        if supply_data.get('vaccineRecipient'):
+            new_doc[Vaccine.Field.vaccineRecipient] = supply_data['vaccineRecipient']
+
+        # 接种部位
+        if supply_data.get('vaccineInjSiteList'):
+            new_doc[Vaccine.Field.vaccineInjSite] = '、'.join(supply_data['vaccineInjSiteList'])
+
+        # 接种方式
+        if supply_data.get('vaccineInjModeList'):
+            new_doc[Vaccine.Field.vaccineInjMode] = '、'.join(supply_data['vaccineInjModeList'])
+
+        # 接种次数
+        if supply_data.get('vaccineInjCount'):
+            new_doc[Vaccine.Field.vaccineInjCount] = supply_data['vaccineInjCount']
 
         return new_doc
 
@@ -270,37 +352,11 @@ def treatment_process_method(doc):
     return new_doc
 
 
-def vaccine_process_method(doc):
-    """
-    疫苗表处理方法
-
-    Args:
-        doc:
-
-    Returns:
-
-    """
-    new_doc = {
-        MedicalInfo.Field._id: doc['_id']
-    }
-
-    field_mapping = {
-        Vaccine.Field.vaccineName: MedicalInfo.Field.medicalName,
-        Vaccine.Field.vaccineIntroduction: MedicalInfo.Field.medicalIntroduction,
-    }
-    for export_field, import_field in field_mapping.items():
-        if doc.get(export_field):
-            new_doc[import_field] = doc[export_field]
-
-    new_doc[MedicalInfo.Field.medicalType] = '疫苗'
-
-    return new_doc
-
-
 def main():
     importer_list = [
         DiseaseImporter(),
         CheckImporter(),
+        VaccineImporter(),
     ]
     for importer in tqdm(importer_list, total=len(importer_list), ncols=80, position=0):
         importer.run()

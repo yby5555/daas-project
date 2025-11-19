@@ -89,8 +89,12 @@ def logic_medical_info_search(form_data):
         MedicalInfo.Field.medicalComplications,
         MedicalInfo.Field.medicalIntroduction,
         MedicalInfo.Field.diseaseProneGroup,
-        MedicalInfo.Field.diseaseRelatedList,
+        MedicalInfo.Field.relatedDisease,
         MedicalInfo.Field.checkBody,
+        MedicalInfo.Field.vaccineRecipient,
+        MedicalInfo.Field.vaccineInjSite,
+        MedicalInfo.Field.vaccineInjMode,
+        MedicalInfo.Field.vaccineInjCount,
     ]
 
     sort = None
@@ -104,10 +108,6 @@ def logic_medical_info_search(form_data):
 
     for medical_info in medical_infos:
         medical_info[MedicalInfo.Field._id] = name_id_to_la_id(medical_info[MedicalInfo.Field._id])
-
-        for disease in medical_info.get(MedicalInfo.Field.diseaseRelatedList, []):
-            if disease.get('nameId'):
-                disease['nameId'] = name_id_to_la_id(disease['nameId'])
 
     if medical_infos:
         result = {
@@ -320,6 +320,10 @@ def logic_vaccine_details(medical_info_id):
         medical_info_id,
         [
             Vaccine.Field.vaccineName,
+            Vaccine.Field.vaccineRecipient,
+            Vaccine.Field.vaccineInjSite,
+            Vaccine.Field.vaccineInjMode,
+            Vaccine.Field.vaccineInjCount,
             Vaccine.Field.vaccineIntroduction,
             Vaccine.Field.vaccineEfficacy,
             Vaccine.Field.vaccineGuidance,
