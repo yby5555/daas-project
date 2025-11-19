@@ -95,6 +95,7 @@ def logic_medical_info_search(form_data):
         MedicalInfo.Field.vaccineInjSite,
         MedicalInfo.Field.vaccineInjMode,
         MedicalInfo.Field.vaccineInjCount,
+        MedicalInfo.Field.treatmentPreCheck,
     ]
 
     sort = None
@@ -276,10 +277,16 @@ def logic_treatment_details(medical_info_id):
             Treatment.Field.treatmentName,
             Treatment.Field.treatmentDepartmentList,
             Treatment.Field.treatmentDisease,
+            Treatment.Field.treatmentComplications,
+            Treatment.Field.treatmentPreCheck,
             Treatment.Field.treatmentIntroduction,
             Treatment.Field.treatmentPrepare,
             Treatment.Field.treatmentTaboo,
             Treatment.Field.treatmentRisk,
+            Treatment.Field.treatmentNutritionAndDiet,
+            Treatment.Field.treatmentPrecautions,
+            Treatment.Field.treatmentRehabilitation,
+            Treatment.Field.treatmentRegularCheck,
             Treatment.Field.treatmentDiseaseRelatedList,
             Treatment.Field.treatmentHospitalList,
         ]
