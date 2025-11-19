@@ -52,6 +52,14 @@ class Check(StaticBase):
         checkTaboo = 'checkTaboo'
         checkRisk = 'checkRisk'
 
+    @classmethod
+    def create_indexes(cls):
+        INDEXES = [
+            # 疾病关联查询
+            IndexModel([(cls.Field.checkDiseaseRelatedList + '.nameId', 1)], sparse=False, background=True),
+        ]
+        cls.p_col.create_indexes(INDEXES)
+
 
 class InnerCheck(KuanghuInnerBase):
     """检查表

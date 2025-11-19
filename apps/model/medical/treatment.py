@@ -57,6 +57,14 @@ class Treatment(StaticBase):
         treatmentHospitalList = 'treatmentHospitalList'
         treatmentDiseaseRelatedList = 'treatmentDiseaseRelatedList'
 
+    @classmethod
+    def create_indexes(cls):
+        INDEXES = [
+            # 疾病关联查询
+            IndexModel([(cls.Field.treatmentDiseaseRelatedList + '.nameId', 1)], sparse=False, background=True),
+        ]
+        cls.p_col.create_indexes(INDEXES)
+
 
 class InnerTreatment(KuanghuInnerBase):
     """治疗表
