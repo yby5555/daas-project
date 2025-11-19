@@ -256,6 +256,7 @@ def logic_estate_analysis(estate_id):
     estate_analysis = EstateAnalysis.s_col.find_one(estate_id)
 
     if estate_analysis:
+        estate_analysis.pop(EstateAnalysis.Field.yearbookStats, None)
         estate_analysis[EstateAnalysis.Field._id] = name_id_to_la_id(estate_analysis[EstateAnalysis.Field._id])
         return 1, {}, estate_analysis, None
     else:
@@ -863,6 +864,53 @@ def logic_estate_yearbook(estate_id, form_data):
 
 
 def logic_estate_yearbook_stats(estate_id, args):
+    """
+    楼宇大数据-楼宇年鉴-年鉴统计
+
+    同一个所属楼盘id下：
+
+        2025的存量企业列表 = 【在地在册+在册办公】列表
+
+        2025的迁入企业列表 =[i for i in 历史迁入企业列表 if i in 存量企业列表]
+        2025的新增企业列表 =[i for i in 历史新增企业列表 if i in存量企业列表]
+        2025的迁出企业列表 =[i for i in 历史迁出企业列表 if date>=20250101  and date<=20251231]
+        2025的灭失企业列表 =[i for i in 历史灭失企业列表 if date>=20250101  and date<=20251231]
+
+    Args:
+        estate_id:
+        args:
+
+    Returns:
+
+    """
+    try:
+        estate_id = la_id_to_name_id(estate_id)
+    except:
+        return 0, Error.PARAMS_ERROR, None, None
+
+    # 必选参数
+    filter_type = args.get('filterType', default='全部', type=str)
+    try:
+        assert filter_type in ['全部', '新增', '灭失', '迁入', '迁出']
+    except:
+        return 0, Error.PARAMS_ERROR, None, None
+
+    analysis = EstateAnalysis.s_col.find_one(estate_id, [EstateAnalysis.Field.yearbookStats])
+    if not analysis:
+        return 0, Error.GET_DATA_FAIL, None, None
+
+    result = None
+    for stats in analysis.get(EstateAnalysis.Field.yearbookStats, []):
+        if stats['type'] == filter_type:
+            result = stats['yearStats']
+            break
+    if result:
+        return 1, {}, result, None
+
+    return 0, Error.GET_DATA_FAIL, None, None
+
+
+def logic_estate_yearbook_stats_es(estate_id, args):
     """
     楼宇大数据-楼宇年鉴-年鉴统计
 

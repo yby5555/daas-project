@@ -104,6 +104,14 @@ class EstateAnalysis(Base):
                 'count': IntegerField(),
             }))
         })
+        # 年鉴统计
+        yearbookStats = ListField(DictField({
+            'type': StringField(),  # 全部|新增|灭失|迁入|迁出
+            'yearStats': ListField(DictField({
+                'year': IntegerField(),
+                'count': IntegerField(),
+            }))
+        }))
 
     """
     COL_NAME = 'daas_estate_analysis'
@@ -133,3 +141,4 @@ class EstateAnalysis(Base):
         localRegisteredStats = 'localRegisteredStats'  # 在地在册统计
         registeredEnterpriseStats = 'registeredEnterpriseStats'  # 在册企业统计
         operateLocallyStats = 'operateLocallyStats'  # 在地办公统计
+        yearbookStats = 'yearbookStats'  # 年鉴统计
