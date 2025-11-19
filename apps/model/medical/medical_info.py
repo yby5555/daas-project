@@ -34,6 +34,7 @@ class MedicalInfo(StaticBase):
         vaccineInjSite = 'vaccineInjSite'  # 接种部位
         vaccineInjMode = 'vaccineInjMode'  # 接种方式
         vaccineInjCount = 'vaccineInjCount'  # 接种次数
+        treatmentPreCheck = 'treatmentPreCheck'  # 术前检查
 
     @classmethod
     def create_indexes(cls):

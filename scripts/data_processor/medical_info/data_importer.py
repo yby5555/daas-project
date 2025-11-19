@@ -20,7 +20,7 @@ from tqdm import tqdm
 from apps.model.medical.check import Check, InnerCheck
 from apps.model.medical.disease import Disease, InnerDisease
 from apps.model.medical.medical_info import MedicalInfo
-from apps.model.medical.treatment import Treatment
+from apps.model.medical.treatment import Treatment, InnerTreatment
 from apps.model.medical.vaccine import Vaccine, InnerVaccine
 
 supply_data_dir = Path(__file__).parent.joinpath('supply_data')
@@ -42,6 +42,12 @@ with open(supply_data_dir.joinpath('vaccine.json'), 'r', encoding='utf-8') as f:
     for line in f:
         doc = json.loads(line)
         vaccine_supply_data[doc['_id']] = doc
+
+treatment_supply_data = {}
+with open(supply_data_dir.joinpath('treatment.json'), 'r', encoding='utf-8') as f:
+    for line in f:
+        doc = json.loads(line)
+        treatment_supply_data[doc['_id']] = doc
 
 
 class BaseImporter:
@@ -106,7 +112,7 @@ class BaseImporter:
 
 
 class DiseaseImporter(BaseImporter):
-
+    """疾病表入库"""
     def __init__(self):
         super().__init__(InnerDisease, Disease)
 
@@ -180,7 +186,7 @@ class DiseaseImporter(BaseImporter):
 
 
 class CheckImporter(BaseImporter):
-
+    """检查表入库"""
     def __init__(self):
         super().__init__(InnerCheck, Check)
 
@@ -248,7 +254,7 @@ class CheckImporter(BaseImporter):
 
 
 class VaccineImporter(BaseImporter):
-
+    """疫苗表入库"""
     def __init__(self):
         super().__init__(InnerVaccine, Vaccine)
 
@@ -323,33 +329,78 @@ class VaccineImporter(BaseImporter):
         return new_doc
 
 
-def treatment_process_method(doc):
-    """
-    治疗表处理方法
+class TreatmentImporter(BaseImporter):
+    """治疗表入库"""
+    def __init__(self):
+        super().__init__(InnerTreatment, Treatment)
 
-    Args:
-        doc:
+    def process_medical_info(self, doc):
+        supply_data = treatment_supply_data.get(doc['_id'], {})
 
-    Returns:
+        new_doc = {
+            MedicalInfo.Field._id: doc['_id'],
+            MedicalInfo.Field.medicalType: '治疗',
+        }
 
-    """
-    new_doc = {
-        MedicalInfo.Field._id: doc['_id']
-    }
+        # 治疗名称
+        if doc.get(InnerTreatment.Field.treatmentName):
+            new_doc[MedicalInfo.Field.medicalName] = doc[InnerTreatment.Field.treatmentName]
 
-    field_mapping = {
-        Treatment.Field.treatmentName: MedicalInfo.Field.medicalName,
-        Treatment.Field.treatmentDepartmentList: MedicalInfo.Field.medicalDepartmentList,
-        Treatment.Field.treatmentIntroduction: MedicalInfo.Field.medicalIntroduction,
-        Treatment.Field.treatmentDiseaseRelatedList: MedicalInfo.Field.diseaseRelatedList,
-    }
-    for export_field, import_field in field_mapping.items():
-        if doc.get(export_field):
-            new_doc[import_field] = doc[export_field]
+        # 就诊科室
+        if doc.get(InnerTreatment.Field.treatmentDepartmentList):
+            new_doc[MedicalInfo.Field.vaccineRecipient] = doc[InnerTreatment.Field.treatmentDepartmentList]
 
-    new_doc[MedicalInfo.Field.medicalType] = '治疗'
+        # 相关疾病
+        if doc.get(InnerTreatment.Field.treatmentDiseaseRelatedList):
+            new_doc[MedicalInfo.Field.relatedDisease] = '、'.join(i['name'] for i in doc[InnerTreatment.Field.treatmentDiseaseRelatedList])
 
-    return new_doc
+        # 并发症
+        if supply_data.get('treatmentComplicationList'):
+            new_doc[MedicalInfo.Field.medicalComplications] = '、'.join(supply_data['treatmentComplicationList'])
+
+        # 术前检查
+        if supply_data.get('treatmentPreCheckList'):
+            new_doc[MedicalInfo.Field.treatmentPreCheck] = '、'.join(supply_data['treatmentPreCheckList'])
+
+        # 简介
+        if doc.get(InnerTreatment.Field.treatmentIntroduction):
+            new_doc[MedicalInfo.Field.medicalIntroduction] = doc[InnerTreatment.Field.treatmentIntroduction]
+
+        return new_doc
+
+    def process_doc(self, doc):
+        new_doc = {}
+        for field in [
+            Treatment.Field._id,
+            Treatment.Field.treatmentName,
+            Treatment.Field.treatmentDepartmentList,
+            Treatment.Field.treatmentDisease,
+            Treatment.Field.treatmentIntroduction,
+            Treatment.Field.treatmentPrepare,
+            Treatment.Field.treatmentTaboo,
+            Treatment.Field.treatmentRisk,
+            Treatment.Field.treatmentNutritionAndDiet,
+            Treatment.Field.treatmentPrecautions,
+            Treatment.Field.treatmentRehabilitation,
+            Treatment.Field.treatmentRegularCheck,
+            Treatment.Field.treatmentDiseaseRelatedList,
+            Treatment.Field.treatmentHospitalList,
+        ]:
+            if doc.get(field):
+                new_doc[field] = doc[field]
+
+        # 补充数据
+        supply_data = treatment_supply_data.get(doc['_id'], {})
+
+        # 并发症
+        if supply_data.get('treatmentComplicationList'):
+            new_doc[Treatment.Field.treatmentComplications] = '、'.join(supply_data['treatmentComplicationList'])
+
+        # 术前检查
+        if supply_data.get('treatmentPreCheckList'):
+            new_doc[Treatment.Field.treatmentPreCheck] = '、'.join(supply_data['treatmentPreCheckList'])
+
+        return new_doc
 
 
 def main():
@@ -357,6 +408,7 @@ def main():
         DiseaseImporter(),
         CheckImporter(),
         VaccineImporter(),
+        TreatmentImporter(),
     ]
     for importer in tqdm(importer_list, total=len(importer_list), ncols=80, position=0):
         importer.run()
