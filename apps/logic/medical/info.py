@@ -231,6 +231,38 @@ def logic_disease_details(medical_info_id):
     )
 
     if disease_details:
+
+        # 相关检查
+        related_check_list = []
+        for check in Check.s_col.find(
+            {Check.Field.checkDiseaseRelatedList + '.nameId': disease_details[Disease.Field._id]},
+            [
+                Check.Field.checkName,
+            ]
+        ):
+            check['name'] = check.pop(Check.Field.checkName)
+            check['nameId'] = name_id_to_la_id(check.pop('_id'))
+            check['source'] = Check.COL_NAME
+            related_check_list.append(check)
+        if related_check_list:
+            disease_details['relatedCheckList'] = related_check_list
+
+        # 相关治疗
+        related_treatment_list = []
+        for treatment in Treatment.s_col.find(
+            {Treatment.Field.treatmentDiseaseRelatedList + '.nameId': disease_details[Disease.Field._id]},
+            [
+                Treatment.Field.treatmentName,
+            ]
+        ):
+            treatment['name'] = treatment.pop(Treatment.Field.treatmentName)
+            treatment['nameId'] = name_id_to_la_id(treatment.pop('_id'))
+            treatment['source'] = Treatment.COL_NAME
+            related_treatment_list.append(treatment)
+        if related_treatment_list:
+            disease_details['relatedTreatmentList'] = related_treatment_list
+
+        # id加密
         disease_details[Disease.Field._id] = name_id_to_la_id(disease_details[Disease.Field._id])
 
         for disease in disease_details.get(Disease.Field.diseaseRelatedList, []):
@@ -248,32 +280,6 @@ def logic_disease_details(medical_info_id):
         for department in disease_details.get(Disease.Field.diseaseDepartment, []):
             if department.get('nameId'):
                 department['nameId'] = name_id_to_la_id(department['nameId'])
-
-        # 相关检查
-        related_check_list = Check.s_col.find(
-            {Check.Field.checkDiseaseRelatedList + '.nameId': disease_details[Disease.Field._id]},
-            [
-                Check.Field.checkName,
-            ]
-        )
-        if related_check_list:
-            for check in related_check_list:
-                check['nameId'] = name_id_to_la_id(check.pop('_id'))
-                check['source'] = Check.COL_NAME
-            disease_details['relatedCheckList'] = related_check_list
-
-        # 相关治疗
-        related_treatment_list = Treatment.s_col.find(
-            {Treatment.Field.treatmentDiseaseRelatedList + '.nameId': disease_details[Disease.Field._id]},
-            [
-                Treatment.Field.treatmentName,
-            ]
-        )
-        if related_treatment_list:
-            for treatment in related_treatment_list:
-                treatment['nameId'] = name_id_to_la_id(treatment.pop('_id'))
-                treatment['source'] = Treatment.COL_NAME
-            disease_details['relatedTreatmentList'] = related_treatment_list
 
         return 1, {}, disease_details, None
     else:
