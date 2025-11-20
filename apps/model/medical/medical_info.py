@@ -12,12 +12,19 @@
 """
 from pymongo import IndexModel, TEXT
 
+from apps.constants.es_index_configs import ESIndexConstant
+from apps.configs import cluster_configs
+from apps.datasource.es import Connector, es_client
 from apps.model.base import StaticBase
 
 
 class MedicalInfo(StaticBase):
     """医学资料表"""
     COL_NAME = 'medical_info'
+
+    index = cluster_configs.get("es.medical_info_index")
+
+    es_connector = Connector(es_client, index)
 
     class Field:
         _id = '_id'
@@ -60,3 +67,24 @@ class MedicalInfo(StaticBase):
             # ),
         ]
         cls.p_col.create_indexes(INDEXES)
+
+    @classmethod
+    def es_mappings(cls):
+        return {
+        'properties': {
+            cls.Field.medicalName: ESIndexConstant.IK_MAX_WORD_INDEX,
+            cls.Field.medicalAlias: ESIndexConstant.IK_MAX_WORD_INDEX,
+            cls.Field.medicalIntroduction: ESIndexConstant.IK_MAX_WORD_INDEX,
+            cls.Field.medicalType: ESIndexConstant.KEYWORD_INDEX,
+            cls.Field.medicalDepartmentList: ESIndexConstant.KEYWORD_INDEX,
+            cls.Field.medicalComplications: ESIndexConstant.NO_INDEX,
+            cls.Field.diseaseProneGroup: ESIndexConstant.NO_INDEX,
+            cls.Field.relatedDisease: ESIndexConstant.NO_INDEX,
+            cls.Field.checkBody: ESIndexConstant.NO_INDEX,
+            cls.Field.vaccineRecipient: ESIndexConstant.NO_INDEX,
+            cls.Field.vaccineInjSite: ESIndexConstant.NO_INDEX,
+            cls.Field.vaccineInjMode: ESIndexConstant.NO_INDEX,
+            cls.Field.vaccineInjCount: ESIndexConstant.NO_INDEX,
+            cls.Field.treatmentPreCheck: ESIndexConstant.NO_INDEX,
+        }
+    }
