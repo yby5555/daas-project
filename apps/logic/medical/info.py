@@ -43,7 +43,7 @@ def logic_medical_info_search(form_data):
         must_list.append({
             "multi_match": {
               "query": keyword,
-              "type": "best_fields",
+              "type": "phrase",
               "fields": [
                   MedicalInfo.Field.medicalName + "^10",
                   MedicalInfo.Field.medicalAlias + "^5",
