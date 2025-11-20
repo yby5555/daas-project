@@ -64,14 +64,15 @@ class BaseImporter:
         raise NotImplementedError
 
     def import_medical_info(self, docs):
-        ops = list()
-        for doc in docs:
-            ops.append(UpdateOne(
-                {"_id": doc.pop("_id")},
-                {"$set": doc},
-                upsert=True
-            ))
-        MedicalInfo.p_col.bulk_write(ops)
+        # ops = list()
+        # for doc in docs:
+        #     ops.append(UpdateOne(
+        #         {"_id": doc.pop("_id")},
+        #         {"$set": doc},
+        #         upsert=True
+        #     ))
+        # MedicalInfo.p_col.bulk_write(ops)
+        MedicalInfo.es_connector.upsert(docs)
 
     def process_doc(self, doc):
         raise NotImplementedError

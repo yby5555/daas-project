@@ -17,7 +17,6 @@ from apps.model.medical.disease import Disease
 from apps.model.medical.medical_info import MedicalInfo
 from apps.model.medical.treatment import Treatment
 from apps.model.medical.vaccine import Vaccine
-from apps.utils.common import query_mongo_paginate
 from apps.utils.id_helper import name_id_to_la_id, la_id_to_name_id
 
 
@@ -36,49 +35,45 @@ def logic_medical_info_search(form_data):
     page_size = form_data.get('pageSize', default=10, type=int)
 
     # 构造查询条件
-    query = {}
+    must_list = []
 
     # 关键词
     if form_data.get('keyword'):
         keyword = form_data['keyword']
-        query.update({
-            '$or': [
-                {
-                    MedicalInfo.Field.medicalName: {
-                        '$regex': keyword
-                    }
-                },
-                {
-                    MedicalInfo.Field.medicalAlias: {
-                        '$regex': keyword
-                    }
-                },
-                {
-                    MedicalInfo.Field.medicalIntroduction: {
-                        '$regex': keyword
-                    }
-                }
-            ]
+        must_list.append({
+            "multi_match": {
+              "query": keyword,
+              "type": "best_fields",
+              "fields": [
+                  MedicalInfo.Field.medicalName + "^10",
+                  MedicalInfo.Field.medicalAlias + "^5",
+                  MedicalInfo.Field.medicalIntroduction + "^1"
+              ]
+            }
         })
 
     # 资料分类
-    # medical_type_mapping = {
-    #     '疾病': 'Disease',
-    #     '疫苗': 'Vaccine',
-    #     '检查': 'Check',
-    #     '治疗': 'Treatment',
-    # }
     if form_data.get(MedicalInfo.Field.medicalType):
-        # medical_type = medical_type_mapping.get(form_data[MedicalInfo.Field.medicalType])
-        query.update({
-            MedicalInfo.Field.medicalType: form_data[MedicalInfo.Field.medicalType]
+        must_list.append({
+            "term": {
+                MedicalInfo.Field.medicalType: form_data[MedicalInfo.Field.medicalType]
+            }
         })
 
     # 就诊科室
     if form_data.get(MedicalInfo.Field.medicalDepartmentList):
-        query.update({
-            MedicalInfo.Field.medicalDepartmentList: form_data[MedicalInfo.Field.medicalDepartmentList]
+        must_list.append({
+            "term": {
+                MedicalInfo.Field.medicalDepartmentList: form_data[MedicalInfo.Field.medicalDepartmentList]
+            }
         })
+
+    # 构造查询条件
+    query = {
+        "bool": {
+            "must": must_list
+        }
+    }
 
     # 返回字段
     fields = [
@@ -98,22 +93,50 @@ def logic_medical_info_search(form_data):
         MedicalInfo.Field.treatmentPreCheck,
     ]
 
-    sort = None
+    highlight_fields = {
+        "fields": {
+            "medicalName": {},
+            "medicalAlias": {},
+            "medicalIntroduction": {
+                "fragment_size": 150,
+                "number_of_fragments": 1
+            }
+        },
+        "pre_tags": ["<em>"],
+        "post_tags": ["</em>"]
+    }
 
-    medical_infos, total = query_mongo_paginate(
-        MedicalInfo, query, fields, sort=sort,
-        page=page_index,
-        size=page_size,
-        pop_id=False
-    )
+    sort = [
+        {"_score": {"order": "desc"}}
+    ]
 
-    for medical_info in medical_infos:
-        medical_info[MedicalInfo.Field._id] = name_id_to_la_id(medical_info[MedicalInfo.Field._id])
+    search_params = {
+        "from": (page_index - 1) * page_size,
+        "size": page_size,
+        "query": query,  # 查询条件
+        "_source": fields,
+        "highlight": highlight_fields,  # 高亮
+        "sort": sort,  # 排序规则
+        "aggs": dict(),  # 目前搜索没有聚合条件
+        "track_total_hits": True,  # 返回的total使用真实total，否则超过1w时，结果返回的total是 大于等于(gte)10000
+        "track_scores": True,  # 是否无论如何也进行评分(有排序条件的时候，是不会计算评分的，_score为空)
+    }
 
-    if medical_infos:
+    es_data = MedicalInfo.es_connector.search(search_params)
+
+    total = es_data["hits"]["total"]["value"]
+    hits = es_data["hits"]["hits"]
+    result_list = list()
+    for hit in hits:
+        result = hit['_source']
+        result[MedicalInfo.Field._id] = name_id_to_la_id(hit[MedicalInfo.Field._id])
+        result['highlight'] = hit['highlight']
+        result_list.append(result)
+
+    if result_list:
         result = {
-            'dataList': medical_infos,
-            'dataCount': len(medical_infos),
+            'dataList': result_list,
+            'dataCount': len(result_list),
             'dataPage': page_index,
             'dataTotal': total
         }
