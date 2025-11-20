@@ -130,7 +130,8 @@ def logic_medical_info_search(form_data):
     for hit in hits:
         result = hit['_source']
         result[MedicalInfo.Field._id] = name_id_to_la_id(hit[MedicalInfo.Field._id])
-        result['highlight'] = hit['highlight']
+        if hit.get('highlight'):
+            result['highlight'] = hit['highlight']
         result_list.append(result)
 
     if result_list:
