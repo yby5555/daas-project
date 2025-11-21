@@ -201,6 +201,7 @@ def logic_check_details(medical_info_id):
             Check.Field.checkRisk,
             Check.Field.checkDiseaseRelatedList,
             Check.Field.checkHospitalList,
+            Check.Field.checkTreatmentRelatedList,
         ]
     )
 
@@ -210,6 +211,10 @@ def logic_check_details(medical_info_id):
         for disease in check_details.get(Check.Field.checkDiseaseRelatedList, []):
             if disease.get('nameId'):
                 disease['nameId'] = name_id_to_la_id(disease['nameId'])
+
+        for treatment in check_details.get(Check.Field.checkTreatmentRelatedList, []):
+            if treatment.get('nameId'):
+                treatment['nameId'] = name_id_to_la_id(treatment['nameId'])
 
         for hospital in check_details.get(Check.Field.checkHospitalList, []):
             if hospital.get('nameId'):
@@ -343,6 +348,7 @@ def logic_treatment_details(medical_info_id):
             Treatment.Field.treatmentRegularCheck,
             Treatment.Field.treatmentDiseaseRelatedList,
             Treatment.Field.treatmentHospitalList,
+            Treatment.Field.treatmentCheckRelatedList,
         ]
     )
 
@@ -352,6 +358,10 @@ def logic_treatment_details(medical_info_id):
         for disease in treatment_details.get(Treatment.Field.treatmentDiseaseRelatedList, []):
             if disease.get('nameId'):
                 disease['nameId'] = name_id_to_la_id(disease['nameId'])
+
+        for check in treatment_details.get(Treatment.Field.treatmentCheckRelatedList, []):
+            if check.get('nameId'):
+                check['nameId'] = name_id_to_la_id(check['nameId'])
 
         for hospital in treatment_details.get(Treatment.Field.treatmentHospitalList, []):
             if hospital.get('nameId'):

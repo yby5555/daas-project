@@ -32,6 +32,7 @@ class Check(StaticBase):
     checkMethod	str	检查方式	无
     checkTaboo	str	检查禁忌	无
     checkRisk	str	检查风险	无
+    checkTreatmentRelatedList   list of dict    相关治疗列表
 
     """
     COL_NAME = 'Check'
@@ -51,6 +52,7 @@ class Check(StaticBase):
         checkMethod = 'checkMethod'
         checkTaboo = 'checkTaboo'
         checkRisk = 'checkRisk'
+        checkTreatmentRelatedList = 'checkTreatmentRelatedList'
 
     @classmethod
     def create_indexes(cls):
