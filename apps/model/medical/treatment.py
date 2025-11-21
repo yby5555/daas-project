@@ -35,6 +35,7 @@ class Treatment(StaticBase):
     treatmentRegularCheck	str	治疗定期检查	无
     treatmentHospitalList	list of dict	疾病检查相关医院	{name:医院名称(str),goodVoteCnt:好评数(str),nameId:医院名称映射Id(str),nameIdSource:映射来源(str)}
     treatmentDiseaseRelatedList	list of dict	疾病相关疾病	{name:疾病名称(str),nameId:疾病名称映射Id(str),nameIdSource:映射来源(str)}
+    treatmentCheckRelatedList	list of dict	相关检查列表	{name:检查名称(str),nameId:检查名称映射Id(str),nameIdSource:映射来源(str)}
 
     """
     COL_NAME = 'Treatment'
@@ -56,6 +57,7 @@ class Treatment(StaticBase):
         treatmentRegularCheck = 'treatmentRegularCheck'
         treatmentHospitalList = 'treatmentHospitalList'
         treatmentDiseaseRelatedList = 'treatmentDiseaseRelatedList'
+        treatmentCheckRelatedList = 'treatmentCheckRelatedList'
 
     @classmethod
     def create_indexes(cls):
