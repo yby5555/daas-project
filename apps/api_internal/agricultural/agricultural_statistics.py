@@ -69,7 +69,6 @@ def agricultural_report_index():
 
 
 @api.route('/product_search', methods=["GET"])
-@new_validate_pagination_params(max_page=10,max_page_size=10)
 @sign_auth
 @limiter.limit("50 per second")
 def agricultural_product_search():
