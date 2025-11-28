@@ -219,7 +219,7 @@ def logic_agricultural_product_search(page_index, page_size, product_name=''):
     ]
     sort = [
         (AgriculturalProduct.Field.date, -1),
-        (AgriculturalProduct.Field.doDSort,-1)
+        (AgriculturalProduct.Field.doDSort,-1),
         (AgriculturalProduct.Field._id,-1)
     ]
     # 产品名称
