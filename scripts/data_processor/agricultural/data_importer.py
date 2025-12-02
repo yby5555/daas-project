@@ -92,35 +92,23 @@ def importer_main():
         # 全量导入类型
         query = {}
         if spider_col == SpiderAgriculturalIndex:
-            # query = {
-            #     SpiderAgriculturalIndex.Field.publishTime: date.today().strftime("%Y-%m-%d")
-            # }
-            query = {}
-
+            query = {
+                SpiderAgriculturalIndex.Field.publishTime: date.today().strftime("%Y-%m-%d")
+            }
         elif spider_col == SpiderAgriculturalStatistics:
-            # query = {
-            #     SpiderAgriculturalStatistics.Field.today: date.today().strftime("%Y-%m-%d")
-            # }
-            query = {}
-
+            query = {
+                SpiderAgriculturalStatistics.Field.today: date.today().strftime("%Y-%m-%d")
+            }
         elif spider_col == SpiderAgriculturalProductQuotation:
-            # query = {
-            #     SpiderAgriculturalProductQuotation.Field.date: date.today().strftime("%Y-%m-%d")
-            # }
-            # query = {
-            #     SpiderAgriculturalProductQuotation.Field.date: {
-            #         "$gte": '2025-11-24',
-            #         "$lte": '2025-12-02'
-            #     }
-            # }
-            query = {}
-
+            query = {
+                SpiderAgriculturalProductQuotation.Field.date: date.today().strftime("%Y-%m-%d")
+            }
         elif spider_col == SpiderAgriculturalAnalysisReport:
             query = {}
         with tqdm(
                 spider_col.s_col.find(query),
                 total=spider_col.s_col.count_documents(query),
-                ncols=100
+                ncols=2000
         ) as cursor:
             docs = list()
             for doc in cursor:
