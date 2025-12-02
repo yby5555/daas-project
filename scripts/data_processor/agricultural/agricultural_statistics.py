@@ -113,7 +113,6 @@ def process_daily_statistics(market_dict, today_str, last_today_str, last_month_
         product_name = product_item.get(SpiderAgriculturalProduct.Field.productName)
         if not product_name:
             continue
-        print(product_name)
         # 检查当天是否有报价数据
         count = SpiderAgriculturalProductQuotation.s_col.count_documents({
             SpiderAgriculturalProductQuotation.Field.productName: product_name,
