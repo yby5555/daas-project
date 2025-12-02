@@ -32,11 +32,12 @@ from apps.model.agricultural.agricultural_spider import (
     SpiderAgriculturalAnalysisReport,
     SpiderAgriculturalMarket
 )
+from scripts.data_processor.agricultural.until.price_utils import _fill_missing_prices, _to_float_or_none
 
 BATCH_SIZE = 100
 
 
-def process_doc(doc):
+def process_doc(doc,spider_col):
     """处理文档
     增加排序字段，补充额外字段
 
@@ -48,6 +49,18 @@ def process_doc(doc):
     """
     doc.pop('rawData', None)
     doc.pop('update_time', None)
+    if spider_col == SpiderAgriculturalProductQuotation and (not doc.get('highestPrice') or not doc.get('lowestPrice')):
+        h  = _to_float_or_none(doc.get('highestPrice'))
+        l = _to_float_or_none(doc.get('lowestPrice'))
+        b = _to_float_or_none(doc.get('bulkPrice'))
+        daily_max, daily_min = _fill_missing_prices(
+            h,
+            l,
+            b
+        )
+        doc['highestPrice'] = daily_max
+        doc['lowestPrice'] = daily_min
+
     return doc
 
 
@@ -73,12 +86,17 @@ def importer_main():
         SpiderAgriculturalMarket:AgriculturalMarket
 
 
+
     }
     for spider_col, production_col in col_dict.items():
         # 全量导入类型
         query = {}
         if spider_col == SpiderAgriculturalIndex:
+            # query = {
+            #     SpiderAgriculturalIndex.Field.publishTime: date.today().strftime("%Y-%m-%d")
+            # }
             query = {}
+
         elif spider_col == SpiderAgriculturalStatistics:
             # query = {
             #     SpiderAgriculturalStatistics.Field.today: date.today().strftime("%Y-%m-%d")
@@ -89,12 +107,15 @@ def importer_main():
             # query = {
             #     SpiderAgriculturalProductQuotation.Field.date: date.today().strftime("%Y-%m-%d")
             # }
+            # query = {
+            #     SpiderAgriculturalProductQuotation.Field.date: {
+            #         "$gte": '2025-11-24',
+            #         "$lte": '2025-12-02'
+            #     }
+            # }
             query = {}
 
         elif spider_col == SpiderAgriculturalAnalysisReport:
-            # query = {
-            #     SpiderAgriculturalAnalysisReport.Field.publishTime: date.today().strftime("%Y-%m-%d")
-            # }
             query = {}
         with tqdm(
                 spider_col.s_col.find(query),
@@ -104,7 +125,7 @@ def importer_main():
             docs = list()
             for doc in cursor:
                 docs.append(
-                    process_doc(doc)
+                    process_doc(doc,spider_col)
                 )
 
                 if len(docs) >= BATCH_SIZE:
