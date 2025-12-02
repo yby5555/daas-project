@@ -40,6 +40,8 @@ class SpiderAgriculturalAnalysisReport(KuanghuInnerBase):
         downVegetablesConclusion = 'downVegetablesConclusion' #蔬菜降幅
         title = 'title' #标题
         conclusion = 'conclusion' #结论
+        reportPdf = 'reportPdf'
+
 
 
     @classmethod
@@ -100,7 +102,7 @@ class SpiderAgriculturalProduct(KuanghuInnerBase):
         INDEXES = [
             IndexModel([(cls.Field.productName, 1)], sparse=False, background=True),
             IndexModel([(cls.Field.date, -1)], sparse=False, background=True),
-
+            IndexModel([(cls.Field.doDSort, -1)], sparse=False, background=True),
         ]
         cls.p_col.create_indexes(INDEXES)
 

@@ -17,7 +17,6 @@ from flask import Blueprint, request
 from apps.extensions.flask import jsonify
 from apps.logic.api_limit import limiter
 from apps.logic.permission import sign_auth
-from apps.logic.agricultural.utils.page_and_pagesize_check import new_validate_pagination_params
 from apps.logic.agricultural.agricultural_statistics import (
     logic_agricultural_index_search,
     logic_agricultural_report_index,
@@ -167,8 +166,7 @@ def agricultural_product_path():
 
         GET `/internal_api/daas/agricultural/agricultural_statistics/product_path`
     """
-    publish_time = request.args.get('publishTime',default='', type=str)
-    code, error, result = logic_agricultural_product_path(publish_time)
+    code, error, result = logic_agricultural_product_path()
 
     if code != 1:
         return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST

@@ -209,7 +209,9 @@ def logic_agricultural_product_search(page_index, page_size, product_name=''):
     """
 
     # 构造查询条件
-    query = {}
+    query = {
+        AgriculturalProduct.Field.marketStatisticsList:{"$exists": True,"$ne": []}
+    }
     # 返回字段
     fields = [
         AgriculturalProduct.Field.Classification,
@@ -220,7 +222,7 @@ def logic_agricultural_product_search(page_index, page_size, product_name=''):
     sort = [
         (AgriculturalProduct.Field.date, -1),
         (AgriculturalProduct.Field.doDSort,-1),
-        (AgriculturalProduct.Field._id,-1)
+        (AgriculturalProduct.Field._id,1)
     ]
     # 产品名称
     if product_name:
@@ -339,6 +341,7 @@ def logic_agricultural_report_detail(report_id):
         AgriculturalAnalysisReport.Field.title,
         AgriculturalAnalysisReport.Field.conclusion,
         AgriculturalAnalysisReport.Field.reportHtml,
+        AgriculturalAnalysisReport.Field.reportPdf,
     ]
 
     report_detail = query_mongo_find_one(
@@ -564,31 +567,23 @@ def logic_agricultural_detail_market_history(product_name, page_index, page_size
     return 0, Error.GET_DATA_FAIL, None
 
 
-def logic_agricultural_product_path(publish_time):
-    try:
-        assert publish_time
-    except AssertionError:
-        return 0, Error.PARAMS_ERROR, None
-
+def logic_agricultural_product_path():
+    """
+        获取有价格的产品
+    """
     # 返回字段
     fields = [
         AgriculturalProduct.Field.productName,
         AgriculturalProduct.Field.Classification
     ]
     product_path_list = []
-    total = None
-    publish_date_time = datetime.strptime(publish_time, "%Y-%m-%d")
-    for _day in range(0, 15):
-        search_time = (publish_date_time - timedelta(days=_day)).strftime('%Y-%m-%d')
-        query = {
-            AgriculturalProduct.Field.date: search_time,
-        }
-        cursor = AgriculturalProduct.s_col.find(query, fields)
-        total = AgriculturalProduct.s_col.count_documents(query)
-        for doc in cursor:
-            product_path_list.append(doc)
-        if total:
-            break
+
+    query = {
+        AgriculturalProduct.Field.marketStatisticsList: {"$exists": True, "$ne": []}
+    }
+    cursor = AgriculturalProduct.s_col.find(query, fields)
+    for doc in cursor:
+        product_path_list.append(doc)
 
     if product_path_list:
         result = {
