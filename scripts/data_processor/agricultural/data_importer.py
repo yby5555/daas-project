@@ -11,7 +11,7 @@
     :date created: 2025-11-27
     :python version: 3.8
 """
-from datetime import date
+from datetime import date,timedelta
 
 from pymongo import UpdateOne
 from tqdm import tqdm
@@ -91,24 +91,35 @@ def importer_main():
     for spider_col, production_col in col_dict.items():
         # 全量导入类型
         query = {}
+        yesterday = date.today() - timedelta(days=1)
+
         if spider_col == SpiderAgriculturalIndex:
             query = {
-                SpiderAgriculturalIndex.Field.publishTime: date.today().strftime("%Y-%m-%d")
+                SpiderAgriculturalIndex.Field.publishTime:{
+                    "$gte": yesterday.strftime("%Y-%m-%d"),
+                    "$lte": date.today().strftime("%Y-%m-%d")
+            }
             }
         elif spider_col == SpiderAgriculturalStatistics:
             query = {
-                SpiderAgriculturalStatistics.Field.today: date.today().strftime("%Y-%m-%d")
+                SpiderAgriculturalStatistics.Field.today:{
+                    "$gte": yesterday.strftime("%Y-%m-%d"),
+                    "$lte": date.today().strftime("%Y-%m-%d")
+            }
             }
         elif spider_col == SpiderAgriculturalProductQuotation:
             query = {
-                SpiderAgriculturalProductQuotation.Field.date: date.today().strftime("%Y-%m-%d")
+                SpiderAgriculturalProductQuotation.Field.date:{
+                    "$gte": yesterday.strftime("%Y-%m-%d"),
+                    "$lte": date.today().strftime("%Y-%m-%d")
+            }
             }
         elif spider_col == SpiderAgriculturalAnalysisReport:
             query = {}
         with tqdm(
                 spider_col.s_col.find(query),
                 total=spider_col.s_col.count_documents(query),
-                ncols=2000
+                ncols=4000
         ) as cursor:
             docs = list()
             for doc in cursor:
