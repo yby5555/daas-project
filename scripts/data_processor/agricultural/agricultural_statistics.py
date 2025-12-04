@@ -506,9 +506,9 @@ def migrate():
     today_str = date.today().strftime("%Y-%m-%d")
     last_today_str = (date.today() - relativedelta(days=1)).strftime("%Y-%m-%d")
     last_month_str = (date.today() - relativedelta(months=1)).strftime("%Y-%m-%d")
-    # today_str = '2025-12-01'
-    # last_today_str = '2025-11-30'
-    # last_month_str = '2025-11-01'
+    today_str = '2025-12-03'
+    last_today_str = '2025-12-02'
+    last_month_str = '2025-11-03'
     # start = date(2025, 11, 1)
     # end = date(2025, 11, 24)  # 包含 24 号
     #
@@ -530,7 +530,7 @@ def migrate():
     process_market_history_statistics(market_dict, today_str)
 
     # 4. 调用数据导入
-    importer_main()
+    # importer_main()
 
 
 if __name__ == "__main__":
