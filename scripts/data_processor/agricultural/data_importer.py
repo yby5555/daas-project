@@ -92,16 +92,35 @@ def importer_main():
         # 全量导入类型
         query = {}
         if spider_col == SpiderAgriculturalIndex:
+            # query = {
+            #     SpiderAgriculturalIndex.Field.publishTime: date.today().strftime("%Y-%m-%d")
+            # }
+
             query = {
-                SpiderAgriculturalIndex.Field.publishTime: date.today().strftime("%Y-%m-%d")
+                SpiderAgriculturalIndex.Field.publishTime:{
+                "$gte": '2025-12-03',
+                "$lte": '2025-12-04'
+            }
             }
         elif spider_col == SpiderAgriculturalStatistics:
+            # query = {
+            #     SpiderAgriculturalStatistics.Field.today: date.today().strftime("%Y-%m-%d")
+            # }
             query = {
-                SpiderAgriculturalStatistics.Field.today: date.today().strftime("%Y-%m-%d")
+                SpiderAgriculturalStatistics.Field.today:{
+                "$gte": '2025-12-03',
+                "$lte": '2025-12-04'
+            }
             }
         elif spider_col == SpiderAgriculturalProductQuotation:
+            # query = {
+            #     SpiderAgriculturalProductQuotation.Field.date: date.today().strftime("%Y-%m-%d")
+            # }
             query = {
-                SpiderAgriculturalProductQuotation.Field.date: date.today().strftime("%Y-%m-%d")
+                SpiderAgriculturalProductQuotation.Field.date:{
+                "$gte": '2025-12-03',
+                "$lte": '2025-12-04'
+            }
             }
         elif spider_col == SpiderAgriculturalAnalysisReport:
             query = {}

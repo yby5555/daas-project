@@ -503,34 +503,57 @@ def migrate():
     """
     主执行函数
     """
-    today_str = date.today().strftime("%Y-%m-%d")
-    last_today_str = (date.today() - relativedelta(days=1)).strftime("%Y-%m-%d")
-    last_month_str = (date.today() - relativedelta(months=1)).strftime("%Y-%m-%d")
-    today_str = '2025-12-03'
-    last_today_str = '2025-12-02'
-    last_month_str = '2025-11-03'
-    # start = date(2025, 11, 1)
-    # end = date(2025, 11, 24)  # 包含 24 号
-    #
-    # d = start
-    # while d <= end:
-    #     today_str = d.strftime('%Y-%m-%d')
-    #     last_today_str = (d - timedelta(days=1)).strftime('%Y-%m-%d')
-    #     last_month_str = d.replace(day=1).strftime('%Y-%m-%d')
-    #     print(today_str)
-    # 1. 加载市场信息
-    market_dict = get_market_dict()
-    print('开始统计每天数据')
-    # 2. 处理每日统计
-    process_daily_statistics(market_dict, today_str, last_today_str, last_month_str)
-    # d += timedelta(days=1)
-    print('开始统计历史数据')
+    # 获取今天日期
+    today = date.today()
+    # 将字符串转为datetime对象（方便计算）
+    publish_date_time = datetime.datetime.strptime(today.strftime("%Y-%m-%d"), "%Y-%m-%d")
 
-    # 3. 处理市场历史统计聚合 (增量)
-    process_market_history_statistics(market_dict, today_str)
+    for day_offset in range(0, 2):
+        for _ in range(5):
+            try:
+                # 计算目标日期
+                target_date = publish_date_time - timedelta(days=day_offset)
+                today_str = target_date.strftime('%Y-%m-%d')
 
-    # 4. 调用数据导入
-    # importer_main()
+                # 计算前一天
+                previous_date = target_date - timedelta(days=1)
+                last_today_str = previous_date.strftime('%Y-%m-%d')
+
+                # 计算上个月同一天
+                last_month_date = target_date - relativedelta(months=1)
+                last_month_str = last_month_date.strftime('%Y-%m-%d')
+
+
+
+                # today_str = '2025-12-03'
+                # last_today_str = '2025-12-02'
+                # last_month_str = '2025-11-03'
+                # start = date(2025, 11, 1)
+                # end = date(2025, 11, 24)  # 包含 24 号
+                #
+                # d = start
+                # while d <= end:
+                #     today_str = d.strftime('%Y-%m-%d')
+                #     last_today_str = (d - timedelta(days=1)).strftime('%Y-%m-%d')
+                #     last_month_str = d.replace(day=1).strftime('%Y-%m-%d')
+                #     print(today_str)
+                # 1. 加载市场信息
+                market_dict = get_market_dict()
+                print('开始统计每天数据')
+                # 2. 处理每日统计
+                process_daily_statistics(market_dict, today_str, last_today_str, last_month_str)
+                # d += timedelta(days=1)
+                print('开始统计历史数据')
+
+                # 3. 处理市场历史统计聚合 (增量)
+                process_market_history_statistics(market_dict, today_str)
+
+                # 4. 调用数据导入
+                importer_main()
+                break
+            except:
+                continue
+
 
 
 if __name__ == "__main__":
