@@ -56,71 +56,68 @@ def logic_search_mcp_tools(query: str, recall_topk: int = 5, reranker_topk: int 
         temperature=mcp_configs['llm']['temperature'],
         json_mode=mcp_configs['llm']['json_mode'],
     )
-    try:
-        # 问题拆分
-        response_querytoquerylist = querytoquerylist.invoke(query)
-        text_desc = response_querytoquerylist.result
+    # 问题拆分
+    response_querytoquerylist = querytoquerylist.invoke(query)
+    text_desc = response_querytoquerylist.result
+    if text_desc:
+        desc = text_desc
+    else:
+        desc = query
+    query_dict = json.loads(desc)
+    queries = query_dict["querys"]
+    logger.info("问题拆分为:{}".format(queries))
+
+    # 生成mcp和tool模板
+    mcp_parameter = []
+    step = 0
+    for input in queries:
+        # tools = []
+        api = []
+
+        # 获取mcp和tool描述
+        response_server_tool = template_generate_chain.invoke(input)
+        text_desc = response_server_tool.result
         if text_desc:
             desc = text_desc
         else:
-            desc = query
-        query_dict = json.loads(desc)
-        queries = query_dict["querys"]
-        logger.info("问题拆分为:{}".format(queries))
+            desc = input
+        logger.info("生成的描述为:{}".format(desc))
 
-        # 生成mcp和tool模板
-        mcp_parameter = []
-        step = 0
-        for input in queries:
-            # tools = []
-            api = []
+        # mcp召回
+        # 选取指定排名靠前的server
+        rsp_mcp_server = retrieve_chain.invoke(desc, recall_topk, reranker_topk)
 
-            # 获取mcp和tool描述
-            response_server_tool = template_generate_chain.invoke(input)
-            text_desc = response_server_tool.result
-            if text_desc:
-                desc = text_desc
-            else:
-                desc = input
-            logger.info("生成的描述为:{}".format(desc))
+        # 将结果叠加在list中
+        response_result.bm25_recall.append(rsp_mcp_server.bm25_recall)
+        response_result.embedding_recall.append(rsp_mcp_server.embedding_recall)
+        response_result.rerank_recall.append(rsp_mcp_server.result)
 
-            # mcp召回
-            # 选取指定排名靠前的server
-            rsp_mcp_server = retrieve_chain.invoke(desc, recall_topk, reranker_topk)
+        recall_names = rsp_mcp_server.recall_names
 
-            # 将结果叠加在list中
-            response_result.bm25_recall.append(rsp_mcp_server.bm25_recall)
-            response_result.embedding_recall.append(rsp_mcp_server.embedding_recall)
-            response_result.rerank_recall.append(rsp_mcp_server.result)
+        parameter = [
+            [tool["parameter"] for recall in rerank_recall for tool in json.loads(recall["text"]).get("tools", [])] for
+            rerank_recall in response_result.rerank_recall]
+        server_name = [[json.loads(recall["text"]).get("server_name", []) for recall in rerank_recall] for rerank_recall
+                       in response_result.rerank_recall]
+        returns = [[tool["Returns"] for recall in rerank_recall for tool in json.loads(recall["text"]).get("tools", [])]
+                   for rerank_recall in response_result.rerank_recall]
+        description = [
+            [tool["description"] for recall in rerank_recall for tool in json.loads(recall["text"]).get("tools", [])]
+            for rerank_recall in response_result.rerank_recall]
 
-            recall_names = rsp_mcp_server.recall_names
+        for r in rsp_mcp_server.result:
+            api.append(str(r["api"]))
 
-            parameter = [
-                [tool["parameter"] for recall in rerank_recall for tool in json.loads(recall["text"]).get("tools", [])] for
-                rerank_recall in response_result.rerank_recall]
-            server_name = [[json.loads(recall["text"]).get("server_name", []) for recall in rerank_recall] for rerank_recall
-                           in response_result.rerank_recall]
-            returns = [[tool["Returns"] for recall in rerank_recall for tool in json.loads(recall["text"]).get("tools", [])]
-                       for rerank_recall in response_result.rerank_recall]
-            description = [
-                [tool["description"] for recall in rerank_recall for tool in json.loads(recall["text"]).get("tools", [])]
-                for rerank_recall in response_result.rerank_recall]
+        for i in range(len(recall_names)):
+            mcp_parameter.append({'query': input,
+                                  'server_name': server_name[step][i],
+                                  'toolname': recall_names[i],
+                                  'description': description[step][i],
+                                  'api': api[i],
+                                  'inputSchema': parameter[step][i],
+                                  'returns': returns[step][i]})
 
-            for r in rsp_mcp_server.result:
-                api.append(str(r["api"]))
-
-            for i in range(len(recall_names)):
-                mcp_parameter.append({'query': input,
-                                      'server_name': server_name[step][i],
-                                      'toolname': recall_names[i],
-                                      'description': description[step][i],
-                                      'api': api[i],
-                                      'inputSchema': parameter[step][i],
-                                      'returns': returns[step][i]})
-
-            step += 1
-    except Exception as e:
-        return 0, Error.PARAMS_ERROR, None
+        step += 1
     if mcp_parameter:
         return 1, None, {'dataList': mcp_parameter}
     return 0, Error.GET_DATA_FAIL, None

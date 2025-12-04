@@ -215,67 +215,56 @@ class RetrieveChain(ChainBase):
 
         # index_name = self._get_index_name(query_type)  # 获取index_name
 
-        try:
-            # BM25召回
-            bm25_recall_result = self.bm25_retriever.retrieve(
-                query=query,
-                top_k=recall_topk,
-                index_name=self.index_name,
-                field=kwargs.get("bm25_field", "text"),
-            )
-            # 解析BM25数据格式，获得一个字典
-            bm25_recall_examples = self._parse_es_rsp(bm25_recall_result)
-            chain_result.bm25_recall = bm25_recall_examples
-            # embedding召回
-            embedding_recall_result = self.embedding_retriever.retrieve(
-                query=query,
-                top_k=recall_topk,
-                field=kwargs.get("embedding_field", "embedding"),
-                index_name=self.index_name,
-            )
-            # 解析embedding召回格式，获得一个字典
-            embedding_recall_examples = self._parse_es_rsp(embedding_recall_result)
-            chain_result.embedding_recall = embedding_recall_examples
-            # 收集所有的召回数据
-            recall_data = self.get_recall_data(
-                bm25_recall_examples,
-                embedding_recall_examples,
-                is_only_distinct_text=False,
-            )
+        # BM25召回
+        bm25_recall_result = self.bm25_retriever.retrieve(
+            query=query,
+            top_k=recall_topk,
+            index_name=self.index_name,
+            field=kwargs.get("bm25_field", "text"),
+        )
+        # 解析BM25数据格式，获得一个字典
+        bm25_recall_examples = self._parse_es_rsp(bm25_recall_result)
+        chain_result.bm25_recall = bm25_recall_examples
+        # embedding召回
+        embedding_recall_result = self.embedding_retriever.retrieve(
+            query=query,
+            top_k=recall_topk,
+            field=kwargs.get("embedding_field", "embedding"),
+            index_name=self.index_name,
+        )
+        # 解析embedding召回格式，获得一个字典
+        embedding_recall_examples = self._parse_es_rsp(embedding_recall_result)
+        chain_result.embedding_recall = embedding_recall_examples
+        # 收集所有的召回数据
+        recall_data = self.get_recall_data(
+            bm25_recall_examples,
+            embedding_recall_examples,
+            is_only_distinct_text=False,
+        )
 
-            recall_texts = [item["text"] for item in recall_data]
-            recall_names = [text.replace("'", '"') for text in recall_texts]
-            recall_names = [json.loads(tool)["tools"][0]["name"] for tool in recall_names]
+        recall_texts = [item["text"] for item in recall_data]
+        recall_names = [text.replace("'", '"') for text in recall_texts]
+        recall_names = [json.loads(tool)["tools"][0]["name"] for tool in recall_names]
 
-            # 表示召回的数据为空，则直接返回
-            if len(recall_texts) == 0:
-                # bm25和embedding均未召回内容
-                chain_result.result = []
-                chain_result.response = []
-                chain_result.bm25_recall = []
-                chain_result.embedding_recall = []
-                return chain_result
-            # 基于query重排raw_text
-            reranker_result = self.reranker(query=query, texts=recall_texts, truncate=True)
+        # 表示召回的数据为空，则直接返回
+        if len(recall_texts) == 0:
+            # bm25和embedding均未召回内容
+            chain_result.result = []
+            chain_result.response = []
+            chain_result.bm25_recall = []
+            chain_result.embedding_recall = []
+            return chain_result
 
-            # 跳过重排
-            contexts = recall_data
+        # # 基于query重排raw_text
+        # reranker_result = self.reranker(query=query, texts=recall_texts, truncate=True)
 
-            chain_result.result = contexts  # chunk
-            chain_result.response = contexts  # chunk
-            chain_result.recall_names = recall_names
+        # 跳过重排
+        contexts = recall_data
 
-        except Exception as e:
-            logger.error(e)
+        chain_result.result = contexts  # chunk
+        chain_result.response = contexts  # chunk
+        chain_result.recall_names = recall_names
 
-            error_msg = traceback.format_exc()
-            error = BaseError(message=str(error_msg))
-            logger.error(error_msg)
-            code = error.code
-
-        finally:
-            chain_result.status_code = code
-            chain_result.error = error
         return chain_result
 
     def invoke(
