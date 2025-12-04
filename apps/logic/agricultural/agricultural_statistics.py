@@ -218,6 +218,7 @@ def logic_agricultural_product_search(page_index, page_size, product_name=''):
         AgriculturalProduct.Field.productName,
         AgriculturalProduct.Field.productImage,
         AgriculturalProduct.Field.date,
+        AgriculturalProduct.Field.doD
     ]
     sort = [
         (AgriculturalProduct.Field.date, -1),
@@ -247,7 +248,7 @@ def logic_agricultural_product_search(page_index, page_size, product_name=''):
                 AgriculturalStatistics.Field.today: _item[AgriculturalProduct.Field.date],
             },
             [
-                AgriculturalStatistics.Field.doD,
+                # AgriculturalStatistics.Field.doD,
                 AgriculturalStatistics.Field.bulkAveragePrice,
                 AgriculturalStatistics.Field.highPrice,
                 AgriculturalStatistics.Field.lowPrice,
@@ -267,7 +268,7 @@ def logic_agricultural_product_search(page_index, page_size, product_name=''):
         )
         _tmp.update(_item)
         if _item_search:
-            _tmp[AgriculturalStatistics.Field.doD] = _item_search.get(AgriculturalStatistics.Field.doD,None)
+            # _tmp[AgriculturalStatistics.Field.doD] = _item_search.get(AgriculturalStatistics.Field.doD,None)
             _tmp[AgriculturalStatistics.Field.bulkAveragePrice] = _item_search.get(AgriculturalStatistics.Field.bulkAveragePrice,None)
             _tmp[AgriculturalStatistics.Field.highPrice] = _item_search.get(AgriculturalStatistics.Field.highPrice,None)
             _tmp[AgriculturalStatistics.Field.lowPrice] = _item_search.get(AgriculturalStatistics.Field.lowPrice,None)
