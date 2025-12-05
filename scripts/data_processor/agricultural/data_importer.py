@@ -91,7 +91,7 @@ def importer_main():
     for spider_col, production_col in col_dict.items():
         # 全量导入类型
         query = {}
-        yesterday = date.today() - timedelta(days=1)
+        yesterday = date.today() - timedelta(days=2)
 
         if spider_col == SpiderAgriculturalIndex:
             query = {

@@ -121,16 +121,16 @@ def process_daily_statistics(market_dict, today_str, last_today_str, last_month_
 
         if count == 0:
             # 处理无数据情况
-            fail_result = {
-                SpiderAgriculturalProduct.Field._id: str_md5_base64(product_name, 16),
-                SpiderAgriculturalProduct.Field.doD: 0,
-                SpiderAgriculturalProduct.Field.doDSort: 0
-            }
-            SpiderAgriculturalProduct.s_col.update_one(
-                {SpiderAgriculturalProduct.Field._id: fail_result[SpiderAgriculturalProduct.Field._id]},
-                {"$set": fail_result},
-                upsert=False
-            )
+            # fail_result = {
+            #     SpiderAgriculturalProduct.Field._id: str_md5_base64(product_name, 16),
+            #     # SpiderAgriculturalProduct.Field.doD: -100,
+            #     # SpiderAgriculturalProduct.Field.doDSort: 0
+            # }
+            # SpiderAgriculturalProduct.s_col.update_one(
+            #     {SpiderAgriculturalProduct.Field._id: fail_result[SpiderAgriculturalProduct.Field._id]},
+            #     {"$set": fail_result},
+            #     upsert=False
+            # )
             continue
 
         # 获取当天该产品所有报价
@@ -236,9 +236,18 @@ def process_daily_statistics(market_dict, today_str, last_today_str, last_month_
             change_pct = ((current_price - last_price) / last_price) * 100
             result[SpiderAgriculturalStatistics.Field.doD] = round(change_pct, 2)
             result[SpiderAgriculturalStatistics.Field.priceChange] = current_price - last_price
-        else:
+            if abs(result[SpiderAgriculturalStatistics.Field.doD]) > 20:
+                result[SpiderAgriculturalStatistics.Field.doDSort] = -1
+            else:
+                result[SpiderAgriculturalStatistics.Field.doDSort] = abs(result[SpiderAgriculturalStatistics.Field.doD])
+        elif current_price == 0:
             result[SpiderAgriculturalStatistics.Field.doD] = 0
             result[SpiderAgriculturalStatistics.Field.priceChange] = 0
+            result[SpiderAgriculturalStatistics.Field.doDSort] = 0
+        elif last_price == 0:
+            result[SpiderAgriculturalStatistics.Field.doDSort] = -2
+
+
 
         # 计算近一月产地均价
         origin_price = {}
@@ -270,8 +279,7 @@ def process_daily_statistics(market_dict, today_str, last_today_str, last_month_
             if market:
                 origin_market.setdefault(origin, set()).add(market)
 
-        result[SpiderAgriculturalStatistics.Field.originBulkAveragePriceList] = calculate_origin_avg_price(origin_price,
-                                                                                                           origin_market)
+        result[SpiderAgriculturalStatistics.Field.originBulkAveragePriceList] = calculate_origin_avg_price(origin_price,origin_market)
 
         # 保存统计结果
         SpiderAgriculturalStatistics.s_col.update_one(
@@ -285,11 +293,14 @@ def process_daily_statistics(market_dict, today_str, last_today_str, last_month_
             SpiderAgriculturalProduct.Field._id: str_md5_base64(product_name, 16),
             SpiderAgriculturalProduct.Field.doD: result[SpiderAgriculturalStatistics.Field.doD]
         }
-        dod_val = result[SpiderAgriculturalStatistics.Field.doD]
-        if abs(dod_val) > 20:
+        dod_val = result.get(SpiderAgriculturalStatistics.Field.doD)
+        if dod_val and abs(dod_val) > 20:
             product_result[SpiderAgriculturalProduct.Field.doDSort] = -1
-        else:
+        elif dod_val:
             product_result[SpiderAgriculturalProduct.Field.doDSort] = abs(dod_val)
+        elif not dod_val:
+            product_result[SpiderAgriculturalProduct.Field.doDSort] = -2
+
 
         SpiderAgriculturalProduct.s_col.update_one(
             {SpiderAgriculturalProduct.Field._id: product_result[SpiderAgriculturalProduct.Field._id]},
@@ -508,7 +519,7 @@ def migrate():
     # 将字符串转为datetime对象（方便计算）
     publish_date_time = datetime.datetime.strptime(today.strftime("%Y-%m-%d"), "%Y-%m-%d")
 
-    for day_offset in range(0, 2):
+    for day_offset in range(2, -1,-1):
         for _ in range(5):
             try:
                 # 计算目标日期
