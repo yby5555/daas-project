@@ -15,6 +15,7 @@
 """
 import datetime
 import random
+import traceback
 from datetime import date, timedelta
 from dateutil.relativedelta import relativedelta
 
@@ -281,32 +282,50 @@ def process_daily_statistics(market_dict, today_str, last_today_str, last_month_
 
         result[SpiderAgriculturalStatistics.Field.originBulkAveragePriceList] = calculate_origin_avg_price(origin_price,origin_market)
 
+
+        if result.get(SpiderAgriculturalStatistics.Field.doDSort) == -2:
         # 保存统计结果
-        SpiderAgriculturalStatistics.s_col.update_one(
-            {SpiderAgriculturalStatistics.Field._id: result[SpiderAgriculturalStatistics.Field._id]},
-            {"$set": result},
-            upsert=True
-        )
+            SpiderAgriculturalStatistics.s_col.update_one(
+                {SpiderAgriculturalStatistics.Field._id: result[SpiderAgriculturalStatistics.Field._id]},
+                {"$set": result,"$unset":{"doD":""}},
+                upsert=True
+            )
+
+        else:
+            SpiderAgriculturalStatistics.s_col.update_one(
+                {SpiderAgriculturalStatistics.Field._id: result[SpiderAgriculturalStatistics.Field._id]},
+                {"$set": result},
+                upsert=True
+            )
+
 
         # 更新产品主表
         product_result = {
             SpiderAgriculturalProduct.Field._id: str_md5_base64(product_name, 16),
-            SpiderAgriculturalProduct.Field.doD: result[SpiderAgriculturalStatistics.Field.doD]
         }
-        dod_val = result.get(SpiderAgriculturalStatistics.Field.doD)
+        if result.get(SpiderAgriculturalStatistics.Field.doD):
+            product_result[SpiderAgriculturalProduct.Field.doD] = result[SpiderAgriculturalStatistics.Field.doD]
+
+        dod_val = result.get(SpiderAgriculturalStatistics.Field.doD,None)
         if dod_val and abs(dod_val) > 20:
             product_result[SpiderAgriculturalProduct.Field.doDSort] = -1
-        elif dod_val:
+        elif dod_val or dod_val == 0:
             product_result[SpiderAgriculturalProduct.Field.doDSort] = abs(dod_val)
         elif not dod_val:
             product_result[SpiderAgriculturalProduct.Field.doDSort] = -2
 
-
-        SpiderAgriculturalProduct.s_col.update_one(
-            {SpiderAgriculturalProduct.Field._id: product_result[SpiderAgriculturalProduct.Field._id]},
-            {"$set": product_result},
-            upsert=False
-        )
+        if product_result[SpiderAgriculturalProduct.Field.doDSort] == -2:
+            SpiderAgriculturalProduct.s_col.update_one(
+                {SpiderAgriculturalProduct.Field._id: product_result[SpiderAgriculturalProduct.Field._id]},
+                {"$set": product_result,"$unset":{"doD":""}},
+                upsert=False
+            )
+        else:
+            SpiderAgriculturalProduct.s_col.update_one(
+                {SpiderAgriculturalProduct.Field._id: product_result[SpiderAgriculturalProduct.Field._id]},
+                {"$set": product_result},
+                upsert=False
+            )
 
 
 def process_market_history_statistics(market_dict, today_str):
@@ -519,7 +538,7 @@ def migrate():
     # 将字符串转为datetime对象（方便计算）
     publish_date_time = datetime.datetime.strptime(today.strftime("%Y-%m-%d"), "%Y-%m-%d")
 
-    for day_offset in range(2, -1,-1):
+    for day_offset in range(34, -1,-1):
         for _ in range(5):
             try:
                 # 计算目标日期
@@ -534,21 +553,9 @@ def migrate():
                 last_month_date = target_date - relativedelta(months=1)
                 last_month_str = last_month_date.strftime('%Y-%m-%d')
 
-
-
                 # today_str = '2025-12-03'
                 # last_today_str = '2025-12-02'
                 # last_month_str = '2025-11-03'
-                # start = date(2025, 11, 1)
-                # end = date(2025, 11, 24)  # 包含 24 号
-                #
-                # d = start
-                # while d <= end:
-                #     today_str = d.strftime('%Y-%m-%d')
-                #     last_today_str = (d - timedelta(days=1)).strftime('%Y-%m-%d')
-                #     last_month_str = d.replace(day=1).strftime('%Y-%m-%d')
-                #     print(today_str)
-                # 1. 加载市场信息
                 market_dict = get_market_dict()
                 print('开始统计每天数据')
                 # 2. 处理每日统计
@@ -557,11 +564,12 @@ def migrate():
                 print('开始统计历史数据')
 
                 # 3. 处理市场历史统计聚合 (增量)
-                process_market_history_statistics(market_dict, today_str)
+                # process_market_history_statistics(market_dict, today_str)
 
                 # 4. 调用数据导入
                 break
             except:
+                traceback.print_exc()
                 continue
     importer_main()
 
