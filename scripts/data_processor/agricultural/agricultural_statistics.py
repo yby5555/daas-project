@@ -15,6 +15,7 @@
 """
 import datetime
 import random
+import traceback
 from datetime import date, timedelta
 from dateutil.relativedelta import relativedelta
 
@@ -121,16 +122,16 @@ def process_daily_statistics(market_dict, today_str, last_today_str, last_month_
 
         if count == 0:
             # 处理无数据情况
-            fail_result = {
-                SpiderAgriculturalProduct.Field._id: str_md5_base64(product_name, 16),
-                SpiderAgriculturalProduct.Field.doD: 0,
-                SpiderAgriculturalProduct.Field.doDSort: 0
-            }
-            SpiderAgriculturalProduct.s_col.update_one(
-                {SpiderAgriculturalProduct.Field._id: fail_result[SpiderAgriculturalProduct.Field._id]},
-                {"$set": fail_result},
-                upsert=False
-            )
+            # fail_result = {
+            #     SpiderAgriculturalProduct.Field._id: str_md5_base64(product_name, 16),
+            #     # SpiderAgriculturalProduct.Field.doD: -100,
+            #     # SpiderAgriculturalProduct.Field.doDSort: 0
+            # }
+            # SpiderAgriculturalProduct.s_col.update_one(
+            #     {SpiderAgriculturalProduct.Field._id: fail_result[SpiderAgriculturalProduct.Field._id]},
+            #     {"$set": fail_result},
+            #     upsert=False
+            # )
             continue
 
         # 获取当天该产品所有报价
@@ -236,9 +237,18 @@ def process_daily_statistics(market_dict, today_str, last_today_str, last_month_
             change_pct = ((current_price - last_price) / last_price) * 100
             result[SpiderAgriculturalStatistics.Field.doD] = round(change_pct, 2)
             result[SpiderAgriculturalStatistics.Field.priceChange] = current_price - last_price
-        else:
+            if abs(result[SpiderAgriculturalStatistics.Field.doD]) > 20:
+                result[SpiderAgriculturalStatistics.Field.doDSort] = -1
+            else:
+                result[SpiderAgriculturalStatistics.Field.doDSort] = abs(result[SpiderAgriculturalStatistics.Field.doD])
+        elif current_price == 0:
             result[SpiderAgriculturalStatistics.Field.doD] = 0
             result[SpiderAgriculturalStatistics.Field.priceChange] = 0
+            result[SpiderAgriculturalStatistics.Field.doDSort] = 0
+        elif last_price == 0:
+            result[SpiderAgriculturalStatistics.Field.doDSort] = -2
+
+
 
         # 计算近一月产地均价
         origin_price = {}
@@ -270,26 +280,30 @@ def process_daily_statistics(market_dict, today_str, last_today_str, last_month_
             if market:
                 origin_market.setdefault(origin, set()).add(market)
 
-        result[SpiderAgriculturalStatistics.Field.originBulkAveragePriceList] = calculate_origin_avg_price(origin_price,
-                                                                                                           origin_market)
+        result[SpiderAgriculturalStatistics.Field.originBulkAveragePriceList] = calculate_origin_avg_price(origin_price,origin_market)
 
-        # 保存统计结果
+
         SpiderAgriculturalStatistics.s_col.update_one(
             {SpiderAgriculturalStatistics.Field._id: result[SpiderAgriculturalStatistics.Field._id]},
             {"$set": result},
             upsert=True
         )
 
+
         # 更新产品主表
         product_result = {
             SpiderAgriculturalProduct.Field._id: str_md5_base64(product_name, 16),
-            SpiderAgriculturalProduct.Field.doD: result[SpiderAgriculturalStatistics.Field.doD]
         }
-        dod_val = result[SpiderAgriculturalStatistics.Field.doD]
-        if abs(dod_val) > 20:
+        if result.get(SpiderAgriculturalStatistics.Field.doD):
+            product_result[SpiderAgriculturalProduct.Field.doD] = result[SpiderAgriculturalStatistics.Field.doD]
+
+        dod_val = result.get(SpiderAgriculturalStatistics.Field.doD,None)
+        if dod_val and abs(dod_val) > 20:
             product_result[SpiderAgriculturalProduct.Field.doDSort] = -1
-        else:
+        elif dod_val or dod_val == 0:
             product_result[SpiderAgriculturalProduct.Field.doDSort] = abs(dod_val)
+        elif not dod_val:
+            product_result[SpiderAgriculturalProduct.Field.doDSort] = -2
 
         SpiderAgriculturalProduct.s_col.update_one(
             {SpiderAgriculturalProduct.Field._id: product_result[SpiderAgriculturalProduct.Field._id]},
@@ -508,7 +522,7 @@ def migrate():
     # 将字符串转为datetime对象（方便计算）
     publish_date_time = datetime.datetime.strptime(today.strftime("%Y-%m-%d"), "%Y-%m-%d")
 
-    for day_offset in range(0, 2):
+    for day_offset in range(0, -1,-1):
         for _ in range(5):
             try:
                 # 计算目标日期
@@ -523,21 +537,9 @@ def migrate():
                 last_month_date = target_date - relativedelta(months=1)
                 last_month_str = last_month_date.strftime('%Y-%m-%d')
 
-
-
                 # today_str = '2025-12-03'
                 # last_today_str = '2025-12-02'
                 # last_month_str = '2025-11-03'
-                # start = date(2025, 11, 1)
-                # end = date(2025, 11, 24)  # 包含 24 号
-                #
-                # d = start
-                # while d <= end:
-                #     today_str = d.strftime('%Y-%m-%d')
-                #     last_today_str = (d - timedelta(days=1)).strftime('%Y-%m-%d')
-                #     last_month_str = d.replace(day=1).strftime('%Y-%m-%d')
-                #     print(today_str)
-                # 1. 加载市场信息
                 market_dict = get_market_dict()
                 print('开始统计每天数据')
                 # 2. 处理每日统计
@@ -546,11 +548,12 @@ def migrate():
                 print('开始统计历史数据')
 
                 # 3. 处理市场历史统计聚合 (增量)
-                process_market_history_statistics(market_dict, today_str)
+                # process_market_history_statistics(market_dict, today_str)
 
                 # 4. 调用数据导入
                 break
             except:
+                traceback.print_exc()
                 continue
     importer_main()
 

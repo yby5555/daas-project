@@ -195,7 +195,7 @@ def logic_agricultural_report_index(report_type, size):
     return 0, Error.GET_DATA_FAIL, None
 
 
-def logic_agricultural_product_search(page_index, page_size, product_name=''):
+def logic_agricultural_product_search(page_index, page_size, product_name):
     """
     农业大数据-农业产品查询
 
@@ -208,6 +208,11 @@ def logic_agricultural_product_search(page_index, page_size, product_name=''):
 
     """
 
+    try:
+        assert (product_name or page_index or page_size)
+    except AssertionError:
+        return 0, Error.PARAMS_ERROR, None
+
     # 构造查询条件
     query = {
         AgriculturalProduct.Field.marketStatisticsList:{"$exists": True,"$ne": []}
@@ -218,7 +223,6 @@ def logic_agricultural_product_search(page_index, page_size, product_name=''):
         AgriculturalProduct.Field.productName,
         AgriculturalProduct.Field.productImage,
         AgriculturalProduct.Field.date,
-        AgriculturalProduct.Field.doD
     ]
     sort = [
         (AgriculturalProduct.Field.date, -1),
@@ -228,13 +232,15 @@ def logic_agricultural_product_search(page_index, page_size, product_name=''):
     # 产品名称
     if product_name:
         query.update({
-            AgriculturalProduct.Field.productName: product_name
+            AgriculturalProduct.Field.productName: {
+                "$regex": product_name
+            }
         })
     agricultural_product_list, total = query_mongo_paginate(
         AgriculturalProduct, query, fields, sort=sort,
         page=page_index,
         size=page_size,
-        pop_id=False
+        pop_id=True
     )
 
     #查询效率
@@ -248,7 +254,7 @@ def logic_agricultural_product_search(page_index, page_size, product_name=''):
                 AgriculturalStatistics.Field.today: _item[AgriculturalProduct.Field.date],
             },
             [
-                # AgriculturalStatistics.Field.doD,
+                AgriculturalStatistics.Field.doD,
                 AgriculturalStatistics.Field.bulkAveragePrice,
                 AgriculturalStatistics.Field.highPrice,
                 AgriculturalStatistics.Field.lowPrice,
@@ -268,7 +274,8 @@ def logic_agricultural_product_search(page_index, page_size, product_name=''):
         )
         _tmp.update(_item)
         if _item_search:
-            # _tmp[AgriculturalStatistics.Field.doD] = _item_search.get(AgriculturalStatistics.Field.doD,None)
+            if _item_search.get(AgriculturalStatistics.Field.doD,None):
+                _tmp[AgriculturalStatistics.Field.doD] = _item_search.get(AgriculturalStatistics.Field.doD,None)
             _tmp[AgriculturalStatistics.Field.bulkAveragePrice] = _item_search.get(AgriculturalStatistics.Field.bulkAveragePrice,None)
             _tmp[AgriculturalStatistics.Field.highPrice] = _item_search.get(AgriculturalStatistics.Field.highPrice,None)
             _tmp[AgriculturalStatistics.Field.lowPrice] = _item_search.get(AgriculturalStatistics.Field.lowPrice,None)
@@ -283,6 +290,7 @@ def logic_agricultural_product_search(page_index, page_size, product_name=''):
             _tmp[AgriculturalStatistics.Field.priceChange] =_item_search.get(AgriculturalStatistics.Field.priceChange,None)
             _tmp[AgriculturalStatistics.Field.newHighPriceMarket] = _item_search.get(AgriculturalStatistics.Field.newHighPriceMarket,None)
             _tmp[AgriculturalStatistics.Field.newLowPriceMarket] = _item_search.get(AgriculturalStatistics.Field.newLowPriceMarket,None)
+            _tmp[AgriculturalStatistics.Field._id] = _item_search.get(AgriculturalStatistics.Field._id,None)
 
         new_agricultural_product_list.append(_tmp)
 
@@ -568,32 +576,161 @@ def logic_agricultural_detail_market_history(product_name, page_index, page_size
     return 0, Error.GET_DATA_FAIL, None
 
 
-def logic_agricultural_product_path():
+def logic_agricultural_product_path(page_index,page_size):
     """
-        获取有价格的产品
+        #获取列表页数据
     """
-    # 返回字段
-    fields = [
-        AgriculturalProduct.Field.productName,
-        AgriculturalProduct.Field.Classification
-    ]
-    product_path_list = []
 
-    query = {
-        AgriculturalProduct.Field.marketStatisticsList: {"$exists": True, "$ne": []}
-    }
-    cursor = AgriculturalProduct.s_col.find(query, fields)
-    for doc in cursor:
-        product_path_list.append(doc)
+    try:
+        assert (page_index or page_size)
+    except AssertionError:
+        return 0, Error.PARAMS_ERROR, None
 
-    if product_path_list:
-        result = {
-            'dataList': product_path_list,
-            'dataCount': len(product_path_list),
+    result = []
+    total = 0
+    publish_time = date.today().strftime("%Y-%m-%d")
+    publish_date_time = datetime.strptime(publish_time, "%Y-%m-%d")
+    for _day in range(0, 15):
+        search_time = (publish_date_time - timedelta(days=_day)).strftime('%Y-%m-%d')
+        query = {
+            AgriculturalStatistics.Field.today: search_time,
         }
-        return 1, {}, result
+        total = AgriculturalStatistics.s_col.count_documents(query)
+        if total < 150:
+            continue
+        fields =[
+                AgriculturalStatistics.Field.doD,
+                AgriculturalStatistics.Field.bulkAveragePrice,
+                AgriculturalStatistics.Field.highPrice,
+                AgriculturalStatistics.Field.lowPrice,
+                AgriculturalStatistics.Field.marketNameCount,
+                AgriculturalStatistics.Field.originCount,
+                AgriculturalStatistics.Field.unit,
+                AgriculturalStatistics.Field.originBulkAveragePriceList,
+                AgriculturalStatistics.Field.highPriceMarket,
+                AgriculturalStatistics.Field.highPriceOrigin,
+                AgriculturalStatistics.Field.lowPriceMarket,
+                AgriculturalStatistics.Field.lowPriceOrigin,
+                AgriculturalStatistics.Field.priceChange,
+                AgriculturalStatistics.Field.newHighPriceMarket,
+                AgriculturalStatistics.Field.newLowPriceMarket,
+                AgriculturalStatistics.Field.today,
+                AgriculturalStatistics.Field.productName,
+                AgriculturalStatistics.Field._id
+
+        ]
+        sort = [
+            (AgriculturalStatistics.Field.doDSort, -1),
+            (AgriculturalStatistics.Field._id, 1)
+        ]
+        cursor = query_mongo(
+            AgriculturalStatistics,
+            query,
+            fields=fields,
+            sort=sort,
+            page=page_index,
+            size=page_size,
+            is_count=False
+        )
+        for doc in cursor:
+            product_cur = query_mongo_find_one(
+                AgriculturalProduct,
+                {
+                    AgriculturalProduct.Field.productName: doc[AgriculturalStatistics.Field.productName],
+                },
+                [
+                    AgriculturalProduct.Field.Classification,
+                    AgriculturalProduct.Field.productImage,
+                    AgriculturalProduct.Field.productName
+                ]
+            )
+            if product_cur:
+                doc[AgriculturalProduct.Field.Classification] = product_cur[AgriculturalProduct.Field.Classification]
+                doc[AgriculturalProduct.Field.productImage] = product_cur[AgriculturalProduct.Field.productImage]
+                doc[AgriculturalProduct.Field.productName] = product_cur[AgriculturalProduct.Field.productName]
+            doc.pop(AgriculturalStatistics.Field.productName)
+            result.append(doc)
+        break
+
+
+    if result:
+        product_result = {
+            'dataList': result,
+            'dataCount': len(result),
+            'dataPage': page_index,
+            'dataTotal': total
+        }
+
+        return 1, {}, product_result
+
     return 0, Error.GET_DATA_FAIL, None
 
+
+def logic_agricultural_product_detail(product_id):
+    """
+    农业大数据-农业产品详情
+
+    Args:
+        product_id:  产品
+
+
+    Returns:
+
+    """
+
+    try:
+        assert product_id
+    except AssertionError:
+        return 0, Error.PARAMS_ERROR, None
+
+    _item_search = query_mongo_find_one(
+        AgriculturalStatistics,
+        {
+            AgriculturalStatistics.Field._id: product_id
+        },
+        [
+            AgriculturalStatistics.Field.doD,
+            AgriculturalStatistics.Field.bulkAveragePrice,
+            AgriculturalStatistics.Field.highPrice,
+            AgriculturalStatistics.Field.lowPrice,
+            AgriculturalStatistics.Field.marketNameCount,
+            AgriculturalStatistics.Field.originCount,
+            AgriculturalStatistics.Field.unit,
+            AgriculturalStatistics.Field.originBulkAveragePriceList,
+            AgriculturalStatistics.Field.highPriceMarket,
+            AgriculturalStatistics.Field.highPriceOrigin,
+            AgriculturalStatistics.Field.lowPriceMarket,
+            AgriculturalStatistics.Field.lowPriceOrigin,
+            AgriculturalStatistics.Field.priceChange,
+            AgriculturalStatistics.Field.newHighPriceMarket,
+            AgriculturalStatistics.Field.newLowPriceMarket,
+            AgriculturalStatistics.Field.productName,
+
+        ]
+    )
+    if _item_search:
+        fields = [
+            AgriculturalProduct.Field.Classification,
+            AgriculturalProduct.Field.productImage,
+        ]
+        _product_search = query_mongo_find_one(
+            AgriculturalProduct,
+            {
+                AgriculturalProduct.Field.productName: _item_search[AgriculturalStatistics.Field.productName],
+            },
+            fields
+        )
+        if _product_search:
+            _item_search[AgriculturalProduct.Field.Classification] = _product_search[AgriculturalProduct.Field.Classification]
+            _item_search[AgriculturalProduct.Field.productImage] = _product_search[AgriculturalProduct.Field.productImage]
+            result = {
+                'product_detail': _item_search,
+            }
+            return 1, {}, result
+        else:
+            return 0, Error.GET_DATA_FAIL, None
+    else:
+        return 0, Error.GET_DATA_FAIL, None
 
 
 
