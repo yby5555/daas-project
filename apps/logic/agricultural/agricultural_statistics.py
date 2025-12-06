@@ -613,7 +613,8 @@ def logic_agricultural_product_path(page_index,page_size):
                 AgriculturalStatistics.Field.priceChange,
                 AgriculturalStatistics.Field.newHighPriceMarket,
                 AgriculturalStatistics.Field.newLowPriceMarket,
-                AgriculturalStatistics.Field.today
+                AgriculturalStatistics.Field.today,
+                AgriculturalStatistics.Field.productName
 
         ]
         sort = [
@@ -645,7 +646,7 @@ def logic_agricultural_product_path(page_index,page_size):
                 doc[AgriculturalProduct.Field.Classification] = product_cur[AgriculturalProduct.Field.Classification]
                 doc[AgriculturalProduct.Field.productImage] = product_cur[AgriculturalProduct.Field.productImage]
                 doc[AgriculturalProduct.Field.productName] = product_cur[AgriculturalProduct.Field.productName]
-
+            doc.pop(AgriculturalStatistics.Field.productName)
             result.append(doc)
         break
 
