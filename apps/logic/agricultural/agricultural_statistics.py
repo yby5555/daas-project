@@ -240,7 +240,7 @@ def logic_agricultural_product_search(page_index, page_size, product_name):
         AgriculturalProduct, query, fields, sort=sort,
         page=page_index,
         size=page_size,
-        pop_id=False
+        pop_id=True
     )
 
     #查询效率
@@ -290,6 +290,7 @@ def logic_agricultural_product_search(page_index, page_size, product_name):
             _tmp[AgriculturalStatistics.Field.priceChange] =_item_search.get(AgriculturalStatistics.Field.priceChange,None)
             _tmp[AgriculturalStatistics.Field.newHighPriceMarket] = _item_search.get(AgriculturalStatistics.Field.newHighPriceMarket,None)
             _tmp[AgriculturalStatistics.Field.newLowPriceMarket] = _item_search.get(AgriculturalStatistics.Field.newLowPriceMarket,None)
+            _tmp[AgriculturalStatistics.Field._id] = _item_search.get(AgriculturalStatistics.Field._id,None)
 
         new_agricultural_product_list.append(_tmp)
 
@@ -614,7 +615,8 @@ def logic_agricultural_product_path(page_index,page_size):
                 AgriculturalStatistics.Field.newHighPriceMarket,
                 AgriculturalStatistics.Field.newLowPriceMarket,
                 AgriculturalStatistics.Field.today,
-                AgriculturalStatistics.Field.productName
+                AgriculturalStatistics.Field.productName,
+                AgriculturalStatistics.Field._id
 
         ]
         sort = [
@@ -663,6 +665,72 @@ def logic_agricultural_product_path(page_index,page_size):
 
     return 0, Error.GET_DATA_FAIL, None
 
+
+def logic_agricultural_product_detail(product_id):
+    """
+    农业大数据-农业产品详情
+
+    Args:
+        product_id:  产品
+
+
+    Returns:
+
+    """
+
+    try:
+        assert product_id
+    except AssertionError:
+        return 0, Error.PARAMS_ERROR, None
+
+    _item_search = query_mongo_find_one(
+        AgriculturalStatistics,
+        {
+            AgriculturalStatistics.Field._id: product_id
+        },
+        [
+            AgriculturalStatistics.Field.doD,
+            AgriculturalStatistics.Field.bulkAveragePrice,
+            AgriculturalStatistics.Field.highPrice,
+            AgriculturalStatistics.Field.lowPrice,
+            AgriculturalStatistics.Field.marketNameCount,
+            AgriculturalStatistics.Field.originCount,
+            AgriculturalStatistics.Field.unit,
+            AgriculturalStatistics.Field.originBulkAveragePriceList,
+            AgriculturalStatistics.Field.highPriceMarket,
+            AgriculturalStatistics.Field.highPriceOrigin,
+            AgriculturalStatistics.Field.lowPriceMarket,
+            AgriculturalStatistics.Field.lowPriceOrigin,
+            AgriculturalStatistics.Field.priceChange,
+            AgriculturalStatistics.Field.newHighPriceMarket,
+            AgriculturalStatistics.Field.newLowPriceMarket,
+            AgriculturalStatistics.Field.productName,
+
+        ]
+    )
+    if _item_search:
+        fields = [
+            AgriculturalProduct.Field.Classification,
+            AgriculturalProduct.Field.productImage,
+        ]
+        _product_search = query_mongo_find_one(
+            AgriculturalProduct,
+            {
+                AgriculturalProduct.Field.productName: _item_search[AgriculturalStatistics.Field.productName],
+            },
+            fields
+        )
+        if _product_search:
+            _item_search[AgriculturalProduct.Field.Classification] = _product_search[AgriculturalProduct.Field.Classification]
+            _item_search[AgriculturalProduct.Field.productImage] = _product_search[AgriculturalProduct.Field.productImage]
+            result = {
+                'product_detail': _item_search,
+            }
+            return 1, {}, result
+        else:
+            return 0, Error.GET_DATA_FAIL, None
+    else:
+        return 0, Error.GET_DATA_FAIL, None
 
 
 

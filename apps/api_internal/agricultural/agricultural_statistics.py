@@ -25,7 +25,8 @@ from apps.logic.agricultural.agricultural_statistics import (
     logic_agricultural_last_month_price,
     logic_agricultural_detail_market_list,
     logic_agricultural_detail_market_history,
-    logic_agricultural_product_path
+    logic_agricultural_product_path,
+    logic_agricultural_product_detail
 )
 
 
@@ -169,6 +170,22 @@ def agricultural_product_path():
     page_index = request.args.get('pageIndex', default=0, type=int)
     page_size = request.args.get('pageSize', default=0, type=int)
     code, error, result = logic_agricultural_product_path(page_index,page_size)
+
+    if code != 1:
+        return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
+    return jsonify(stat=1, data=result), HTTPStatus.OK
+
+@api.route('/product_detail', methods=["GET"])
+@sign_auth
+@limiter.limit("50 per second")
+def agricultural_product_path():
+    """
+    农业产品详情页
+
+        GET `/internal_api/daas/agricultural/agricultural_statistics/product_detail`
+    """
+    product_id = request.args.get('productId', default='', type=str)
+    code, error, result = logic_agricultural_product_detail(product_id)
 
     if code != 1:
         return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
