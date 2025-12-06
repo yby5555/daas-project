@@ -58,7 +58,7 @@ def import_mongo(docs, production_col):
 
         ops.append(UpdateOne(
             {"_id": doc.get("_id")},
-            {"$set": doc,"$unset":{"doD":""}},
+            {"$unset":{"doD":""}},
             upsert=True
         ))
     production_col.p_col.bulk_write(ops)
