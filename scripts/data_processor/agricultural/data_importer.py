@@ -101,13 +101,13 @@ def importer_main():
             }
             }
         elif spider_col == SpiderAgriculturalStatistics:
-            query = {
-                SpiderAgriculturalStatistics.Field.today:{
-                    "$gte": yesterday.strftime("%Y-%m-%d"),
-                    "$lte": date.today().strftime("%Y-%m-%d")
-            }
-            }
-            # query = {}
+            # query = {
+            #     SpiderAgriculturalStatistics.Field.today:{
+            #         "$gte": yesterday.strftime("%Y-%m-%d"),
+            #         "$lte": date.today().strftime("%Y-%m-%d")
+            # }
+            # }
+            query = {}
 
         elif spider_col == SpiderAgriculturalProductQuotation:
             query = {

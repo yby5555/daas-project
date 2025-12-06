@@ -223,7 +223,6 @@ def logic_agricultural_product_search(page_index, page_size, product_name):
         AgriculturalProduct.Field.productName,
         AgriculturalProduct.Field.productImage,
         AgriculturalProduct.Field.date,
-        # AgriculturalProduct.Field.doD
     ]
     sort = [
         (AgriculturalProduct.Field.date, -1),
@@ -275,7 +274,8 @@ def logic_agricultural_product_search(page_index, page_size, product_name):
         )
         _tmp.update(_item)
         if _item_search:
-            _tmp[AgriculturalStatistics.Field.doD] = _item_search.get(AgriculturalStatistics.Field.doD,None)
+            if _item_search.get(AgriculturalStatistics.Field.doD,None):
+                _tmp[AgriculturalStatistics.Field.doD] = _item_search.get(AgriculturalStatistics.Field.doD,None)
             _tmp[AgriculturalStatistics.Field.bulkAveragePrice] = _item_search.get(AgriculturalStatistics.Field.bulkAveragePrice,None)
             _tmp[AgriculturalStatistics.Field.highPrice] = _item_search.get(AgriculturalStatistics.Field.highPrice,None)
             _tmp[AgriculturalStatistics.Field.lowPrice] = _item_search.get(AgriculturalStatistics.Field.lowPrice,None)
@@ -585,29 +585,6 @@ def logic_agricultural_product_path(page_index,page_size):
     except AssertionError:
         return 0, Error.PARAMS_ERROR, None
 
-    # # 返回字段
-    # fields = [
-    #     AgriculturalProduct.Field.productName,
-    #     AgriculturalProduct.Field.Classification
-    # ]
-    # product_path_list = []
-    #
-    # query = {
-    #     AgriculturalProduct.Field.marketStatisticsList: {"$exists": True, "$ne": []}
-    # }
-    # cursor = AgriculturalProduct.s_col.find(query, fields)
-    # for doc in cursor:
-    #     product_path_list.append(doc)
-    #
-    # if product_path_list:
-    #     result = {
-    #         'dataList': product_path_list,
-    #         'dataCount': len(product_path_list),
-    #     }
-    #     return 1, {}, result
-    # return 0, Error.GET_DATA_FAIL, None
-
-
     result = []
     total = 0
     publish_time = date.today().strftime("%Y-%m-%d")
@@ -636,7 +613,6 @@ def logic_agricultural_product_path(page_index,page_size):
                 AgriculturalStatistics.Field.priceChange,
                 AgriculturalStatistics.Field.newHighPriceMarket,
                 AgriculturalStatistics.Field.newLowPriceMarket,
-                AgriculturalStatistics.Field.productName,
                 AgriculturalStatistics.Field.today
 
         ]
@@ -661,12 +637,14 @@ def logic_agricultural_product_path(page_index,page_size):
                 },
                 [
                     AgriculturalProduct.Field.Classification,
-                    AgriculturalProduct.Field.productImage
+                    AgriculturalProduct.Field.productImage,
+                    AgriculturalProduct.Field.productName
                 ]
             )
             if product_cur:
                 doc[AgriculturalProduct.Field.Classification] = product_cur[AgriculturalProduct.Field.Classification]
                 doc[AgriculturalProduct.Field.productImage] = product_cur[AgriculturalProduct.Field.productImage]
+                doc[AgriculturalProduct.Field.productName] = product_cur[AgriculturalProduct.Field.productName]
 
             result.append(doc)
         break
