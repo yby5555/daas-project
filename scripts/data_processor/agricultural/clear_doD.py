@@ -49,6 +49,7 @@ def process_doc(doc,spider_col):
     """
     doc.pop('rawData', None)
     doc.pop('update_time', None)
+    return doc
 
 
 def import_mongo(docs, production_col):
