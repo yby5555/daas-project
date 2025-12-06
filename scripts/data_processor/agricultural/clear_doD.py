@@ -79,7 +79,7 @@ def importer_main():
         ) as cursor:
             docs = list()
             for doc in cursor:
-                if doc.get('doDSort') != -2:
+                if doc.get('doDSort') and doc.get('doDSort') != -2:
                     continue
                 docs.append(
                     process_doc(doc,spider_col)
