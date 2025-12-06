@@ -522,7 +522,7 @@ def migrate():
     # 将字符串转为datetime对象（方便计算）
     publish_date_time = datetime.datetime.strptime(today.strftime("%Y-%m-%d"), "%Y-%m-%d")
 
-    for day_offset in range(4, -1,-1):
+    for day_offset in range(1, -1,-1):
         for _ in range(5):
             try:
                 # 计算目标日期
