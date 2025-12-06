@@ -178,7 +178,7 @@ def agricultural_product_path():
 @api.route('/product_detail', methods=["GET"])
 @sign_auth
 @limiter.limit("50 per second")
-def agricultural_product_path():
+def agricultural_product_detail():
     """
     农业产品详情页
 
