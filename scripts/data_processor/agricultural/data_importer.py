@@ -80,10 +80,10 @@ def importer_main():
     col_dict = {
         SpiderAgriculturalIndex: AgriculturalIndex,
         SpiderAgriculturalStatistics: AgriculturalStatistics,
-        SpiderAgriculturalProductQuotation: AgriculturalProductQuotation,
-        SpiderAgriculturalAnalysisReport: AgriculturalAnalysisReport,
+        # SpiderAgriculturalProductQuotation: AgriculturalProductQuotation,
+        # SpiderAgriculturalAnalysisReport: AgriculturalAnalysisReport,
         SpiderAgriculturalProduct: AgriculturalProduct,
-        SpiderAgriculturalMarket:AgriculturalMarket
+        # SpiderAgriculturalMarket:AgriculturalMarket
 
 
 
