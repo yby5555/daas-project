@@ -355,7 +355,7 @@ def process_market_history_statistics(market_dict, today_str):
 
     # 内存聚合当天数据: {product_name: {market_name: {stats...}}}
     daily_agg = {}
-
+    #统计当天的最高价，最低价，平均价，个数
     for doc in daily_quotations:
         pn = doc.get(SpiderAgriculturalProductQuotation.Field.productName)
         mn = doc.get(SpiderAgriculturalProductQuotation.Field.marketName)
@@ -538,7 +538,7 @@ def migrate():
     # 将字符串转为datetime对象（方便计算）
     publish_date_time = datetime.datetime.strptime(today.strftime("%Y-%m-%d"), "%Y-%m-%d")
 
-    for day_offset in range(1, -1,-1):
+    for day_offset in range(1, 0,-1):
         for _ in range(5):
             try:
                 # 计算目标日期
