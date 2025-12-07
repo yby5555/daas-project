@@ -571,7 +571,7 @@ def migrate():
             except:
                 traceback.print_exc()
                 continue
-    importer_main()
+    # importer_main()
 
 
 if __name__ == "__main__":
