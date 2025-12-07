@@ -283,11 +283,20 @@ def process_daily_statistics(market_dict, today_str, last_today_str, last_month_
         result[SpiderAgriculturalStatistics.Field.originBulkAveragePriceList] = calculate_origin_avg_price(origin_price,origin_market)
 
 
-        SpiderAgriculturalStatistics.s_col.update_one(
-            {SpiderAgriculturalStatistics.Field._id: result[SpiderAgriculturalStatistics.Field._id]},
-            {"$set": result},
-            upsert=True
-        )
+        if result.get(SpiderAgriculturalStatistics.Field.doDSort) == -2:
+        # 保存统计结果
+            SpiderAgriculturalStatistics.s_col.update_one(
+                {SpiderAgriculturalStatistics.Field._id: result[SpiderAgriculturalStatistics.Field._id]},
+                {"$set": result,"$unset":{"doD":""}},
+                upsert=True
+            )
+
+        else:
+            SpiderAgriculturalStatistics.s_col.update_one(
+                {SpiderAgriculturalStatistics.Field._id: result[SpiderAgriculturalStatistics.Field._id]},
+                {"$set": result},
+                upsert=True
+            )
 
 
         # 更新产品主表
@@ -305,11 +314,18 @@ def process_daily_statistics(market_dict, today_str, last_today_str, last_month_
         elif not dod_val:
             product_result[SpiderAgriculturalProduct.Field.doDSort] = -2
 
-        SpiderAgriculturalProduct.s_col.update_one(
-            {SpiderAgriculturalProduct.Field._id: product_result[SpiderAgriculturalProduct.Field._id]},
-            {"$set": product_result},
-            upsert=False
-        )
+        if product_result[SpiderAgriculturalProduct.Field.doDSort] == -2:
+            SpiderAgriculturalProduct.s_col.update_one(
+                {SpiderAgriculturalProduct.Field._id: product_result[SpiderAgriculturalProduct.Field._id]},
+                {"$set": product_result,"$unset":{"doD":""}},
+                upsert=False
+            )
+        else:
+            SpiderAgriculturalProduct.s_col.update_one(
+                {SpiderAgriculturalProduct.Field._id: product_result[SpiderAgriculturalProduct.Field._id]},
+                {"$set": product_result},
+                upsert=False
+            )
 
 
 def process_market_history_statistics(market_dict, today_str):
@@ -522,7 +538,7 @@ def migrate():
     # 将字符串转为datetime对象（方便计算）
     publish_date_time = datetime.datetime.strptime(today.strftime("%Y-%m-%d"), "%Y-%m-%d")
 
-    for day_offset in range(0, -1,-1):
+    for day_offset in range(1, -1,-1):
         for _ in range(5):
             try:
                 # 计算目标日期
