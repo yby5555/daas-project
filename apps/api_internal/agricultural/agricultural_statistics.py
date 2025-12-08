@@ -25,7 +25,8 @@ from apps.logic.agricultural.agricultural_statistics import (
     logic_agricultural_last_month_price,
     logic_agricultural_detail_market_list,
     logic_agricultural_detail_market_history,
-    logic_agricultural_product_path
+    logic_agricultural_product_path,
+    logic_agricultural_product_detail
 )
 
 
@@ -41,7 +42,7 @@ def agricultural_index_search():
 
         GET `/internal_api/daas/agricultural/agricultural_statistics/index_search`
     """
-    publish_time = request.args.get('publishTime',default='', type=str)
+    publish_time = request.args.get('publishTime', default='', type=str)
     code, error, result = logic_agricultural_index_search(publish_time)
 
     if code != 1:
@@ -58,8 +59,8 @@ def agricultural_report_index():
 
         GET `/internal_api/daas/agricultural/agricultural_statistics/report_index`
     """
-    report_type = request.args.get('report_type',default='', type=str)
-    size = request.args.get('size',default=0, type=int)
+    report_type = request.args.get('report_type', default='', type=str)
+    size = request.args.get('size', default=0, type=int)
     code, error, result = logic_agricultural_report_index(report_type, size)
 
     if code != 1:
@@ -79,7 +80,7 @@ def agricultural_product_search():
     page_index = request.args.get('pageIndex', default=0, type=int)
     page_size = request.args.get('pageSize', default=0, type=int)
     product_name = request.args.get('productName', default='', type=str)
-    code, error, result = logic_agricultural_product_search(page_index, page_size, product_name=product_name)
+    code, error, result = logic_agricultural_product_search(page_index, page_size, product_name)
     if code != 1:
         return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
     return jsonify(stat=1, data=result), HTTPStatus.OK
@@ -111,7 +112,7 @@ def agricultural_last_month_price():
             GET `/internal_api/daas/agricultural/agricultural_statistics/last_month_price`
     """
     product_name = request.args.get('productName', default='', type=str)
-    publish_time = request.args.get('publishTime',default='', type=str)
+    publish_time = request.args.get('publishTime', default='', type=str)
     code, error, result = logic_agricultural_last_month_price(product_name, publish_time)
     if code != 1:
         return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
@@ -133,7 +134,8 @@ def agricultural_detail_market_list():
     end_date = request.args.get('endDate', default='', type=str)
     page_index = request.args.get('pageIndex', default=1, type=int)
     page_size = request.args.get('pageSize', default=5, type=int)
-    code, error, result = logic_agricultural_detail_market_list(product_name, origin, start_date, end_date, page_index, page_size)
+    code, error, result = logic_agricultural_detail_market_list(product_name, origin, start_date, end_date, page_index,
+                                                                page_size)
     if code != 1:
         return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
     return jsonify(stat=1, data=result), HTTPStatus.OK
@@ -162,11 +164,30 @@ def agricultural_detail_markets_history():
 @limiter.limit("50 per second")
 def agricultural_product_path():
     """
-    农业产品路径查询
+    农业产品列表页查询
 
         GET `/internal_api/daas/agricultural/agricultural_statistics/product_path`
     """
-    code, error, result = logic_agricultural_product_path()
+    page_index = request.args.get('pageIndex', default=0, type=int)
+    page_size = request.args.get('pageSize', default=0, type=int)
+    code, error, result = logic_agricultural_product_path(page_index, page_size)
+
+    if code != 1:
+        return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
+    return jsonify(stat=1, data=result), HTTPStatus.OK
+
+
+@api.route('/product_detail', methods=["GET"])
+@sign_auth
+@limiter.limit("50 per second")
+def agricultural_product_detail():
+    """
+    农业产品详情页
+
+        GET `/internal_api/daas/agricultural/agricultural_statistics/product_detail`
+    """
+    product_id = request.args.get('productId', default='', type=str)
+    code, error, result = logic_agricultural_product_detail(product_id)
 
     if code != 1:
         return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
