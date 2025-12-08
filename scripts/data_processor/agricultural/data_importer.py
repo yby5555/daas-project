@@ -91,7 +91,7 @@ def importer_main():
     for spider_col, production_col in col_dict.items():
         # 全量导入类型
         query = {}
-        yesterday = date.today() - timedelta(days=6)
+        yesterday = date.today() - timedelta(days=1)
 
         if spider_col == SpiderAgriculturalIndex:
             query = {
@@ -121,7 +121,9 @@ def importer_main():
         with tqdm(
                 spider_col.s_col.find(query),
                 total=spider_col.s_col.count_documents(query),
-                ncols=4000
+                ncols=4000,
+                mininterval=5,  # 把最小刷新间隔降到 10 ms
+
         ) as cursor:
             docs = list()
             for doc in cursor:

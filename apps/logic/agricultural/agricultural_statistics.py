@@ -15,6 +15,7 @@ from dateutil.relativedelta import relativedelta
 
 from apps.api_internal import Error
 from apps.utils.common import query_mongo_paginate
+from apps.utils.id_helper import name_id_to_la_id, la_id_to_name_id
 
 
 from apps.model.agricultural.agricultural_production import (
@@ -184,6 +185,8 @@ def logic_agricultural_report_index(report_type, size):
         AgriculturalAnalysisReport, query, fields, sort=sort,size=size
     )
     if agricultural_analysis_report_list:
+        for item in agricultural_analysis_report_list:
+            item[AgriculturalAnalysisReport.Field._id] = name_id_to_la_id(item[AgriculturalAnalysisReport.Field._id])
         result = {
             'dataList': agricultural_analysis_report_list,
             'dataCount': len(agricultural_analysis_report_list),
@@ -296,6 +299,8 @@ def logic_agricultural_product_search(page_index, page_size, product_name):
 
 
     if new_agricultural_product_list:
+        for item in new_agricultural_product_list:
+            item[AgriculturalStatistics.Field._id] = name_id_to_la_id(item[AgriculturalStatistics.Field._id])
         result = {
             'dataList': new_agricultural_product_list,
             'dataCount': len(new_agricultural_product_list),
@@ -322,7 +327,7 @@ def logic_agricultural_report_detail(report_id):
     """
     # 验证参数
     try:
-        assert report_id
+        report_id = la_id_to_name_id(report_id)
     except AssertionError:
         return 0, Error.PARAMS_ERROR, None
 
@@ -407,6 +412,8 @@ def logic_agricultural_last_month_price(product_name, publish_time):
     )
 
     if agricultural_statistics_list:
+        for item in agricultural_statistics_list:
+            item.pop("_id")
         result = {
             'dataList': agricultural_statistics_list,
             'dataCount': len(agricultural_statistics_list),
@@ -502,6 +509,7 @@ def logic_agricultural_detail_market_list(product_name, origin, start_date, end_
     if agricultural_product_quotation_list:
         for new_item in agricultural_product_quotation_list:
             new_item[AgriculturalProductQuotation.Field.newMarketName] = market_dict.get(new_item[AgriculturalProductQuotation.Field.marketName])
+            new_item[AgriculturalProductQuotation.Field._id] = name_id_to_la_id(new_item[AgriculturalProductQuotation.Field._id])
         result = {
             'dataList': agricultural_product_quotation_list,
             'dataCount': len(agricultural_product_quotation_list),
@@ -649,6 +657,7 @@ def logic_agricultural_product_path(page_index,page_size):
                 doc[AgriculturalProduct.Field.productImage] = product_cur[AgriculturalProduct.Field.productImage]
                 doc[AgriculturalProduct.Field.productName] = product_cur[AgriculturalProduct.Field.productName]
             doc.pop(AgriculturalStatistics.Field.productName)
+            doc[AgriculturalStatistics.Field._id] = name_id_to_la_id(doc[AgriculturalStatistics.Field._id])
             result.append(doc)
         break
 
@@ -679,7 +688,7 @@ def logic_agricultural_product_detail(product_id):
     """
 
     try:
-        assert product_id
+        product_id = la_id_to_name_id(product_id)
     except AssertionError:
         return 0, Error.PARAMS_ERROR, None
 
