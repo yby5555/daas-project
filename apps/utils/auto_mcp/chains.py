@@ -67,6 +67,12 @@ class ChainLLMBase(LLMChain):
         json_mode = kwargs.pop("json_mode", True)
         if json_mode:
             kwargs.update({"response_format": {"type": "json_object"}})
+        extra_body = {
+            "thinking": {
+                "type": "disabled",  # 不使用深度思考能力
+            }
+        }
+        kwargs.update({"extra_body": extra_body})
 
         super().__init__(llm, self.prompt_tmpl, memory=memory, **kwargs)
 
