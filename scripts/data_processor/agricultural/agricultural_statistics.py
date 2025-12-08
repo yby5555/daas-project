@@ -538,7 +538,7 @@ def migrate():
     # 将字符串转为datetime对象（方便计算）
     publish_date_time = datetime.datetime.strptime(today.strftime("%Y-%m-%d"), "%Y-%m-%d")
 
-    for day_offset in range(1, 0,-1):
+    for day_offset in range(14, 0,-1):
         for _ in range(5):
             try:
                 # 计算目标日期
@@ -559,12 +559,12 @@ def migrate():
                 market_dict = get_market_dict()
                 print('开始统计每天数据')
                 # 2. 处理每日统计
-                process_daily_statistics(market_dict, today_str, last_today_str, last_month_str)
+                # process_daily_statistics(market_dict, today_str, last_today_str, last_month_str)
                 # d += timedelta(days=1)
                 print('开始统计历史数据')
 
                 # 3. 处理市场历史统计聚合 (增量)
-                # process_market_history_statistics(market_dict, today_str)
+                process_market_history_statistics(market_dict, today_str)
 
                 # 4. 调用数据导入
                 break
