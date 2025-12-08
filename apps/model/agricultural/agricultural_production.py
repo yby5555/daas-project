@@ -169,6 +169,8 @@ class AgriculturalStatistics(StaticBase):
         lowPriceOrigin = 'lowPriceOrigin' #最低价产地
         priceChange = 'priceChange' #价格变化
         updateTime = 'update_time'
+        doDSort = 'doDSort' #环比排序字段
+
 
 
     @classmethod
@@ -176,6 +178,7 @@ class AgriculturalStatistics(StaticBase):
         INDEXES = [
             IndexModel([(cls.Field.productName, 1)], sparse=False, background=True),
             IndexModel([(cls.Field.today, -1)], sparse=False, background=True),
+            IndexModel([(cls.Field.doDSort, -1)], sparse=False, background=True),
             IndexModel([
                 (cls.Field.productName, 1),
                 (cls.Field.today, -1)
