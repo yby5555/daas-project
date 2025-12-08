@@ -274,7 +274,7 @@ def logic_agricultural_product_search(page_index, page_size, product_name):
         )
         _tmp.update(_item)
         if _item_search:
-            if _item_search.get(AgriculturalStatistics.Field.doD,None):
+            if AgriculturalStatistics.Field.doD in _item_search:
                 _tmp[AgriculturalStatistics.Field.doD] = _item_search.get(AgriculturalStatistics.Field.doD,None)
             _tmp[AgriculturalStatistics.Field.bulkAveragePrice] = _item_search.get(AgriculturalStatistics.Field.bulkAveragePrice,None)
             _tmp[AgriculturalStatistics.Field.highPrice] = _item_search.get(AgriculturalStatistics.Field.highPrice,None)
