@@ -150,7 +150,12 @@ class DiseaseImporter(BaseImporter):
                 if i['name'] in department_mapping:
                     department['facultyName'] = department_mapping[i['name']]
                     department['secfacultyName'] = i['name']
+                else:
+                    department['facultyName'] = i['name']
+                
+                if department:
                     department_list.append(department)
+
             if department_list:
                 new_doc[MedicalInfo.Field.medicalDepartmentList] = department_list
 
@@ -228,7 +233,12 @@ class CheckImporter(BaseImporter):
                 if name in department_mapping:
                     department['facultyName'] = department_mapping[name]
                     department['secfacultyName'] = name
+                else:
+                    department['facultyName'] = name
+
+                if department:
                     department_list.append(department)
+
             if department_list:
                 new_doc[MedicalInfo.Field.medicalDepartmentList] = department_list
 
@@ -379,7 +389,12 @@ class TreatmentImporter(BaseImporter):
                 if name in department_mapping:
                     department['facultyName'] = department_mapping[name]
                     department['secfacultyName'] = name
+                else: 
+                    department['facultyName'] = name
+                
+                if department:
                     department_list.append(department)
+
             if department_list:
                 new_doc[MedicalInfo.Field.medicalDepartmentList] = department_list
 
