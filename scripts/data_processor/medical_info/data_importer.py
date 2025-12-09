@@ -283,7 +283,12 @@ class CheckImporter(BaseImporter):
             new_doc[Check.Field.checkAlias] = '、'.join(supply_data['checkAlias'])
         # 相关治疗
         if supply_data.get('checkTreatmentRelatedList'):
-            new_doc[Check.Field.checkTreatmentRelatedList] = supply_data['checkTreatmentRelatedList']
+            # 过滤没名称的相关治疗
+            treatment_list = [
+                i for i in supply_data['checkTreatmentRelatedList'] if i.get('name')
+            ]
+            if treatment_list:
+                new_doc[Check.Field.checkTreatmentRelatedList] = treatment_list
 
         return new_doc
 
@@ -450,7 +455,12 @@ class TreatmentImporter(BaseImporter):
 
         # 相关检查
         if supply_data.get('treatmentCheckRelatedList'):
-            new_doc[Treatment.Field.treatmentCheckRelatedList] = supply_data['treatmentCheckRelatedList']
+            # 过滤没名称的相关检查
+            check_list = [
+                i for i in supply_data['treatmentCheckRelatedList'] if i.get('name')
+            ]
+            if check_list:
+                new_doc[Treatment.Field.treatmentCheckRelatedList] = check_list
 
         return new_doc
 
