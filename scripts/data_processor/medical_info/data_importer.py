@@ -22,6 +22,7 @@ from apps.model.medical.disease import Disease, InnerDisease
 from apps.model.medical.medical_info import MedicalInfo
 from apps.model.medical.treatment import Treatment, InnerTreatment
 from apps.model.medical.vaccine import Vaccine, InnerVaccine
+from scripts.data_processor.medical_info.supply_data.department_config import DEPARTMENT_CONFIG
 
 supply_data_dir = Path(__file__).parent.joinpath('supply_data')
 
@@ -48,6 +49,12 @@ with open(supply_data_dir.joinpath('treatment.json'), 'r', encoding='utf-8') as 
     for line in f:
         doc = json.loads(line)
         treatment_supply_data[doc['_id']] = doc
+        
+
+department_mapping = {}
+for faculty in DEPARTMENT_CONFIG:
+    for subfaculty in faculty.get("secondFacultyList", []):
+        department_mapping[subfaculty["secfacultyName"]] = faculty["facultyName"]
 
 
 class BaseImporter:
@@ -137,9 +144,15 @@ class DiseaseImporter(BaseImporter):
 
         # 就诊科室
         if doc.get(InnerDisease.Field.diseaseDepartment):
-            new_doc[MedicalInfo.Field.medicalDepartmentList] = [i['name'] for i in doc[InnerDisease.Field.diseaseDepartment]]
-        # elif supply_data.get('diseaseDeptList'):
-        #     new_doc[MedicalInfo.Field.medicalDepartmentList] = supply_data['diseaseDeptList']
+            department_list = []
+            for i in doc[InnerDisease.Field.diseaseDepartment]:
+                department = {}
+                if i['name'] in department_mapping:
+                    department['facultyName'] = department_mapping[i['name']]
+                    department['secfacultyName'] = i['name']
+                    department_list.append(department)
+            if department_list:
+                new_doc[MedicalInfo.Field.medicalDepartmentList] = department_list
 
         # 并发症
         if supply_data.get('diseaseComplicationList'):
@@ -209,7 +222,15 @@ class CheckImporter(BaseImporter):
 
         # 就诊科室
         if doc.get(InnerCheck.Field.checkDepartmentList):
-            new_doc[MedicalInfo.Field.medicalDepartmentList] = doc[InnerCheck.Field.checkDepartmentList]
+            department_list = []
+            for name in doc[InnerCheck.Field.checkDepartmentList]:
+                department = {}
+                if name in department_mapping:
+                    department['facultyName'] = department_mapping[name]
+                    department['secfacultyName'] = name
+                    department_list.append(department)
+            if department_list:
+                new_doc[MedicalInfo.Field.medicalDepartmentList] = department_list
 
         # 相关疾病
         if doc.get(InnerCheck.Field.checkDiseaseRelatedList):
@@ -352,7 +373,15 @@ class TreatmentImporter(BaseImporter):
 
         # 就诊科室
         if doc.get(InnerTreatment.Field.treatmentDepartmentList):
-            new_doc[MedicalInfo.Field.medicalDepartmentList] = doc[InnerTreatment.Field.treatmentDepartmentList]
+            department_list = []
+            for name in doc[InnerTreatment.Field.treatmentDepartmentList]:
+                department = {}
+                if name in department_mapping:
+                    department['facultyName'] = department_mapping[name]
+                    department['secfacultyName'] = name
+                    department_list.append(department)
+            if department_list:
+                new_doc[MedicalInfo.Field.medicalDepartmentList] = department_list
 
         # 相关疾病
         if doc.get(InnerTreatment.Field.treatmentDiseaseRelatedList):

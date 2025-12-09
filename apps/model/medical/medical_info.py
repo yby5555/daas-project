@@ -76,7 +76,13 @@ class MedicalInfo(StaticBase):
             cls.Field.medicalAlias: ESIndexConstant.IK_MAX_WORD_INDEX,
             cls.Field.medicalIntroduction: ESIndexConstant.IK_MAX_WORD_INDEX,
             cls.Field.medicalType: ESIndexConstant.KEYWORD_INDEX,
-            cls.Field.medicalDepartmentList: ESIndexConstant.KEYWORD_INDEX,
+            cls.Field.medicalDepartmentList: {
+                "type": "nested",
+                "properties": {
+                    "facultyName": ESIndexConstant.KEYWORD_INDEX,
+                    "secfacultyName": ESIndexConstant.KEYWORD_INDEX,
+                }
+            },
             cls.Field.medicalComplications: ESIndexConstant.NO_INDEX,
             cls.Field.diseaseProneGroup: ESIndexConstant.NO_INDEX,
             cls.Field.relatedDisease: ESIndexConstant.NO_INDEX,

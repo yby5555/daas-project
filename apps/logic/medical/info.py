@@ -10,6 +10,7 @@
     :date created: 2025-11-11
     :python version: 3.8
 """
+import logging
 
 from apps.api_internal import Error
 from apps.model.medical.check import Check
@@ -18,6 +19,8 @@ from apps.model.medical.medical_info import MedicalInfo
 from apps.model.medical.treatment import Treatment
 from apps.model.medical.vaccine import Vaccine
 from apps.utils.id_helper import name_id_to_la_id, la_id_to_name_id
+
+logger = logging.getLogger('default')
 
 
 def logic_medical_info_search(form_data):
@@ -61,12 +64,30 @@ def logic_medical_info_search(form_data):
         })
 
     # 就诊科室
-    if form_data.get(MedicalInfo.Field.medicalDepartmentList):
-        must_list.append({
-            "term": {
-                MedicalInfo.Field.medicalDepartmentList: form_data[MedicalInfo.Field.medicalDepartmentList]
-            }
-        })
+    department = form_data.get(MedicalInfo.Field.medicalDepartmentList)
+    if department:
+        department_list = department.split(',')
+
+        nested_must_list = []
+        for key, value in zip(
+            ['facultyName', 'secfacultyName'], 
+            department_list
+        ):
+            nested_must_list.append({
+                'term': {F'medicalDepartmentList.{key}': value}
+            })
+
+        if nested_must_list:
+            must_list.append({
+                'nested': {
+                    'path': MedicalInfo.Field.medicalDepartmentList,
+                    'query': {
+                        'bool': {
+                            'must': nested_must_list
+                        }
+                    }
+                }
+            })
 
     # 构造查询条件
     query = {
