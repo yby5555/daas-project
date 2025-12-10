@@ -80,9 +80,10 @@ def get_store_basic_info():
     """
     platform = request.args.get('platform', default="")
     shop_id = request.args.get('shopId', default="")
+    shop_name = request.args.get('shopName', default="")
     stats_month = request.args.get('statsMonth', default="")
 
-    code, error, result, req_info = logic_get_store_basic_info(platform, shop_id, stats_month)
+    code, error, result, req_info = logic_get_store_basic_info(platform, shop_id, shop_name, stats_month)
 
     if code != 1:
         return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
