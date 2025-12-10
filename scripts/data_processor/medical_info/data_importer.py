@@ -330,6 +330,23 @@ class VaccineImporter(BaseImporter):
         # 简介
         if doc.get(InnerVaccine.Field.vaccineIntroduction):
             new_doc[MedicalInfo.Field.medicalIntroduction] = doc[InnerVaccine.Field.vaccineIntroduction]
+        
+        # 就诊科室
+        if supply_data.get('vaccineDepartmentList'):
+            department_list = []
+            for name in supply_data['vaccineDepartmentList']:
+                department = {}
+                if name in department_mapping:
+                    department['facultyName'] = department_mapping[name]
+                    department['secfacultyName'] = name
+                else: 
+                    department['facultyName'] = name
+                
+                if department:
+                    department_list.append(department)
+
+            if department_list:
+                new_doc[MedicalInfo.Field.medicalDepartmentList] = department_list
 
         return new_doc
 
