@@ -14,6 +14,7 @@
 import json
 from pathlib import Path
 
+import click
 from pymongo import UpdateOne
 from tqdm import tqdm
 
@@ -481,14 +482,21 @@ class TreatmentImporter(BaseImporter):
 
         return new_doc
 
-
-def main():
-    importer_list = [
-        DiseaseImporter(),
-        CheckImporter(),
-        VaccineImporter(),
-        TreatmentImporter(),
-    ]
+@click.command()
+@click.option('--table', type=click.Choice(['disease', 'check', 'vaccine', 'treatment', 'all']), default='all', help='选择要导入的表')
+def main(table):
+    importer_mapping = {
+        'disease': DiseaseImporter(),
+        'check': CheckImporter(),
+        'vaccine': VaccineImporter(),
+        'treatment': TreatmentImporter(),
+    }
+    importer_list = []
+    if table == 'all':
+        importer_list = list(importer_mapping.values())
+    else:
+        importer_list = [importer_mapping[table]]
+    
     for importer in tqdm(importer_list, total=len(importer_list), ncols=80, position=0):
         importer.run()
 
