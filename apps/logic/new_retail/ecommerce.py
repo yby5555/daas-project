@@ -393,7 +393,7 @@ def logic_get_enterprise_cumulative_sales(keyword, keyword_type, stats_month):
         return 0, Error.GET_DATA_FAIL, None, None
 
 
-def logic_get_store_basic_info(platform, shop_id, stats_month):
+def logic_get_store_basic_info(platform, shop_id, shop_name, stats_month):
     """店铺基础信息
 
     Args:
@@ -402,7 +402,12 @@ def logic_get_store_basic_info(platform, shop_id, stats_month):
         stats_month (str): 统计月份
     """
     # 参数校验
-    if not platform or not shop_id or not stats_month:
+    # 平台和月份必传（月份实际不用必传）
+    if not platform or not stats_month:
+        return 0, Error.PARAMS_ERROR, None, None
+    
+    # 店铺ID和店铺名称二选一必传
+    if not shop_id and not shop_name:
         return 0, Error.PARAMS_ERROR, None, None
 
     try:
@@ -416,7 +421,7 @@ def logic_get_store_basic_info(platform, shop_id, stats_month):
         return 0, Error.PARAMS_ERROR, None, None
     
     # 查询电商库
-    store_basic_info = langchao_api.get_store_basic_info(platform_id, shop_id, stats_month)
+    store_basic_info = langchao_api.get_store_basic_info(platform_id, shop_id, shop_name, stats_month)
     logger.info(store_basic_info)
     if store_basic_info.get('data') is None:
         return 0, Error.GET_DATA_FAIL, None, None

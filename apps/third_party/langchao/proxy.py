@@ -168,7 +168,7 @@ class LangChaoProxy:
 
         return enterprise_cumulative_sales
         
-    def get_store_basic_info(self, platform_id: str, shop_id: str, data_month: str) -> dict:
+    def get_store_basic_info(self, platform_id: str, shop_id: str, shop_name: str, data_month: str) -> dict:
         """店铺基本信息"""
         # 构造查询条件
         query = {}
@@ -176,6 +176,8 @@ class LangChaoProxy:
             query.update({StoreBasicInfo.Field.platformId: platform_id})
         if shop_id:
             query.update({StoreBasicInfo.Field.shopId: shop_id})
+        if shop_name:
+            query.update({StoreBasicInfo.Field.shopName: shop_name})
         if data_month:
             query.update({StoreBasicInfo.Field.dataMonth: data_month})
 
@@ -189,7 +191,7 @@ class LangChaoProxy:
             }
         else:
             # 从API获取数据
-            store_basic_info = self.langchao_client.get_store_basic_info(platform_id, shop_id, data_month)
+            store_basic_info = self.langchao_client.get_store_basic_info(platform_id, shop_id, shop_name, data_month)
             # 保存到数据库
             if store_basic_info.get('data'):
                 StoreBasicInfo.p_col.update_one(

@@ -310,7 +310,7 @@ class LangChaoClient:
 
         return response_data
 
-    def get_store_basic_info(self, platform_id: str, shop_id: str, data_month: str) -> dict:
+    def get_store_basic_info(self, platform_id: str, shop_id: str, shop_name: str, data_month: str) -> dict:
         """店铺基本信息
 
         查询最新月份的店铺基本信息
@@ -318,6 +318,7 @@ class LangChaoClient:
         Args:
             platform_id (str): 平台id
             shop_id (str): 店铺id
+            shop_name (str): 店铺名称
             data_month (str): 月份日期
 
         Returns:
@@ -359,6 +360,7 @@ class LangChaoClient:
         request_params = {
             "platformId": platform_id,
             "shopId": shop_id,
+            "shopName": shop_name,
             "dataMonth": data_month
         }
 
@@ -591,14 +593,25 @@ def main():
     print("发送请求时间")
     print(datetime.now())
 
-    request_params = {
-        "companyName": "阿迪达斯体育（中国）有限公司",
-        "creditCode": "91320594660088829J",
-        "dataMonth": "2025-04"
-    }
-    print("请求参数：")
-    print(json.dumps(request_params, separators=(",", ":"), ensure_ascii=False))
+    # request_params = {
+    #     "companyName": "阿迪达斯体育（中国）有限公司",
+    #     "creditCode": "91320594660088829J",
+    #     "dataMonth": "2025-04"
+    # }
+    # print("请求参数：")
+    # print(json.dumps(request_params, separators=(",", ":"), ensure_ascii=False))
 
+    # response_data = langchao_api.get_enterprise_store_details(
+    #     company_name='广州佳食鲜贸易有限公司', 
+    #     credit_code='91440113MADRXWPF4C',
+    #     data_month='2025-11'
+    # )
+    response_data = langchao_api.get_store_basic_info(
+        platform_id="27",
+        shop_id="",
+        shop_name="广州佳食鲜贸易有限公司个人护理专营店",
+        data_month=''
+    )
     # response_data = langchao_api.get_enterprise_cumulative_sales(
     #     company_name=request_params['companyName'], 
     #     credit_code=request_params['creditCode'], 
@@ -608,9 +621,9 @@ def main():
     #     company_name="", credit_code="91320594660088829J", data_month="2025-05"
     # )
     
-    response_data = langchao_api.get_store_sales_brand(
-        platform_id='1', shop_id='2211842372764', data_month='2025-05-01'
-    )
+    # response_data = langchao_api.get_store_sales_brand(
+    #     platform_id='1', shop_id='2211842372764', data_month='2025-05-01'
+    # )
     # response_data = langchao_api.get_ecommerce_enterprise_score(
     #     company_name="阿迪达斯体育（中国）有限公司", credit_code="91320594660088829J"
     # )
