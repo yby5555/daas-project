@@ -259,6 +259,7 @@ class RetrieveChain(ChainBase):
             chain_result.response = []
             chain_result.bm25_recall = []
             chain_result.embedding_recall = []
+            chain_result.recall_names = []
             return chain_result
 
         # # 基于query重排raw_text
