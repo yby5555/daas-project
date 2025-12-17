@@ -3,7 +3,7 @@
     agricultural_statistics.py
     ~~~~~~~~~~~~~~~~~~~~~
 
-    负责计算农产品每日统计数据（价格、产地、涨跌幅）以及市场历史统计聚合。
+    负责计算农产品每日统计数据（价格、产地、涨跌幅）。
 
     # 执行命令
     python -m scripts.data_processor.agricultural.agricultural_statistics
@@ -14,7 +14,6 @@
     :python version: 3.8
 """
 import datetime
-import random
 import traceback
 from datetime import date, timedelta
 from dateutil.relativedelta import relativedelta
@@ -122,16 +121,6 @@ def process_daily_statistics(market_dict, today_str, last_today_str, last_month_
 
         if count == 0:
             # 处理无数据情况
-            # fail_result = {
-            #     SpiderAgriculturalProduct.Field._id: str_md5_base64(product_name, 16),
-            #     # SpiderAgriculturalProduct.Field.doD: -100,
-            #     # SpiderAgriculturalProduct.Field.doDSort: 0
-            # }
-            # SpiderAgriculturalProduct.s_col.update_one(
-            #     {SpiderAgriculturalProduct.Field._id: fail_result[SpiderAgriculturalProduct.Field._id]},
-            #     {"$set": fail_result},
-            #     upsert=False
-            # )
             continue
 
         # 获取当天该产品所有报价
@@ -241,7 +230,7 @@ def process_daily_statistics(market_dict, today_str, last_today_str, last_month_
                 result[SpiderAgriculturalStatistics.Field.doDSort] = -1
             else:
                 result[SpiderAgriculturalStatistics.Field.doDSort] = abs(result[SpiderAgriculturalStatistics.Field.doD])
-        elif current_price == 0:
+        elif current_price == 0 and last_price != 0:
             result[SpiderAgriculturalStatistics.Field.doD] = 0
             result[SpiderAgriculturalStatistics.Field.priceChange] = 0
             result[SpiderAgriculturalStatistics.Field.doDSort] = 0
@@ -283,21 +272,12 @@ def process_daily_statistics(market_dict, today_str, last_today_str, last_month_
         result[SpiderAgriculturalStatistics.Field.originBulkAveragePriceList] = calculate_origin_avg_price(origin_price,origin_market)
 
 
-        if result.get(SpiderAgriculturalStatistics.Field.doDSort) == -2:
         # 保存统计结果
-            SpiderAgriculturalStatistics.s_col.update_one(
-                {SpiderAgriculturalStatistics.Field._id: result[SpiderAgriculturalStatistics.Field._id]},
-                {"$set": result,"$unset":{"doD":""}},
-                upsert=True
-            )
-
-        else:
-            SpiderAgriculturalStatistics.s_col.update_one(
-                {SpiderAgriculturalStatistics.Field._id: result[SpiderAgriculturalStatistics.Field._id]},
-                {"$set": result},
-                upsert=True
-            )
-
+        SpiderAgriculturalStatistics.s_col.update_one(
+            {SpiderAgriculturalStatistics.Field._id: result[SpiderAgriculturalStatistics.Field._id]},
+            {"$set": result},
+            upsert=True
+        )
 
         # 更新产品主表
         product_result = {
@@ -314,18 +294,12 @@ def process_daily_statistics(market_dict, today_str, last_today_str, last_month_
         elif not dod_val:
             product_result[SpiderAgriculturalProduct.Field.doDSort] = -2
 
-        if product_result[SpiderAgriculturalProduct.Field.doDSort] == -2:
-            SpiderAgriculturalProduct.s_col.update_one(
-                {SpiderAgriculturalProduct.Field._id: product_result[SpiderAgriculturalProduct.Field._id]},
-                {"$set": product_result,"$unset":{"doD":""}},
-                upsert=False
-            )
-        else:
-            SpiderAgriculturalProduct.s_col.update_one(
-                {SpiderAgriculturalProduct.Field._id: product_result[SpiderAgriculturalProduct.Field._id]},
-                {"$set": product_result},
-                upsert=False
-            )
+
+        SpiderAgriculturalProduct.s_col.update_one(
+            {SpiderAgriculturalProduct.Field._id: product_result[SpiderAgriculturalProduct.Field._id]},
+            {"$set": product_result},
+            upsert=False
+        )
 
 
 def migrate():
@@ -353,7 +327,7 @@ def migrate():
                 last_month_str = last_month_date.strftime('%Y-%m-%d')
 
                 market_dict = get_market_dict()
-                print('开始统计每天数据')
+                print(f'开始统计{today_str}数据')
                 process_daily_statistics(market_dict, today_str, last_today_str, last_month_str)
                 break
             except:

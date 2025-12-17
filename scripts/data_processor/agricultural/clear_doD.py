@@ -1,43 +1,31 @@
 # -*- coding: utf-8 -*-
 """
-    data_importer.py
+    clear_doD.py
     ~~~~~~~
 
     # 执行命令
-    python -m scripts.data_processor.agricultural.data_importer
+    python -m scripts.data_processor.agricultural.clear_doD
 
     :author: YBY
     :copyright: (c) 2025, Tungee
     :date created: 2025-11-27
     :python version: 3.8
 """
-from datetime import date,timedelta
 
 from pymongo import UpdateOne
 from tqdm import tqdm
 
 from apps.model.agricultural.agricultural_production import (
-    AgriculturalIndex,
-    AgriculturalProduct,
     AgriculturalStatistics,
-    AgriculturalProductQuotation,
-    AgriculturalAnalysisReport,
-    AgriculturalMarket
 )
 from apps.model.agricultural.agricultural_spider import (
-    SpiderAgriculturalIndex,
-    SpiderAgriculturalProduct,
     SpiderAgriculturalStatistics,
-    SpiderAgriculturalProductQuotation,
-    SpiderAgriculturalAnalysisReport,
-    SpiderAgriculturalMarket
 )
-from scripts.data_processor.agricultural.until.price_utils import _fill_missing_prices, _to_float_or_none
 
 BATCH_SIZE = 100
 
 
-def process_doc(doc,spider_col):
+def process_doc(doc):
     """处理文档
     增加排序字段，补充额外字段
 
@@ -50,6 +38,18 @@ def process_doc(doc,spider_col):
     doc.pop('rawData', None)
     doc.pop('update_time', None)
     return doc
+
+
+def spider_import_mongo(docs, production_col):
+    ops = list()
+    for doc in docs:
+        ops.append(UpdateOne(
+            {"_id": doc.get("_id")},
+            {"$set": doc},
+            upsert=True
+        ))
+    production_col.p_col.bulk_write(ops)
+    return
 
 
 def import_mongo(docs, production_col):
@@ -70,9 +70,20 @@ def importer_main():
         SpiderAgriculturalStatistics: AgriculturalStatistics
     }
     for spider_col, production_col in col_dict.items():
-        # 全量导入类型
         query = {}
+        #先把全量爬虫库数据导入产品库
+        spider_docs = list()
+        for doc in spider_col.s_col.find(query):
+            spider_docs.append(
+                process_doc(doc)
+            )
+            if len(spider_docs) >= BATCH_SIZE:
+                spider_import_mongo(spider_docs, production_col)
+                spider_docs = list()
+        if spider_docs:
+            spider_import_mongo(spider_docs, production_col)
 
+        #清洗产品端数据
         with tqdm(
                 production_col.s_col.find(query),
                 total=production_col.s_col.count_documents(query),
@@ -83,9 +94,8 @@ def importer_main():
                 if doc.get('doDSort') != -2:
                     continue
                 docs.append(
-                    process_doc(doc,spider_col)
+                    process_doc(doc)
                 )
-
                 if len(docs) >= BATCH_SIZE:
                     import_mongo(docs, production_col)
                     docs = list()

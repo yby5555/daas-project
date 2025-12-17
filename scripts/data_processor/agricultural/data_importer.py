@@ -107,8 +107,6 @@ def importer_main():
                     "$lte": date.today().strftime("%Y-%m-%d")
             }
             }
-            # query = {}
-
         elif spider_col == SpiderAgriculturalProductQuotation:
             query = {
                 SpiderAgriculturalProductQuotation.Field.date:{
@@ -122,7 +120,7 @@ def importer_main():
                 spider_col.s_col.find(query),
                 total=spider_col.s_col.count_documents(query),
                 ncols=4000,
-                mininterval=5,  # 把最小刷新间隔降到 10 ms
+                mininterval=20,  # 把最小刷新间隔降到 10 ms
 
         ) as cursor:
             docs = list()
