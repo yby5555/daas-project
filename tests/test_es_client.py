@@ -13,6 +13,10 @@
 import os
 import sys
 import unittest
+from packaging import version
+
+from elasticsearch import Elasticsearch
+from elasticsearch.dsl import Search
 
 
 # 添加项目路径
@@ -252,6 +256,20 @@ class TestOldVersionESCompatibility(unittest.TestCase):
         result = list(self.es_connector.scan(query))
         self.assertGreater(len(result), 0)
 
+
+class TestESConnection(unittest.TestCase):
+    """ES连接测试"""
+    
+    def test_es_client_connection(self):
+        """测试ES客户端连接"""
+        # 验证ES客户端是否成功初始化
+        es_client = Elasticsearch(hosts=cluster_configs['enterprise_search']['es.hosts'])
+        self.assertIsNotNone(es_client)
+        
+        # 测试连接是否成功
+        self.assertTrue(es_client.ping(), "ES客户端连接失败")
+        self.assertTrue(version.parse(es_client.info()['version']['number']).major == 8)
+        
 
 if __name__ == '__main__':
     unittest.main()
