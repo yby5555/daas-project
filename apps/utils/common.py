@@ -28,6 +28,7 @@ from pypinyin import pinyin as ppinyin, Style
 
 from apps.constants.common import MAX_PAGE, MAX_PAGE_SIZE
 from apps.constants.error_code import Error
+from apps.extensions import logger
 from apps.extensions.flask import jsonify
 
 
@@ -263,40 +264,48 @@ def parse_form_to_dict(form):
     return result
 
 
-def validate_pagination_params(func, max_page=MAX_PAGE, max_page_size=MAX_PAGE_SIZE):
+def validate_pagination_params(_func=None, *, max_page=MAX_PAGE, max_page_size=MAX_PAGE_SIZE):
     """
-    验证翻页参数page_index, page_size
-    Args:
-        func: 路由函数
-        max_page: 最大页数限制
-        max_page_size: 最大每页数量限制
+    装饰器：验证翻页参数 pageIndex, pageSize
 
-    Returns:
-
+    支持两种用法：
+    - 无参数形式：@validate_pagination_params
+    - 带参数形式：@validate_pagination_params(max_page=100, max_page_size=200)
     """
-    @functools.wraps(func)
-    def wrapped(*args, **kwargs):
-        if request.method == "GET":
-            page_index = request.args.get('pageIndex', default=1, type=int)
-            page_size = request.args.get('pageSize', default=10, type=int)
-        elif request.method == "POST":
-            page_index = request.form.get('pageIndex', default=1, type=int)
-            page_size = request.form.get('pageSize', default=10, type=int)
-        else:
+    def decorator(func):
+        @functools.wraps(func)
+        def wrapped(*args, **kwargs):
+            if request.method == "GET":
+                page_index = request.args.get('pageIndex', default=1, type=int)
+                page_size = request.args.get('pageSize', default=10, type=int)
+            elif request.method == "POST":
+                page_index = request.form.get('pageIndex', default=1, type=int)
+                page_size = request.form.get('pageSize', default=10, type=int)
+            else:
+                return func(*args, **kwargs)
+
+            try:
+                assert 0 < page_index <= max_page
+            except (AssertionError, TypeError):
+                logger.error(f"{request.method} {request.url_rule} Invalid pageIndex: {page_index}")
+                return jsonify(stat=0, **Error.PARAMS_ERROR), HTTPStatus.BAD_REQUEST
+            try:
+                assert 0 < page_size <= max_page_size
+            except (AssertionError, TypeError):
+                logger.error(f"{request.method} {request.url_rule} Invalid pageSize: {page_size}")
+                return jsonify(stat=0, **Error.PARAMS_ERROR), HTTPStatus.BAD_REQUEST
+
             return func(*args, **kwargs)
 
-        try:
-            assert 0 < page_index <= max_page
-        except (AssertionError, TypeError):
-            return jsonify(stat=0, **Error.PARAMS_ERROR), HTTPStatus.BAD_REQUEST
-        try:
-            assert 0 < page_size <= max_page_size
-        except (AssertionError, TypeError):
-            return jsonify(stat=0, **Error.PARAMS_ERROR), HTTPStatus.BAD_REQUEST
+        return wrapped
 
-        return func(*args, **kwargs)
-
-    return wrapped
+    # 当装饰器直接作为 @validate_pagination_params 使用时，
+    # _func 会是被装饰的函数，直接返回装饰后的函数；
+    # 当作为带参数的装饰器工厂使用时，_func 为 None，返回 decorator
+    if _func is None:
+        return decorator
+    else:
+        return decorator(_func)
 
 
 def query_mongo_paginate(model, query, fields, sort=None, page=1, size=10, pop_id=True):
