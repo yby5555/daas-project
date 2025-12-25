@@ -13,7 +13,7 @@
     4. 检查索引创建能力
 """
 import sys
-from apps.model.enterprise.enterprise_search import Enterprise, Recruiting
+from apps.model.enterprise_search import Enterprise, Recruiting
 
 
 def test_field_constants():

@@ -83,6 +83,11 @@ class Enterprise(ESDocument):
         revokeReason = Text(analyzer='tg_short_text', search_analyzer='tg_short_text')  # 注销原因
         deactivateReason = Text(analyzer='tg_short_text', search_analyzer='tg_short_text')  # 吊销原因
 
+        firstIndustriesV2 = Keyword()
+        secondIndustriesV2 = Keyword()
+        thirdIndustriesV2 = Keyword()
+        fourthIndustriesV2 = Keyword()
+
         hasCalInvestment = Short()  # 有无对外投资
         branchOfficeNumber = Integer()  # 分支机构数量
         holderNumber = Integer()  # 股东数量
