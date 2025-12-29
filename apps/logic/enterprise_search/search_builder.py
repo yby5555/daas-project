@@ -17,6 +17,7 @@ from elasticsearch import Elasticsearch
 from elasticsearch.dsl import Search, Q, Query
 
 from apps.configs import cluster_configs
+from apps.logic.enterprise_search.enterprise_type_config import ENTERPRISE_TYPE_MAPPING, ENTERPRISE_TYPE_OTHER_MAPPING
 from apps.model.enterprise_search import Enterprise
 
 
@@ -144,7 +145,7 @@ class SearchQueryBuilder:
             else:
                 sub_query = self.op_dispatch(field, op_list)
                     
-                query_list.append(sub_query)
+            query_list.append(sub_query)
 
         return reduce(lambda x, y: x & y, query_list)    
     
@@ -437,16 +438,62 @@ class SearchQueryBuilder:
     def enterprise_type_search(self, op_list: List[dict]) -> Query:
         """企业类型搜索
 
-        
+        企业类型搜索
         
         Args:
-            op: 操作符，支持'in'（包含任一）和'nin'（不包含所有）
-            value_list: 企业名称或企业名称列表
+            op_list: 操作列表
 
         Returns:
             dict: 搜索结果
         """
+        query_list = []
+        for op_item in op_list:
+            if Operation.EQ in op_item:
+                q_list = []
+                value_list = op_item[Operation.EQ]
+                for keywords in value_list:
+                    if len(keywords) == 2:
+                        # xxx其他
+                        if keywords[1] == keywords[0] + "其他":
+                            q = Q('terms', enterpriseType=ENTERPRISE_TYPE_OTHER_MAPPING[keywords[0]])
+                        # 特定企业类型
+                        else:
+                            q = Q('term', enterpriseType=keywords[1])
+                    # 企业分类
+                    else:
+                        q = Q('terms', enterpriseType=ENTERPRISE_TYPE_MAPPING[keywords[0]])
+                    
+                    q_list.append(q)
+                
+                # 等于任一
+                sub_query = reduce(lambda x, y: x | y, q_list)
 
+            elif Operation.NEQ in op_item:
+                q_list = []
+                value_list = op_item[Operation.NEQ]
+                for keywords in value_list:
+                    if len(keywords) == 2:
+                        # xxx其他
+                        if keywords[1] == keywords[0] + "其他":
+                            q = ~Q('terms', enterpriseType=ENTERPRISE_TYPE_OTHER_MAPPING[keywords[0]])
+                        # 特定企业类型
+                        else:
+                            q = ~Q('term', enterpriseType=keywords[1])
+                    # 企业分类
+                    else:
+                        q = ~Q('terms', enterpriseType=ENTERPRISE_TYPE_MAPPING[keywords[0]])
+                    
+                    q_list.append(q)
+
+                # 不等于所有
+                sub_query = reduce(lambda x, y: x & y, q_list)
+
+            else:
+                raise ValueError("unknown op type")
+            
+            query_list.append(sub_query)
+
+        return reduce(lambda x, y: x & y, query_list)
 
     
 def main():
@@ -456,7 +503,8 @@ def main():
     # compound_clause = es.oper_status_v2_search('neq', [["营业"],["其他","迁出"]])
     filter_condition = """
 
-        {"must":[{"certTypeList":[{"in":[["经营许可"],["安全生产许可证","建筑施工企业安全生产许可证"]]}]},{"arYearList":[{"eq":["2024"]}]},{"operStatus_v2":[{"eq":[["营业"]]}]},{"regCapitalRmb":[{"gte":10,"lte":1000}]},{"hasCalInvestment":[{"not_exist":"0"}]},{"foundTime":[{"gte":"2018-12-01","lte":"2020-12-27"}]}]}
+        {"must":[{"enterpriseType":[{"eq":[["港、澳、台","港、澳、台其他"],["国有","股份有限公司分公司(国有控股)"],["民营"]]}]}]}
+
 
     """
     compound_clause = search_builder.build_query(json.loads(filter_condition))
