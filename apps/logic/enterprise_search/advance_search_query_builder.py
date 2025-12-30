@@ -53,6 +53,11 @@ class AdvanceSearchQueryBuilder:
     用于将业务层的多维度筛选条件，转换为优化后的 Elasticsearch bool 查询。
     """
 
+    search = Search(
+        using=Elasticsearch(cluster_configs['enterprise_search']['es.hosts']), 
+        index=cluster_configs['enterprise_search']["es.index"]
+    )
+
     # 多级查询字段
     multi_level_field_mapping = {
         Enterprise.Field.operStatus_v2: [
@@ -543,8 +548,8 @@ def main():
 
     print(json.dumps(search_clause.to_dict(), indent=2, ensure_ascii=False))
     
-    # response = search_clause.execute().to_dict()
-    # print(json.dumps(response, indent=2, ensure_ascii=False))
+    response = search_clause.execute().to_dict()
+    print(json.dumps(response, indent=2, ensure_ascii=False))
 
 
 if __name__ == '__main__':
