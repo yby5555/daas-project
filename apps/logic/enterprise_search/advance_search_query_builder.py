@@ -18,7 +18,7 @@ from elasticsearch.dsl import Search, Q, Query
 
 from apps.configs import cluster_configs
 from apps.logic.enterprise_search.enterprise_type_config import ENTERPRISE_TYPE_MAPPING, ENTERPRISE_TYPE_OTHER_MAPPING
-from apps.model.enterprise_search import Enterprise
+from apps.model.enterprise_search import Enterprise, Recruiting
 
 
 class Relation:
@@ -47,10 +47,10 @@ class Operation:
     LTE = 'lte'
 
 
-class SearchQueryBuilder:
-    """
-    通用多维度搜索查询构建器。
-    用于将业务层的筛选条件，智能地转换为优化后的 Elasticsearch bool 查询。
+class AdvanceSearchQueryBuilder:
+    """高筛语法查询构建器
+
+    用于将业务层的多维度筛选条件，转换为优化后的 Elasticsearch bool 查询。
     """
 
     # 多级查询字段
@@ -80,17 +80,8 @@ class SearchQueryBuilder:
         Enterprise.Field.annualTurnoverAlgV2: 10000,  # 万元->元
     }
 
-    def __init__(self):
-        self.es_client = Elasticsearch(hosts=cluster_configs['enterprise_search']['es.hosts'])
-        self.index = cluster_configs['enterprise_search']['es.index']
-            
-        # 注册Enterprise文档映射
-        self.enterprise_search = Search(
-            using=Elasticsearch(cluster_configs['enterprise_search']['es.hosts']), 
-            index=cluster_configs['enterprise_search']["es.index"]
-        )
-
-    def build_query(self, filter_condition: dict) -> Query:
+    @classmethod
+    def build_query(cls, filter_condition: dict) -> Query:
         """构建查询
 
         Args:
@@ -111,12 +102,12 @@ class SearchQueryBuilder:
         for sub_condition in sub_condition_list:
             # 嵌套bool查询
             if Relation.MUST in sub_condition or Relation.SHOULD in sub_condition:
-                sub_query = self.build_query(sub_condition)
+                sub_query = AdvanceSearchQueryBuilder.build_query(sub_condition)
                 sub_query_list.append(sub_query)
 
             # 普通查询
             else:
-                sub_query = self.parse_filter_condition(sub_condition)
+                sub_query = AdvanceSearchQueryBuilder.parse_filter_condition(sub_condition)
                 sub_query_list.append(sub_query)
         
         if Relation.MUST in filter_condition:
@@ -125,7 +116,8 @@ class SearchQueryBuilder:
             query = Q('bool', should=sub_query_list)
         return query
     
-    def parse_filter_condition(self, condition: dict) -> Query:
+    @classmethod
+    def parse_filter_condition(cls, condition: dict) -> Query:
         """解析筛选条件
 
         {"name":[{"in":["探迹","探域"]}]
@@ -139,17 +131,20 @@ class SearchQueryBuilder:
         query_list = []
         for field, op_list in condition.items():
             if field == Enterprise.Field.name:
-                sub_query = self.name_search(op_list)
+                sub_query = AdvanceSearchQueryBuilder.name_search(op_list)
             elif field == Enterprise.Field.enterpriseType:
-                sub_query = self.enterprise_type_search(op_list)
+                sub_query = AdvanceSearchQueryBuilder.enterprise_type_search(op_list)
+            elif field == Recruiting.Field.recruitingPublishedTime:
+                sub_query = AdvanceSearchQueryBuilder.recruiting_published_time_search(op_list)
             else:
-                sub_query = self.op_dispatch(field, op_list)
+                sub_query = AdvanceSearchQueryBuilder.op_dispatch(field, op_list)
                     
             query_list.append(sub_query)
 
         return reduce(lambda x, y: x & y, query_list)    
     
-    def op_dispatch(self, field: str, op_list: List[dict]):
+    @classmethod
+    def op_dispatch(cls, field: str, op_list: List[dict]):
         """查询操作分发
 
         Args:
@@ -163,35 +158,35 @@ class SearchQueryBuilder:
         for op_item in op_list:
             if Operation.IN in op_item:
                 value_list = op_item[Operation.IN]
-                sub_query = self.contain_any_search(field, value_list)
+                sub_query = AdvanceSearchQueryBuilder.contain_any_search(field, value_list)
             elif Operation.NIN in op_item:
                 value_list = op_item[Operation.NIN]
-                sub_query = self.not_contain_all_search(field, value_list)
+                sub_query = AdvanceSearchQueryBuilder.not_contain_all_search(field, value_list)
             elif Operation.EQ in op_item:
                 value_list = op_item[Operation.EQ]
-                if field in self.multi_level_field_mapping:
-                    level_list = self.multi_level_field_mapping[field]
-                    sub_query = self.multi_level_equal_any_search(level_list, value_list)
+                if field in AdvanceSearchQueryBuilder.multi_level_field_mapping:
+                    level_list = AdvanceSearchQueryBuilder.multi_level_field_mapping[field]
+                    sub_query = AdvanceSearchQueryBuilder.multi_level_equal_any_search(level_list, value_list)
                 else:
-                    sub_query = self.equal_any_search(field, value_list)
+                    sub_query = AdvanceSearchQueryBuilder.equal_any_search(field, value_list)
             elif Operation.NEQ in op_item:
                 value_list = op_item[Operation.NEQ]
-                if field in self.multi_level_field_mapping:
-                    level_list = self.multi_level_field_mapping[field]
-                    sub_query = self.multi_level_not_equal_all_search(level_list, value_list)
+                if field in AdvanceSearchQueryBuilder.multi_level_field_mapping:
+                    level_list = AdvanceSearchQueryBuilder.multi_level_field_mapping[field]
+                    sub_query = AdvanceSearchQueryBuilder.multi_level_not_equal_all_search(level_list, value_list)
                 else:
-                    sub_query = self.not_equal_all_search(field, value_list)
+                    sub_query = AdvanceSearchQueryBuilder.not_equal_all_search(field, value_list)
             elif Operation.EXIST in op_item:
-                sub_query = self.exist_search(field)
+                sub_query = AdvanceSearchQueryBuilder.exist_search(field)
             elif Operation.NOT_EXIST in op_item:
-                sub_query = self.not_exist_search(field)
+                sub_query = AdvanceSearchQueryBuilder.not_exist_search(field)
             elif Operation.GTE in op_item or Operation.LTE in op_item:
-                if field in self.field_scale_factors:
-                    scale_factor = self.field_scale_factors[field]
+                if field in AdvanceSearchQueryBuilder.field_scale_factors:
+                    scale_factor = AdvanceSearchQueryBuilder.field_scale_factors[field]
                     range_dict = {k: v * scale_factor for k, v in op_item.items()}
                 else:
                     range_dict = {**op_item}
-                sub_query = self.range_search(field, range_dict)
+                sub_query = AdvanceSearchQueryBuilder.range_search(field, range_dict)
             else:
                 raise ValueError("unknown op type")
             
@@ -409,7 +404,8 @@ class SearchQueryBuilder:
         """
         return Q('range', **{field: range_dict})
 
-    def name_search(self, op_list: List[dict]) -> Query:
+    @classmethod
+    def name_search(cls, op_list: List[dict]) -> Query:
         """企业名称搜索
 
         name替换成name.short查询
@@ -424,10 +420,10 @@ class SearchQueryBuilder:
         for op_item in op_list:
             if Operation.IN in op_item:
                 value_list = op_item[Operation.IN]
-                sub_query = self.contain_any_search('name.short', value_list)
+                sub_query = AdvanceSearchQueryBuilder.contain_any_search('name.short', value_list)
             elif Operation.NIN in op_item:
                 value_list = op_item[Operation.NIN]
-                sub_query = self.not_contain_all_search('name.short', value_list)
+                sub_query = AdvanceSearchQueryBuilder.not_contain_all_search('name.short', value_list)
             else:
                 raise ValueError("unknown op type")
             
@@ -435,10 +431,11 @@ class SearchQueryBuilder:
 
         return reduce(lambda x, y: x & y, query_list)
     
-    def enterprise_type_search(self, op_list: List[dict]) -> Query:
+    @classmethod
+    def enterprise_type_search(cls, op_list: List[dict]) -> Query:
         """企业类型搜索
 
-        企业类型搜索
+        企业类型多级搜索
         
         Args:
             op_list: 操作列表
@@ -494,22 +491,55 @@ class SearchQueryBuilder:
             query_list.append(sub_query)
 
         return reduce(lambda x, y: x & y, query_list)
+    
+    @classmethod
+    def recruiting_published_time_search(cls, op_list):
+        """招聘岗位发布时间查询
+
+        招聘子文档-招聘岗位发布时间查询
+        
+        Args:
+            op_list: 操作列表
+
+        Returns:
+            dict: 搜索结果
+        """
+        query_list = []
+        for op_item in op_list:
+            if Operation.GTE in op_item or Operation.LTE in op_item:
+                range_dict = {**op_item}
+                sub_query = Q('nested',
+                    path=Enterprise.Field.recruitingList,
+                    query=AdvanceSearchQueryBuilder.range_search(
+                        'recruitingList.recruitingPublishedTime', range_dict
+                    )
+                )
+            else:
+                raise ValueError("unknown op type")
+            
+            query_list.append(sub_query)
+        
+        return reduce(lambda x, y: x & y, query_list)
 
     
-def main():
+def main(): 
     import json
-    search_builder = SearchQueryBuilder()
-    # compound_clause = es.name_search('in', ["公司", "探域"])
-    # compound_clause = es.oper_status_v2_search('neq', [["营业"],["其他","迁出"]])
+
+    # 注册Enterprise文档映射
+    enterprise_search = Search(
+        using=Elasticsearch(cluster_configs['enterprise_search']['es.hosts']), 
+        index=cluster_configs['enterprise_search']["es.index"]
+    )
+
     filter_condition = """
 
         {"must":[{"enterpriseType":[{"eq":[["港、澳、台","港、澳、台其他"],["国有","股份有限公司分公司(国有控股)"],["民营"]]}]}]}
 
 
     """
-    compound_clause = search_builder.build_query(json.loads(filter_condition))
+    compound_clause = AdvanceSearchQueryBuilder.build_query(json.loads(filter_condition))
 
-    search_clause = search_builder.enterprise_search.query(compound_clause)
+    search_clause = enterprise_search.query(compound_clause)
 
     print(json.dumps(search_clause.to_dict(), indent=2, ensure_ascii=False))
     
