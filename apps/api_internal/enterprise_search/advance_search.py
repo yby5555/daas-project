@@ -38,6 +38,7 @@ def advance_search():
     * `start` (int) - 起始位置
     * `end` (int) - 截止位置
     * `filter` (str) - 筛选条件
+    * `fields` (str) - 返回字段
 
     """
     start = request.form.get('start', type=int, default=0)
