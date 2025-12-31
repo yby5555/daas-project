@@ -51,7 +51,12 @@ def logic_advance_search(filter_condition, fields, start, end):
     except:
         return 0, Error.PARAMS_ERROR, None, None
 
-    compound_clause = AdvanceSearchQueryBuilder.build_query(filter_condition)
+    # 捕获筛选条件解析错误
+    try:
+        compound_clause = AdvanceSearchQueryBuilder.build_query(filter_condition)
+    except:
+        return 0, Error.PARAMS_ERROR, None, None
+    
     search_clause = enterprise_search.query(compound_clause).source(fields=fields)[start:end]
     
     es_data = search_clause.execute().to_dict()
