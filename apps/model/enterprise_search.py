@@ -19,6 +19,12 @@ from apps.configs import cluster_configs
 from apps.model.es_base import ESDocument
 
 
+enterprise_search = Search(
+    using=Elasticsearch(cluster_configs['enterprise_search']['es.hosts']), 
+    index=cluster_configs['enterprise_search']["es.index"]
+)
+
+
 class Enterprise(ESDocument):
     """企业主文档"""
     

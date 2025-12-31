@@ -14,17 +14,33 @@ import json
 
 from apps.constants.common import ES_MAX_PAGE_SIZE
 from apps.logic.enterprise_search.advance_search_query_builder import AdvanceSearchQueryBuilder
+from apps.model.enterprise_search import enterprise_search
 from apps.utils.common import Error
 from apps.utils.id_helper import name_id_to_la_id
 
 
 
-def logic_advance_search(filter_condition, start, end):
-    """
-    高级筛选查询逻辑
+def logic_advance_search(filter_condition, fields, start, end):
+    """高级筛选查询逻辑
+
+    Args:
+        filter_condition: 筛选条件（高级筛选语法）
+        fields: 返回的字段
+        start: 数据索引-开始
+        end: 数据索引-结束
+
+    Returns:
+        dict
+        
     """
     try:
         filter_condition = json.loads(filter_condition)
+    except:
+        return 0, Error.PARAMS_ERROR, None, None
+    
+    try:
+        fields = json.loads(fields)
+        assert isinstance(fields, list)
     except:
         return 0, Error.PARAMS_ERROR, None, None
     
@@ -36,7 +52,7 @@ def logic_advance_search(filter_condition, start, end):
         return 0, Error.PARAMS_ERROR, None, None
 
     compound_clause = AdvanceSearchQueryBuilder.build_query(filter_condition)
-    search_clause = AdvanceSearchQueryBuilder.search.query(compound_clause)[start:end]
+    search_clause = enterprise_search.query(compound_clause).source(fields=fields)[start:end]
     
     es_data = search_clause.execute().to_dict()
     
