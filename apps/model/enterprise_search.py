@@ -16,6 +16,7 @@ from elasticsearch.dsl import (Date, Document, Double, Float, Integer, Join,
                                Keyword, Object, Search, Short, Text, Nested)
 
 from apps.configs import cluster_configs
+from apps.datasource.es import Connector
 from apps.model.es_base import ESDocument
 
 
@@ -27,6 +28,11 @@ enterprise_search = Search(
 
 class Enterprise(ESDocument):
     """企业主文档"""
+
+    es_connector = Connector(
+        es_client=Elasticsearch(cluster_configs['enterprise_search']['es.hosts']), 
+        index=cluster_configs['enterprise_search']["es.index"]
+    )
     
     class Field:
         """字段定义和常量类"""
