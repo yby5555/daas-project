@@ -112,7 +112,6 @@ class Connector(object):
         _id = doc.pop('_id')
         rsp = self._es.update(
             index=self._index,
-            doc_type=self._doc_type,
             body={'doc': doc},
             id=_id,
             retry_on_conflict=2,  # 防止出现version conflict报错
@@ -126,7 +125,7 @@ class Connector(object):
         """
 
         rsp = self._es.search(
-            index=self._index, doc_type=self._doc_type,
+            index=self._index,
             body=body, *args, **kwargs)
 
         logger.debug("es.search response:%s" % rsp)
@@ -141,7 +140,7 @@ class Connector(object):
         :return:
         """
         rsp = self._es.count(
-            index=self._index, doc_type=self._doc_type,
+            index=self._index,
             body=body, *args, **kwargs)
         return rsp
 
@@ -149,12 +148,12 @@ class Connector(object):
         try:
             if includes is not None:
                 rsp = self._es.get(
-                    index=self._index, doc_type=self._doc_type, id=_id,
+                    index=self._index, id=_id,
                     _source=includes
                 )
             else:
                 rsp = self._es.get(
-                    index=self._index, doc_type=self._doc_type, id=_id
+                    index=self._index, id=_id
                 )
             return rsp
         except NotFoundError:
@@ -194,7 +193,7 @@ class Connector(object):
         result = False
         try:
             result = self._es.exists(
-                index=self._index, doc_type=self._doc_type, id=_id
+                index=self._index, id=_id
             )
         except:
             logger.error(
@@ -209,7 +208,7 @@ class Connector(object):
     def delete_one(self, _id, refresh=False):
         try:
             self._es.delete(
-                index=self._index, doc_type=self._doc_type, id=_id,
+                index=self._index, id=_id,
                 refresh=refresh
             )
         except NotFoundError:
@@ -220,7 +219,7 @@ class Connector(object):
     def mget(self, ids, get_source=True):
         body = {'ids': ids}
         rsp = self._es.mget(
-            body=body, index=self._index, doc_type=self._doc_type,
+            body=body, index=self._index,
             _source=get_source
         )
         return rsp
@@ -231,7 +230,7 @@ class Connector(object):
         """
         rsp = self._es.delete_by_query(
             index=self._index, body=body,
-            doc_type=self._doc_type, refresh=True,
+            refresh=True,
             conflicts='proceed', *args, **kwargs)
         return rsp
 

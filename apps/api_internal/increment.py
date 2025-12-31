@@ -24,14 +24,15 @@ from ..logic.api_limit import limiter
 from ..logic.permission import sign_auth
 
 
-@api.route('/increment', methods=['POST'])
+@api.route('/increment-accept', methods=['POST'])
 @sign_auth
 @limiter.exempt
 def process_increment():
     """
     ## 接收增量消息
 
-        POST `/internal_api/increment`
+        POST `/internal_api/increment-accept`
+        进程单独提出，在nginx转发到主进程的/internal_api/increment
 
     Params:
     * `increment_type` (str)
