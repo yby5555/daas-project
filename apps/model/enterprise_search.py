@@ -13,14 +13,26 @@
 """
 from elasticsearch import Elasticsearch
 from elasticsearch.dsl import (Date, Document, Double, Float, Integer, Join,
-                               Keyword, Object, Search, Short, Text)
+                               Keyword, Object, Search, Short, Text, Nested)
 
 from apps.configs import cluster_configs
+from apps.datasource.es import Connector
 from apps.model.es_base import ESDocument
+
+
+enterprise_search = Search(
+    using=Elasticsearch(cluster_configs['enterprise_search']['es.hosts']), 
+    index=cluster_configs['enterprise_search']["es.index"]
+)
 
 
 class Enterprise(ESDocument):
     """企业主文档"""
+
+    es_connector = Connector(
+        es_client=Elasticsearch(cluster_configs['enterprise_search']['es.hosts']), 
+        index=cluster_configs['enterprise_search']["es.index"]
+    )
     
     class Field:
         """字段定义和常量类"""
@@ -145,6 +157,19 @@ class Enterprise(ESDocument):
         anomalyCreateReason = Text(analyzer='tg_short_text', search_analyzer='tg_short_text')  # 历史列入经营异常原因
         anomalyCreateDate = Date(format="yyyy-MM-dd")  # 最近经营异常列入日期
         anomalyRemoveDate = Date(format="yyyy-MM-dd")  # 最近经营异常移出日期
+
+        recruitingList = Nested(
+            properties={
+                'recruitingSource': Keyword(),  # 招聘来源
+                'recruitingPublishedTime': Date(format="yyyy-MM-dd HH:mm:ss"),  # 发布时间
+                'recruitingName': Text(
+                    fields={
+                        'keyword': Keyword(),
+                        'short': Text(analyzer='ik_max_word', term_vector='with_positions_offsets')
+                    }
+                )
+            }
+        )
 
         # 父子文档关联字段
         type_join_field = Join(
