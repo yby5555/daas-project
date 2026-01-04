@@ -1,25 +1,27 @@
 #!/usr/bin/env python
 # -*- coding:utf-8 -*-
 """
-    mcp_tools.py
-    ~~~~~~~~~~~~~~~~~~~~~~~
-    
+mcp_tools.py
+~~~~~~~~~~~~~~~~~~~~~~~
 
-    
-    :author: MartinFang
-    :copyright: (c) 2025, Tungee
-    :date created: 2025-10-12, 17:35:57
-    :python version: 3.7
+
+
+:author: MartinFang
+:copyright: (c) 2025, Tungee
+:date created: 2025-10-12, 17:35:57
+:python version: 3.7
 """
 
 import json
-from apps.api_internal import Error
+
 from alephllm.utils.logger import get_logger
+
+from apps.api_internal import Error
 from apps.configs.mcp_configs import mcp_configs
 from apps.utils.auto_mcp.chains import (
+    QuerytoQueryListChain,
     RetrieveChain,
     TemplateGenerateChain,
-    QuerytoQueryListChain,
 )
 from apps.utils.auto_mcp.schema import GenerateDataChainResult
 
@@ -41,30 +43,28 @@ def logic_search_mcp_tools(query: str, recall_topk: int = 5, reranker_topk: int 
     response_result.bm25_recall = []
     response_result.embedding_recall = []
     response_result.rerank_recall = []
-    retrieve_chain = RetrieveChain(mcp_configs['retriver'])
+    retrieve_chain = RetrieveChain(mcp_configs["retriver"])
     template_generate_chain = TemplateGenerateChain(
-        api_keys=mcp_configs['llm']['api_keys'],
-        api_base=mcp_configs['llm']['api_base'],
-        model=mcp_configs['llm']['model'],
-        temperature=mcp_configs['llm']['temperature'],
-        json_mode=mcp_configs['llm']['json_mode'],
+        api_keys=mcp_configs["llm"]["api_keys"],
+        api_base=mcp_configs["llm"]["api_base"],
+        model=mcp_configs["llm"]["model"],
+        temperature=mcp_configs["llm"]["temperature"],
+        json_mode=mcp_configs["llm"]["json_mode"],
     )
     querytoquerylist = QuerytoQueryListChain(
-        api_keys=mcp_configs['llm']['api_keys'],
-        api_base=mcp_configs['llm']['api_base'],
-        model=mcp_configs['llm']['model'],
-        temperature=mcp_configs['llm']['temperature'],
-        json_mode=mcp_configs['llm']['json_mode'],
+        api_keys=mcp_configs["llm"]["api_keys"],
+        api_base=mcp_configs["llm"]["api_base"],
+        model=mcp_configs["llm"]["model"],
+        temperature=mcp_configs["llm"]["temperature"],
+        json_mode=mcp_configs["llm"]["json_mode"],
     )
     # 问题拆分
     response_querytoquerylist = querytoquerylist.invoke(query)
     text_desc = response_querytoquerylist.result
     if text_desc:
-        desc = text_desc
+        queries = text_desc
     else:
-        desc = query
-    query_dict = json.loads(desc)
-    queries = query_dict["querys"]
+        queries = [query]
     logger.info("问题拆分为:{}".format(queries))
 
     # 生成mcp和tool模板
@@ -95,30 +95,39 @@ def logic_search_mcp_tools(query: str, recall_topk: int = 5, reranker_topk: int 
         recall_names = rsp_mcp_server.recall_names
 
         parameter = [
-            [tool["parameter"] for recall in rerank_recall for tool in json.loads(recall["text"]).get("tools", [])] for
-            rerank_recall in response_result.rerank_recall]
-        server_name = [[json.loads(recall["text"]).get("server_name", []) for recall in rerank_recall] for rerank_recall
-                       in response_result.rerank_recall]
-        returns = [[tool["Returns"] for recall in rerank_recall for tool in json.loads(recall["text"]).get("tools", [])]
-                   for rerank_recall in response_result.rerank_recall]
+            [tool["parameter"] for recall in rerank_recall for tool in json.loads(recall["text"]).get("tools", [])]
+            for rerank_recall in response_result.rerank_recall
+        ]
+        server_name = [
+            [json.loads(recall["text"]).get("server_name", []) for recall in rerank_recall]
+            for rerank_recall in response_result.rerank_recall
+        ]
+        returns = [
+            [tool["Returns"] for recall in rerank_recall for tool in json.loads(recall["text"]).get("tools", [])]
+            for rerank_recall in response_result.rerank_recall
+        ]
         description = [
             [tool["description"] for recall in rerank_recall for tool in json.loads(recall["text"]).get("tools", [])]
-            for rerank_recall in response_result.rerank_recall]
+            for rerank_recall in response_result.rerank_recall
+        ]
 
         for r in rsp_mcp_server.result:
             api.append(str(r["api"]))
 
         for i in range(len(recall_names)):
-            mcp_parameter.append({'query': input,
-                                  'server_name': server_name[step][i],
-                                  'toolname': recall_names[i],
-                                  'description': description[step][i],
-                                  'api': api[i],
-                                  'inputSchema': parameter[step][i],
-                                  'returns': returns[step][i]})
+            mcp_parameter.append(
+                {
+                    "query": input,
+                    "server_name": server_name[step][i],
+                    "toolname": recall_names[i],
+                    "description": description[step][i],
+                    "api": api[i],
+                    "inputSchema": parameter[step][i],
+                    "returns": returns[step][i],
+                }
+            )
 
         step += 1
     if mcp_parameter:
-        return 1, None, {'dataList': mcp_parameter}
+        return 1, None, {"dataList": mcp_parameter}
     return 0, Error.GET_DATA_FAIL, None
-

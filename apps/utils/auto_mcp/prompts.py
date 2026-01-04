@@ -1,21 +1,21 @@
 #!/usr/bin/env python
 # -*- coding:utf-8 -*-
 """
-    prompts.py
-    ~~~~~~~~~~~~~~~~~~~~~~~
-    
+prompts.py
+~~~~~~~~~~~~~~~~~~~~~~~
 
-    
-    :author: MartinFang
-    :copyright: (c) 2025, Tungee
-    :date created: 2025-10-09, 15:39:54
-    :python version: 3.7
+
+
+:author: MartinFang
+:copyright: (c) 2025, Tungee
+:date created: 2025-10-09, 15:39:54
+:python version: 3.7
 """
 
 import re
 from typing import Dict
 
-from alephllm.prompts import PromptTemplate
+from alephllm.prompts import PromptTemplate, json_output_parser
 
 MCP_FORMAT = """
 你是一位信息提取和技术文档分析方面的专家。你的任务是阅读提供的MCP服务的README文件并提取出以下JSON格式的结构化信息：
@@ -88,16 +88,32 @@ tool: str // 根据用户要求对特定工具进行简要描述，相关描述�
 """
 
 QUERY_SPLIT_TEMPLATE = """
-你是一个问题拆解助手，能将复杂查询问题拆解为不可再分的多个可以直接单步查询的简单子问题，仅做问题拆分不要补充任何内容。注意：如果原始问题是简单的查询问题则直接拆分为原始问题。
-如果查询问题中提到了企业名称但不是企业全称则先拆分"子问题1"为模糊查询获取该企业的最相关企业全称。
-将用户的查询问题拆解为若干不可再拆分的简单子问题，并以以下JSON格式输出：
+# Role
+你是一个 B2B 商业数据系统的意图拆解专家。你的任务是将用户的自然语言提问拆解为 1 到 N 个**工具检索指令（Sub-Queries）**。
+
+# Goal
+后续系统将使用这些子问题在工具库中进行**语义检索**。因此，你的子问题措辞必须专业、精确，并尽可能贴近商业数据库的功能描述（如：工商信息、风险合规、招投标统计、海关进出口、工厂产能等）。
+
+# Critical Rules
+1. **实体对齐**：如果用户提到了企业名称，**第一条子问题必须是查询该企业的基础工商信息**。
+   - *原因*：这能命中 `fuzzy_search` 或 `get_enterprise_profile` 工具，确保获得准确的企业 ID。
+2. **意图解耦**：将复杂问题拆分为不同维度的独立查询。
+   - 例如：“查一下这家公司的风险和专利” -> 拆分为“查询风险信息”和“查询专利信息”两条。
+3. **术语匹配**：尽量使用以下商业术语：
+   - 找店铺/餐饮 -> "线下门店分布"、"餐饮品牌统计"
+   - 找工厂/制造 -> "工厂生产实力"、"工厂产能评估"
+   - 查风险 -> "严重违法"、"行政处罚"、"法律诉讼"、"经营异常"
+   - 查外贸 -> "海关进出口趋势"、"海外认证"
+   - 查资质 -> "资质证书"、"高新技术企业"
+   - 查招投标 -> "中标统计"、"拟建项目"
+# Output Format
 {{
-    "querys": [
-        "子问题1",
-        "子问题2",
-        // ...
+    "queries": [
+        "查询[企业名]的基础工商信息",
+        "查询[企业名]的[具体业务维度]数据"
     ]
 }}
+
 以下是用户的查询问题。
 —-----
 {query}
@@ -123,7 +139,11 @@ class QuerytoQueryListPromptTemplate(PromptTemplate):
 
     @staticmethod
     def parse_fn(output: str) -> Dict:
-        return output
+        data = json_output_parser(output)
+        if isinstance(data, dict) and "queries" in data and isinstance(data["queries"], list):
+            return data["queries"]
+        else:
+            return None
 
 
 class TemplateGeneratePromptTemplate(PromptTemplate):
