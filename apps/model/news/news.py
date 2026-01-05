@@ -13,12 +13,12 @@
 """
 from pymongo import IndexModel
 
-from apps.model.base import Base, KuanghuInnerBase
+from apps.model.base import Base, KuanghuInnerBase, StaticBase
 from apps.configs import cluster_configs
 from apps.datasource.es import Connector, es_client
 
 
-class News(Base):
+class News(StaticBase):
     """
     """
 
