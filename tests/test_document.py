@@ -108,7 +108,7 @@ def test_document_functionality():
         print(f"✓ Enterprise._doc_type 存在")
         
         # 检查 Document 继承关系
-        from elasticsearch.dsl import Document
+        from elasticsearch_dsl import Document
         assert issubclass(Enterprise, Document), "Enterprise 不是 Document 的子类"
         print(f"✓ Enterprise 正确继承自 Document")
         
@@ -148,7 +148,7 @@ def test_mapping():
         print(f"✓ 企业文档有 {field_count} 个 Elasticsearch 字段")
         
         # 检查关键字段类型
-        from elasticsearch.dsl import Text, Keyword, Double, Date
+        from elasticsearch_dsl import Text, Keyword, Double, Date
         
         assert isinstance(Enterprise.name, Text), "name 应该是 Text 类型"
         print(f"✓ name 字段是 Text 类型")

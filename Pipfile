@@ -27,6 +27,7 @@ gmssl = "==3.2.2"
 oss2 = "==2.16.0"
 celery = "==5.2.7"
 tqdm = "==4.67.1"
+elasticsearch-dsl = "7.4.1"
 
 [dev-packages]
 

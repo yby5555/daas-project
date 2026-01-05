@@ -12,7 +12,7 @@
     :python version: 3.8
 """
 from elasticsearch import Elasticsearch
-from elasticsearch.dsl import (Date, Document, Double, Float, Integer, Join,
+from elasticsearch_dsl import (Date, Document, Double, Float, Integer, Join,
                                Keyword, Object, Search, Short, Text, Nested)
 
 from apps.configs import cluster_configs

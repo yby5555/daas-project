@@ -14,7 +14,8 @@ from functools import reduce
 from typing import List, Union
 
 from elasticsearch import Elasticsearch
-from elasticsearch.dsl import Search, Q, Query
+from elasticsearch_dsl import Search, Q
+from elasticsearch_dsl.query import Query
 
 from apps.configs import cluster_configs
 from apps.logic.enterprise_search.enterprise_type_config import ENTERPRISE_TYPE_MAPPING, ENTERPRISE_TYPE_OTHER_MAPPING
