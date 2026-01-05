@@ -103,7 +103,7 @@ query = Q('match', **{Enterprise.Field.name: '企业名称'})
 ### SearchDocument 的 __init_subclass__ 流程
 
 1. **扫描 Field 类** - 检查子类是否定义了 Field 内部类
-2. **识别 Elasticsearch 字段** - 查找所有 elasticsearch.dsl 字段类型
+2. **识别 Elasticsearch 字段** - 查找所有 elasticsearch_dsl 字段类型
 3. **复制字段到外部类** - `setattr(cls, attr_name, field_object)`
 4. **替换为字符串常量** - `setattr(field_class, field_name, field_name)`
 

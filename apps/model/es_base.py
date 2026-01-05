@@ -11,8 +11,8 @@
     :date created: 2025-12-24
     :python version: 3.8
 """
-import elasticsearch.dsl.field
-from elasticsearch.dsl import Document
+import elasticsearch_dsl.field
+from elasticsearch_dsl import Document
 
 
 class ESDocument(Document):
@@ -47,7 +47,7 @@ class ESDocument(Document):
 
                 attr = getattr(field_class, attr_name)
                 # 检查是否是 elasticsearch 字段类型
-                if isinstance(attr, elasticsearch.dsl.field.Field):
+                if isinstance(attr, elasticsearch_dsl.field.Field):
                     # 复制字段到子类中
                     setattr(cls, attr_name, attr)
                     # 记录字段名用于生成常量
