@@ -89,33 +89,26 @@ tool: str // 根据用户要求对特定工具进行简要描述，相关描述�
 
 QUERY_SPLIT_TEMPLATE = """
 # Role
-你是一个 B2B 商业数据系统的意图拆解专家。你的任务是将用户的自然语言提问拆解为 1 到 N 个**工具检索指令（Sub-Queries）**。
+你是一个智能问题拆解助手。你的任务是将用户的提问拆解为 1 到 N 个**不可再分**的简单子问题（Sub-Queries）。
+# Rules
+1. **上下文补全（如有History）**：
+   - **意图继承**：如果当前问题仅包含实体但缺失意图（如“探迹的呢？”、“百度的呢？”），必须继承上一轮对话的**查询意图**（如“查询专利”）。
+   - **指代消歧**：如果当前问题包含代词（如“它”、“这家公司”）但缺失主语，须补全**实体名称**。
+2. **原子拆分**：将复合问题（如“查A和B”）拆解为多个独立的单点查询。
 
-# Goal
-后续系统将使用这些子问题在工具库中进行**语义检索**。因此，你的子问题措辞必须专业、精确，并尽可能贴近商业数据库的功能描述（如：工商信息、风险合规、招投标统计、海关进出口、工厂产能等）。
-
-# Critical Rules
-1. **实体对齐**：如果用户提到了企业名称，**第一条子问题必须是查询该企业的基础工商信息**。
-   - *原因*：这能命中 `fuzzy_search` 或 `get_enterprise_profile` 工具，确保获得准确的企业 ID。
-2. **意图解耦**：将复杂问题拆分为不同维度的独立查询。
-   - 例如：“查一下这家公司的风险和专利” -> 拆分为“查询风险信息”和“查询专利信息”两条。
-3. **术语匹配**：尽量使用以下商业术语：
-   - 找店铺/餐饮 -> "线下门店分布"、"餐饮品牌统计"
-   - 找工厂/制造 -> "工厂生产实力"、"工厂产能评估"
-   - 查风险 -> "严重违法"、"行政处罚"、"法律诉讼"、"经营异常"
-   - 查外贸 -> "海关进出口趋势"、"海外认证"
-   - 查资质 -> "资质证书"、"高新技术企业"
-   - 查招投标 -> "中标统计"、"拟建项目"
 # Output Format
 {{
     "queries": [
-        "查询[企业名]的基础工商信息",
-        "查询[企业名]的[具体业务维度]数据"
+        "查询[主体名]的[具体业务维度]数据"
     ]
 }}
 
-以下是用户的查询问题。
-—-----
+# Context
+<History>
+{history_text}
+</History>
+
+# Current User Query
 {query}
 """
 
@@ -133,8 +126,8 @@ class McpFormatPromptTemplate(PromptTemplate):
 
 class QuerytoQueryListPromptTemplate(PromptTemplate):
     @staticmethod
-    def generate_fn(query):
-        prompt = QUERY_SPLIT_TEMPLATE.format(query=query)
+    def generate_fn(query, history_text=""):
+        prompt = QUERY_SPLIT_TEMPLATE.format(query=query, history_text=history_text)
         return prompt
 
     @staticmethod

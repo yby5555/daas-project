@@ -13,7 +13,9 @@ mcp_tools.py
 """
 
 import json
+import os
 
+from alephllm.utils.io import read_json
 from alephllm.utils.logger import get_logger
 
 from apps.api_internal import Error
@@ -27,8 +29,84 @@ from apps.utils.auto_mcp.schema import GenerateDataChainResult
 
 logger = get_logger(__name__)
 
+# 加载固定工具配置
+# 初始化时读取配置文件，获取需要固定的工具列表及其详细描述
+# 避免每次请求都重新读取文件，提高性能
+FIXED_TOOLS = mcp_configs["fixed_tools"]
+# 获取项目根目录，current: apps/logic/auto_mcp/mcp_tools.py --> root
+PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../"))
+TOOL_CONSTANT_JSON_PATH = os.path.join(PROJECT_ROOT, mcp_configs["tool_constant_json_path"])
+FIXED_TOOLS_DESC = []
 
-def logic_search_mcp_tools(query: str, recall_topk: int = 5, reranker_topk: int = 5):
+# 遍历工具常量JSON文件，匹配配置中的固定工具名称
+for i in read_json(TOOL_CONSTANT_JSON_PATH):
+    tool_item = json.loads(i["content"])["tools"][0]
+    tool_name = tool_item["name"]
+
+    # 如果该工具在固定工具列表中，则将其添加到描述列表中
+    if tool_name in FIXED_TOOLS:
+        FIXED_TOOLS_DESC.append(
+            {
+                "toolname": tool_name,
+                "description": tool_item["description"],
+                "inputSchema": tool_item["parameter"],
+                "returns": tool_item["Returns"],
+            }
+        )
+
+
+def _process_history_to_prompt(history):
+    if not history:
+        return ""
+
+    history_text_list = []
+
+    try:
+        for msg in history:
+            # 1. 处理角色 (Role)
+            role_key = msg.get("role", "")
+
+            # # 过滤不需要的系统消息
+            # if role_key == "system" or "tool" in role_key or role_key == "":
+            #     continue
+            if role_key.lower() not in ["user", "assistant"]:
+                continue
+
+            # 将 'assistant' 映射为 'AI'，'user' 映射为 'User'
+            display_role = "User" if role_key.lower() == "user" else "AI"
+
+            # 2. 处理内容 (Content)
+            raw_content = msg.get("content", "")
+            final_text = ""
+
+            if isinstance(raw_content, str):
+                # 情况A：普通字符串 (User的消息通常是这种)
+                final_text = raw_content
+
+            elif isinstance(raw_content, list):
+                # 情况B：列表结构 (Assistant的消息是这种)
+                # 遍历列表，提取所有 type 为 'output_text' 或含有 'text' 字段的内容
+                texts = []
+                for item in raw_content:
+                    if isinstance(item, dict):
+                        text_segment = item.get("text", "")
+                        if text_segment:
+                            texts.append(text_segment)
+                final_text = "".join(texts)
+
+            # 3. 拼接结果
+            if final_text:
+                history_text_list.append(f"{display_role}: {final_text}")
+
+        # 使用双换行符拼接，区分回合
+        return "\n\n".join(history_text_list)
+
+    except Exception as e:
+        logger.error(f"历史对话处理失败，错误信息：{e}")
+        return ""
+
+
+def logic_search_mcp_tools(query: str, recall_topk: int = 5, reranker_topk: int = 5, history: list = None):
     """
     ## 查找合适的mcp工具逻辑
 
@@ -36,7 +114,11 @@ def logic_search_mcp_tools(query: str, recall_topk: int = 5, reranker_topk: int 
         * query (str) - 待拆分的语句
         * recall_topk (int) - BM25和embedding的top n
         * reranker_topk (str) - 重排的top n
+        * history (list) - 历史对话记录
     Return:
+        * status (int) - 状态码，1表示成功，0表示失败
+        * error (Error) - 错误信息
+        * data (dict) - 返回的数据
     """
     response_result = GenerateDataChainResult(args=query)
 
@@ -58,76 +140,90 @@ def logic_search_mcp_tools(query: str, recall_topk: int = 5, reranker_topk: int 
         temperature=mcp_configs["llm"]["temperature"],
         json_mode=mcp_configs["llm"]["json_mode"],
     )
-    # 问题拆分
-    response_querytoquerylist = querytoquerylist.invoke(query)
-    text_desc = response_querytoquerylist.result
-    if text_desc:
-        queries = text_desc
+    logger.info("开始进行mcp工具检索，输入问题:{}".format(query))
+
+    history_text = _process_history_to_prompt(history)
+    logger.info("处理后的历史对话:{}".format(history_text))
+
+    chain_res = querytoquerylist.invoke(query, history_text)
+    query_list = chain_res.result
+
+    if query_list:
+        queries = query_list
+
+    # chain输出非法则使用原始问题进行mcp工具检索
     else:
         queries = [query]
+        logger.info(
+            "问题拆分失败，使用原始问题进行mcp工具检索。CHAIN_ERROR:{}; CHAIN_RESPONSE:{}".format(
+                chain_res.error, chain_res.response
+            )
+        )
     logger.info("问题拆分为:{}".format(queries))
 
     # 生成mcp和tool模板
     mcp_parameter = []
-    step = 0
-    for input in queries:
-        # tools = []
-        api = []
+    seen_toolnames = set()
 
-        # 获取mcp和tool描述
-        response_server_tool = template_generate_chain.invoke(input)
+    # 批量获取mcp和tool描述
+    response_server_tools = template_generate_chain.batch(queries)
+
+    descs = []
+    for input_query, response_server_tool in zip(queries, response_server_tools):
         text_desc = response_server_tool.result
         if text_desc:
             desc = text_desc
         else:
-            desc = input
+            desc = input_query
+        descs.append(desc)
         logger.info("生成的描述为:{}".format(desc))
 
-        # mcp召回
-        # 选取指定排名靠前的server
-        rsp_mcp_server = retrieve_chain.invoke(desc, recall_topk, reranker_topk)
+    # mcp召回
+    rsp_mcp_servers = retrieve_chain.batch(descs, recall_topk=recall_topk, reranker_topk=reranker_topk)
+
+    for i, rsp_mcp_server in enumerate(rsp_mcp_servers):
+        current_rerank_recall = rsp_mcp_server.result
+        recall_names = rsp_mcp_server.recall_names
+        input_query = queries[i]
 
         # 将结果叠加在list中
         response_result.bm25_recall.append(rsp_mcp_server.bm25_recall)
         response_result.embedding_recall.append(rsp_mcp_server.embedding_recall)
-        response_result.rerank_recall.append(rsp_mcp_server.result)
+        response_result.rerank_recall.append(current_rerank_recall)
 
-        recall_names = rsp_mcp_server.recall_names
-
-        parameter = [
-            [tool["parameter"] for recall in rerank_recall for tool in json.loads(recall["text"]).get("tools", [])]
-            for rerank_recall in response_result.rerank_recall
-        ]
-        server_name = [
-            [json.loads(recall["text"]).get("server_name", []) for recall in rerank_recall]
-            for rerank_recall in response_result.rerank_recall
+        parameters = [
+            tool["parameter"]
+            for recall in current_rerank_recall
+            for tool in json.loads(recall["text"]).get("tools", [])
         ]
         returns = [
-            [tool["Returns"] for recall in rerank_recall for tool in json.loads(recall["text"]).get("tools", [])]
-            for rerank_recall in response_result.rerank_recall
+            tool["Returns"] for recall in current_rerank_recall for tool in json.loads(recall["text"]).get("tools", [])
         ]
-        description = [
-            [tool["description"] for recall in rerank_recall for tool in json.loads(recall["text"]).get("tools", [])]
-            for rerank_recall in response_result.rerank_recall
+        descriptions = [
+            tool["description"]
+            for recall in current_rerank_recall
+            for tool in json.loads(recall["text"]).get("tools", [])
         ]
 
-        for r in rsp_mcp_server.result:
-            api.append(str(r["api"]))
-
-        for i in range(len(recall_names)):
+        for j in range(len(recall_names)):
+            if recall_names[j] in seen_toolnames:
+                continue
+            seen_toolnames.add(recall_names[j])
             mcp_parameter.append(
                 {
-                    "query": input,
-                    "server_name": server_name[step][i],
-                    "toolname": recall_names[i],
-                    "description": description[step][i],
-                    "api": api[i],
-                    "inputSchema": parameter[step][i],
-                    "returns": returns[step][i],
+                    "toolname": recall_names[j],
+                    "description": descriptions[j],
+                    "inputSchema": parameters[j],
+                    "returns": returns[j],
                 }
             )
 
-        step += 1
+    # 固定添加的工具
+    for fixed_tool in FIXED_TOOLS_DESC:
+        tool_name = fixed_tool["toolname"]
+        if tool_name not in seen_toolnames:
+            mcp_parameter.append(fixed_tool)
+
     if mcp_parameter:
         return 1, None, {"dataList": mcp_parameter}
     return 0, Error.GET_DATA_FAIL, None
