@@ -11,30 +11,21 @@
     :python version: 3.6
 
 """
-import json
-import os
-from contextlib import suppress
-from copy import deepcopy
-from gc import collect
-
-from pymongo import UpdateOne
-
-from apps.configs import cluster_configs
-from apps.extensions import logger
-from .base import BaseProcessor
 from apps.increment.recruiting.processor import RecruitingProcessor
-from apps.model.base import Base
-from apps.utils.oss import OssHelper
+from apps.increment.research_report.processor import ResearchReportProcessor
 
 
 class IncrementTypes(object):
     recruiting = 'recruiting'
+    research_report = 'research_report'
 
 
 ENABLED_INCREMENT_TYPES = {
-    IncrementTypes.recruiting
+    IncrementTypes.recruiting,
+    IncrementTypes.research_report,
 }
 
 PROCESS_MAP = {
-    IncrementTypes.recruiting: RecruitingProcessor
+    IncrementTypes.recruiting: RecruitingProcessor,
+    IncrementTypes.research_report: ResearchReportProcessor,
 }

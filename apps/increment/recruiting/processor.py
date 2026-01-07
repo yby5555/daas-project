@@ -13,7 +13,7 @@
 """
 import json
 
-from apps.increment import BaseProcessor
+from apps.increment.base import BaseProcessor
 from apps.increment.recruiting.utils import handle_recruiting
 from apps.model.enterprise.recruiting import Recruiting
 from apps.model.industrial_merchants.daas_enterprise import DaasEnterprise
