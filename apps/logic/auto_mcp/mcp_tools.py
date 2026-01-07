@@ -29,30 +29,42 @@ from apps.utils.auto_mcp.schema import GenerateDataChainResult
 
 logger = get_logger(__name__)
 
-# 加载固定工具配置
-# 初始化时读取配置文件，获取需要固定的工具列表及其详细描述
-# 避免每次请求都重新读取文件，提高性能
-FIXED_TOOLS = mcp_configs["fixed_tools"]
-# 获取项目根目录，current: apps/logic/auto_mcp/mcp_tools.py --> root
-PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../"))
-TOOL_CONSTANT_JSON_PATH = os.path.join(PROJECT_ROOT, mcp_configs["tool_constant_json_path"])
-FIXED_TOOLS_DESC = []
 
-# 遍历工具常量JSON文件，匹配配置中的固定工具名称
-for i in read_json(TOOL_CONSTANT_JSON_PATH):
-    tool_item = json.loads(i["content"])["tools"][0]
-    tool_name = tool_item["name"]
+def _load_fixed_tools_desc():
+    """
+    加载固定工具配置
+    初始化时读取配置文件，获取需要固定的工具列表及其详细描述
+    避免每次请求都重新读取文件，提高性能
+    """
+    fixed_tools = mcp_configs["fixed_tools"]
+    # 获取项目根目录，current: apps/logic/auto_mcp/mcp_tools.py --> root
+    project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../"))
+    tool_constant_json_path = os.path.join(project_root, mcp_configs["tool_constant_json_path"])
 
-    # 如果该工具在固定工具列表中，则将其添加到描述列表中
-    if tool_name in FIXED_TOOLS:
-        FIXED_TOOLS_DESC.append(
-            {
-                "toolname": tool_name,
-                "description": tool_item["description"],
-                "inputSchema": tool_item["parameter"],
-                "returns": tool_item["Returns"],
-            }
-        )
+    tools_desc = []
+    try:
+        # 遍历工具常量JSON文件，匹配配置中的固定工具名称
+        for i in read_json(tool_constant_json_path):
+            tool_item = json.loads(i["content"])["tools"][0]
+            tool_name = tool_item["name"]
+
+            # 如果该工具在固定工具列表中，则将其添加到描述列表中
+            if tool_name in fixed_tools:
+                tools_desc.append(
+                    {
+                        "toolname": tool_name,
+                        "description": tool_item["description"],
+                        "inputSchema": tool_item["parameter"],
+                        "returns": tool_item["Returns"],
+                    }
+                )
+    except Exception as e:
+        logger.error(f"加载固定工具配置失败: {e}")
+
+    return tools_desc
+
+
+FIXED_TOOLS_DESC = _load_fixed_tools_desc()
 
 
 def _process_history_to_prompt(history):
@@ -106,6 +118,37 @@ def _process_history_to_prompt(history):
         return ""
 
 
+def _get_chain_config(chain_key: str):
+    """
+    获取chain的配置，如果chain_key在配置中存在，则优先使用chain_key的配置
+    如果配置中包含了 model_config 字段，则会去查找对应的模型配置并合并
+    """
+    chain_config = mcp_configs.get(chain_key, {})
+    if not chain_config:
+        logger.warning(f"Chain config for {chain_key} not found.")
+        return {}
+
+    # 浅拷贝一份，避免修改原配置
+    final_config = chain_config.copy()
+
+    # 处理模型配置引用
+    # 允许 chain 配置中通过 model_config 指定使用的模型配置（包含 api_keys, api_base, model 等）
+    model_config_key = final_config.pop("model_config", None)
+    if model_config_key:
+        model_base_config = mcp_configs.get(model_config_key, {})
+        if model_base_config:
+            # 以模型配置为基础，Chain 配置（如 temperature, extra_body）覆盖模型配置
+            # 注意：这意味着 model_base_config 里的参数会被 chain_config 里的同名参数覆盖
+            # 通常 api_keys, api_base 在 model_config 里，temperature 在 chain_config 里
+            base = model_base_config.copy()
+            base.update(final_config)
+            final_config = base
+        else:
+            logger.error(f"Model config {model_config_key} referenced by {chain_key} not found.")
+
+    return final_config
+
+
 def logic_search_mcp_tools(query: str, recall_topk: int = 5, reranker_topk: int = 5, history: list = None):
     """
     ## 查找合适的mcp工具逻辑
@@ -126,20 +169,13 @@ def logic_search_mcp_tools(query: str, recall_topk: int = 5, reranker_topk: int 
     response_result.embedding_recall = []
     response_result.rerank_recall = []
     retrieve_chain = RetrieveChain(mcp_configs["retriver"])
-    template_generate_chain = TemplateGenerateChain(
-        api_keys=mcp_configs["llm"]["api_keys"],
-        api_base=mcp_configs["llm"]["api_base"],
-        model=mcp_configs["llm"]["model"],
-        temperature=mcp_configs["llm"]["temperature"],
-        json_mode=mcp_configs["llm"]["json_mode"],
-    )
-    querytoquerylist = QuerytoQueryListChain(
-        api_keys=mcp_configs["llm"]["api_keys"],
-        api_base=mcp_configs["llm"]["api_base"],
-        model=mcp_configs["llm"]["model"],
-        temperature=mcp_configs["llm"]["temperature"],
-        json_mode=mcp_configs["llm"]["json_mode"],
-    )
+
+    tg_config = _get_chain_config("template_generate_chain")
+    template_generate_chain = TemplateGenerateChain(**tg_config)
+
+    q2q_config = _get_chain_config("query_to_query_list_chain")
+    querytoquerylist = QuerytoQueryListChain(**q2q_config)
+
     logger.info("开始进行mcp工具检索，输入问题:{}".format(query))
 
     history_text = _process_history_to_prompt(history)
