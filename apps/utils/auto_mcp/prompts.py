@@ -1,21 +1,21 @@
 #!/usr/bin/env python
 # -*- coding:utf-8 -*-
 """
-    prompts.py
-    ~~~~~~~~~~~~~~~~~~~~~~~
-    
+prompts.py
+~~~~~~~~~~~~~~~~~~~~~~~
 
-    
-    :author: MartinFang
-    :copyright: (c) 2025, Tungee
-    :date created: 2025-10-09, 15:39:54
-    :python version: 3.7
+
+
+:author: MartinFang
+:copyright: (c) 2025, Tungee
+:date created: 2025-10-09, 15:39:54
+:python version: 3.7
 """
 
 import re
 from typing import Dict
 
-from alephllm.prompts import PromptTemplate
+from alephllm.prompts import PromptTemplate, json_output_parser
 
 MCP_FORMAT = """
 你是一位信息提取和技术文档分析方面的专家。你的任务是阅读提供的MCP服务的README文件并提取出以下JSON格式的结构化信息：
@@ -88,18 +88,27 @@ tool: str // 根据用户要求对特定工具进行简要描述，相关描述�
 """
 
 QUERY_SPLIT_TEMPLATE = """
-你是一个问题拆解助手，能将复杂查询问题拆解为不可再分的多个可以直接单步查询的简单子问题，仅做问题拆分不要补充任何内容。注意：如果原始问题是简单的查询问题则直接拆分为原始问题。
-如果查询问题中提到了企业名称但不是企业全称则先拆分"子问题1"为模糊查询获取该企业的最相关企业全称。
-将用户的查询问题拆解为若干不可再拆分的简单子问题，并以以下JSON格式输出：
+# Role
+你是一个智能问题拆解助手。你的任务是将用户的提问拆解为 1 到 N 个**不可再分**的简单子问题（Sub-Queries）。
+# Rules
+1. **上下文补全（如有History）**：
+   - **意图继承**：如果当前问题仅包含实体但缺失意图（如“探迹的呢？”、“百度的呢？”），必须继承上一轮对话的**查询意图**（如“查询专利”）。
+   - **指代消歧**：如果当前问题包含代词（如“它”、“这家公司”）但缺失主语，须补全**实体名称**。
+2. **原子拆分**：将复合问题（如“查A和B”）拆解为多个独立的单点查询。
+
+# Output Format
 {{
-    "querys": [
-        "子问题1",
-        "子问题2",
-        // ...
+    "queries": [
+        "查询[主体名]的[具体业务维度]数据"
     ]
 }}
-以下是用户的查询问题。
-—-----
+
+# Context
+<History>
+{history_text}
+</History>
+
+# Current User Query
 {query}
 """
 
@@ -117,13 +126,17 @@ class McpFormatPromptTemplate(PromptTemplate):
 
 class QuerytoQueryListPromptTemplate(PromptTemplate):
     @staticmethod
-    def generate_fn(query):
-        prompt = QUERY_SPLIT_TEMPLATE.format(query=query)
+    def generate_fn(query, history_text=""):
+        prompt = QUERY_SPLIT_TEMPLATE.format(query=query, history_text=history_text)
         return prompt
 
     @staticmethod
     def parse_fn(output: str) -> Dict:
-        return output
+        data = json_output_parser(output)
+        if isinstance(data, dict) and "queries" in data and isinstance(data["queries"], list):
+            return data["queries"]
+        else:
+            return None
 
 
 class TemplateGeneratePromptTemplate(PromptTemplate):

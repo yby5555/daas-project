@@ -1,15 +1,15 @@
 #!/usr/bin/env python
 # -*- coding:utf-8 -*-
 """
-    schema.py
-    ~~~~~~~~~~~~~~~~~~~~~~~
-    
+schema.py
+~~~~~~~~~~~~~~~~~~~~~~~
 
-    
-    :author: MartinFang
-    :copyright: (c) 2025, Tungee
-    :date created: 2025-10-09, 15:39:27
-    :python version: 3.7
+
+
+:author: MartinFang
+:copyright: (c) 2025, Tungee
+:date created: 2025-10-09, 15:39:27
+:python version: 3.7
 """
 
 from dataclasses import asdict, dataclass, field
@@ -49,6 +49,7 @@ class RetrieverChainResult:
     error: Optional[BaseError] = None
     status_code: Optional[str] = None
     timecost: Optional[float] = 0
+    recall_names: Optional[List[str]] = None
 
     def to_dict(self) -> Dict:
         data_dict = asdict(self)
