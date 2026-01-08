@@ -77,7 +77,7 @@ class InnerNews(KuanghuInnerBase):
         update_time = "update_time"
 
 
-class NewsIncrementSyncTime(Base):
+class NewsIncrementSyncTime(StaticBase):
     COL_NAME = 'news_sync_time'
     DEFAULT_ID = "DEFAULT_NEWS_SYNC_ID"
 
