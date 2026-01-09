@@ -11,6 +11,7 @@
     :python version: 3.8
 """
 import json
+import logging
 
 from apps.constants.common import ES_MAX_PAGE_SIZE
 from apps.logic.enterprise_search.advance_search_query_builder import AdvanceSearchQueryBuilder
@@ -18,6 +19,8 @@ from apps.model.enterprise_search import enterprise_search
 from apps.utils.common import Error
 from apps.utils.id_helper import name_id_to_la_id
 
+
+logger = logging.getLogger('default')
 
 
 def logic_advance_search(filter_condition, fields, start, end):
@@ -58,6 +61,7 @@ def logic_advance_search(filter_condition, fields, start, end):
         return 0, Error.PARAMS_ERROR, None, None
     
     search_clause = enterprise_search.query(compound_clause).source(fields=fields)[start:end]
+    logger.info(json.dumps(search_clause.to_dict(), ensure_ascii=False))
     
     es_data = search_clause.execute().to_dict()
     

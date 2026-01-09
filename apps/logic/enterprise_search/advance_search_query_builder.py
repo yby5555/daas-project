@@ -79,7 +79,6 @@ class AdvanceSearchQueryBuilder:
         Enterprise.Field.regCapitalRmb: 10000,  # 万元->元
         Enterprise.Field.totalSubscriptionAmount: 10000,  # 万元->元
         Enterprise.Field.totalPayAmount: 10000,  # 万元->元
-        Enterprise.Field.annualTurnoverAlgV2: 10000,  # 万元->元
         Enterprise.Field.maxRatio: 0.01,  # % -> 0.00
     }
 
@@ -139,6 +138,10 @@ class AdvanceSearchQueryBuilder:
                 sub_query = AdvanceSearchQueryBuilder.name_search(op_list)
             elif field == Enterprise.Field.enterpriseType:
                 sub_query = AdvanceSearchQueryBuilder.enterprise_type_search(op_list)
+            elif field == Enterprise.Field.enterpriseScaleAlgV2:
+                sub_query = AdvanceSearchQueryBuilder.enterprise_scale_alg_v2_search(op_list)
+            elif field == Enterprise.Field.annualTurnoverAlgV2:
+                sub_query = AdvanceSearchQueryBuilder.annual_turnover_alg_v2_search(op_list)
             elif field == Recruiting.Field.recruitingPublishedTime:
                 sub_query = AdvanceSearchQueryBuilder.recruiting_published_time_search(op_list)
             else:
@@ -543,6 +546,58 @@ class AdvanceSearchQueryBuilder:
                 raise ValueError("unknown op type")
             
             query_list.append(sub_query)
+
+        return reduce(lambda x, y: x & y, query_list)
+    
+    @classmethod
+    def enterprise_scale_alg_v2_search(cls, op_list):
+        """
+        公司规模范围查询
+        
+        Args:
+            op_list: 操作列表
+
+        Returns:
+            dict: 搜索结果
+        """
+        query_list = []
+        for op_item in op_list:
+            if Operation.GTE in op_item:
+                value = op_item[Operation.GTE]
+                q = Q('range', enterpriseScaleAlgV2__min={'gte': value})
+            elif Operation.LTE in op_item:
+                value = op_item[Operation.LTE]
+                q = Q('range', enterpriseScaleAlgV2__max={'lte': value})
+            else:
+                raise ValueError("unknown op type")
+            
+            query_list.append(q)
+
+        return reduce(lambda x, y: x & y, query_list)
+    
+    @classmethod
+    def annual_turnover_alg_v2_search(cls, op_list):
+        """
+        年营业额范围查询
+        
+        Args:
+            op_list: 操作列表
+
+        Returns:
+            dict: 搜索结果
+        """
+        query_list = []
+        for op_item in op_list:
+            if Operation.GTE in op_item:
+                value = op_item[Operation.GTE]
+                q = Q('range', annualTurnoverAlgV2__min={'gte': value})
+            elif Operation.LTE in op_item:
+                value = op_item[Operation.LTE]
+                q = Q('range', annualTurnoverAlgV2__max={'lte': value})
+            else:
+                raise ValueError("unknown op type")
+            
+            query_list.append(q)
 
         return reduce(lambda x, y: x & y, query_list)
     
