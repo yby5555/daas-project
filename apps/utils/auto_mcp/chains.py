@@ -1,44 +1,45 @@
 #!/usr/bin/env python
 # -*- coding:utf-8 -*-
 """
-    chains.py
-    ~~~~~~~~~~~~~~~~~~~~~~~
-    
+chains.py
+~~~~~~~~~~~~~~~~~~~~~~~
 
-    
-    :author: MartinFang
-    :copyright: (c) 2025, Tungee
-    :date created: 2025-09-26, 17:02:58
-    :python version: 3.7
+
+
+:author: MartinFang
+:copyright: (c) 2025, Tungee
+:date created: 2025-09-26, 17:02:58
+:python version: 3.7
 """
 
-import os
 import json
+import os
 import traceback
 from typing import Any, Dict, List, Optional, Union
 
-
+from alephllm.chains.base import ChainBase, LLMChain, RunableSchema, parallel_run
+from alephllm.errors import SUCCEED_CODE, BaseError
+from alephllm.llms import LLM, LLMClientGroup
+from alephllm.llms.client import LLMResponse
+from alephllm.llms.tei import TEIEmbedding, TEIReRanker
 from alephllm.memory import Memory
-from alephllm.utils.timer import Timer
-from alephllm.utils.logger import get_logger
 from alephllm.prompts import PromptTemplate
 from alephllm.retrievers import (
     ElasticsearchBM25Retriever,
     ElasticSearchClient,
     ElasticsearchEmbeddingRetriever,
 )
-from alephllm.llms.client import LLMResponse
-from alephllm.llms import LLM, LLMClientGroup
-from alephllm.errors import SUCCEED_CODE, BaseError
-from alephllm.llms.tei import TEIEmbedding, TEIReRanker
-from alephllm.chains.base import ChainBase, LLMChain, RunableSchema, parallel_run
-
-from elasticsearch import Elasticsearch, helpers
+from alephllm.utils.logger import get_logger
+from alephllm.utils.timer import Timer
 from elastic_transport import ObjectApiResponse
+from elasticsearch import Elasticsearch, helpers
 
 from apps.utils.auto_mcp.helper import get_llm_model
+from apps.utils.auto_mcp.prompts import (
+    QuerytoQueryListPromptTemplate,
+    TemplateGeneratePromptTemplate,
+)
 from apps.utils.auto_mcp.schema import RetrieverChainResult
-from apps.utils.auto_mcp.prompts import TemplateGeneratePromptTemplate, QuerytoQueryListPromptTemplate
 
 logger = get_logger(__name__)
 
@@ -67,12 +68,6 @@ class ChainLLMBase(LLMChain):
         json_mode = kwargs.pop("json_mode", True)
         if json_mode:
             kwargs.update({"response_format": {"type": "json_object"}})
-        extra_body = {
-            "thinking": {
-                "type": "disabled",  # 不使用深度思考能力
-            }
-        }
-        kwargs.update({"extra_body": extra_body})
 
         super().__init__(llm, self.prompt_tmpl, memory=memory, **kwargs)
 
@@ -87,9 +82,9 @@ class QuerytoQueryListChain(ChainLLMBase):
 
 class RetrieveChain(ChainBase):
     def __init__(self, configs):
-        elasticsearch_url = configs['elasticsearch']['elasticsearch_url']
-        embedding_url = configs['tei']['embedding_url']
-        reranker_url = configs['tei']['reranker_url']
+        elasticsearch_url = configs["elasticsearch"]["elasticsearch_url"]
+        embedding_url = configs["tei"]["embedding_url"]
+        reranker_url = configs["tei"]["reranker_url"]
 
         es_client = ElasticSearchClient.get_client(url=elasticsearch_url)
         self.es_client = es_client
@@ -97,14 +92,14 @@ class RetrieveChain(ChainBase):
 
         embedding_client = TEIEmbedding(embedding_url)
         self.embedding_retriever = ElasticsearchEmbeddingRetriever(client=es_client, embedding=embedding_client)
-        self.index_name = configs['elasticsearch']['index_name']
+        self.index_name = configs["elasticsearch"]["index_name"]
         self.reranker = TEIReRanker(reranker_url)
 
     @staticmethod
     def _is_distinct_text(
-            text: str,
-            distinct_texts: List[str],
-            edit_distance_threshold: float = 0.8,
+        text: str,
+        distinct_texts: List[str],
+        edit_distance_threshold: float = 0.8,
     ) -> bool:
         # 基于编辑距离过滤相似文本,获取去重文本
         try:
@@ -152,10 +147,10 @@ class RetrieveChain(ChainBase):
         return examples
 
     def get_recall_data(
-            self,
-            bm25_recall_examples: List[Any],
-            embedding_recall_examples: List[Any],
-            is_only_distinct_text: bool = False,
+        self,
+        bm25_recall_examples: List[Any],
+        embedding_recall_examples: List[Any],
+        is_only_distinct_text: bool = False,
     ):
         recall_data = []
         ids_set = set()  # 防止重复
@@ -187,11 +182,11 @@ class RetrieveChain(ChainBase):
         return recall_data
 
     def get_contexts_and_sources(
-            self,
-            recall_data: List[Dict[str, Any]],
-            reranker_result: LLMResponse,
-            reranker_threshold: Optional[float] = 0.5,
-            reranker_topk: Optional[int] = 3,
+        self,
+        recall_data: List[Dict[str, Any]],
+        reranker_result: LLMResponse,
+        reranker_threshold: Optional[float] = 0.5,
+        reranker_topk: Optional[int] = 3,
     ):
         reranker_data = []
         for idx, item in enumerate(reranker_result.response):
@@ -209,11 +204,11 @@ class RetrieveChain(ChainBase):
         return reranker_data
 
     def _invoke(
-            self,
-            query: str,
-            recall_topk: int = 10,
-            reranker_topk: Optional[int] = 3,
-            **kwargs,
+        self,
+        query: str,
+        recall_topk: int = 10,
+        reranker_topk: Optional[int] = 3,
+        **kwargs,
     ) -> RetrieverChainResult:
         chain_result = RetrieverChainResult(args=query)  # schema
         code = SUCCEED_CODE
@@ -275,11 +270,11 @@ class RetrieveChain(ChainBase):
         return chain_result
 
     def invoke(
-            self,
-            query: str,
-            recall_topk: int = 2,
-            reranker_topk: Optional[int] = 2,
-            **kwargs,
+        self,
+        query: str,
+        recall_topk: int = 2,
+        reranker_topk: Optional[int] = 2,
+        **kwargs,
     ) -> RetrieverChainResult:
         with Timer() as t:
             chain_result = self._invoke(
@@ -295,12 +290,12 @@ class RetrieveChain(ChainBase):
         return chain_result
 
     def batch(
-            self,
-            queries: List[str],
-            recall_topk: int = 10,
-            workers: int = 3,
-            reranker_topk: Optional[int] = 3,
-            **kwargs,
+        self,
+        queries: List[str],
+        recall_topk: int = 10,
+        workers: int = 3,
+        reranker_topk: Optional[int] = 3,
+        **kwargs,
     ) -> List[RetrieverChainResult]:
 
         schemas = [RunableSchema(runable=self.invoke, args=(query, recall_topk, reranker_topk)) for query in queries]
@@ -311,9 +306,9 @@ class RetrieveChain(ChainBase):
 class StoreChain(ChainBase):
 
     def __init__(self, config):
-        es_index = config['elasticsearch']['index_name']
-        embedding_url = config['tei']['embedding_url']
-        es_url = config['elasticsearch']['elasticsearch_url']
+        es_index = config["elasticsearch"]["index_name"]
+        embedding_url = config["tei"]["embedding_url"]
+        es_url = config["elasticsearch"]["elasticsearch_url"]
         self.embedding = TEIEmbedding(embedding_url)
         self.es = Elasticsearch(es_url, timeout=120)
         self.es_index = es_index
@@ -324,7 +319,7 @@ class StoreChain(ChainBase):
         batch_size = 64
         # 批量插入数据
         for i in range(0, len(datas), batch_size):
-            cur_datas = datas[i: i + batch_size]
+            cur_datas = datas[i : i + batch_size]
             batch_text = [data["content"] for data in cur_datas]
             batch_embedding = self._get_batch_embedding(batch_text)
             bulk_data = []

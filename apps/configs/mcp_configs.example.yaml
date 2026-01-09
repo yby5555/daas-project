@@ -1,4 +1,12 @@
 # -------------------------------------------
+# LLM (Large Language Model) 配置
+# -------------------------------------------
+doubao-1.6-flash:
+  api_keys: ["your api_keys"]
+  api_base: "your api_base"
+  model: "your model"
+
+# -------------------------------------------
 # mcp检索器
 # -------------------------------------------
 retriver:
@@ -9,9 +17,29 @@ retriver:
   tei:
     embedding_url: ""
 
-llm:
-  api_keys: ["your api_keys"]
-  api_base: "your api_base"
-  model: "your model"
+# -------------------------------------------
+# Chain 配置
+# -------------------------------------------
+
+template_generate_chain:
+  model_config: "doubao-1.6-flash"
   temperature: 0.1
   json_mode: False
+  extra_body:  
+    thinking:  
+      type: "disabled"  
+
+query_to_query_list_chain:
+  model_config: "doubao-1.6-flash"
+  temperature: 0.1
+  json_mode: True
+  extra_body:  
+    thinking:  
+      type: "disabled"  
+
+
+# -------------------------------------------
+# MCP 工具配置 (MCP Tool Configuration)
+# -------------------------------------------
+fixed_tools: ["fuzzy_search"]
+tool_constant_json_path: "apps/constants/mcp_tools_detail.json"
