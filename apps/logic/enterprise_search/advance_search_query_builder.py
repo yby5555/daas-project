@@ -178,9 +178,15 @@ class AdvanceSearchQueryBuilder:
                 else:
                     sub_query = AdvanceSearchQueryBuilder.not_equal_all_search(field, value_list)
             elif Operation.EXIST in op_item:
-                sub_query = AdvanceSearchQueryBuilder.exist_search(field)
+                if field.startswith('has'):
+                    sub_query = AdvanceSearchQueryBuilder.has_exist_search(field)
+                else:
+                    sub_query = AdvanceSearchQueryBuilder.exist_search(field)
             elif Operation.NOT_EXIST in op_item:
-                sub_query = AdvanceSearchQueryBuilder.not_exist_search(field)
+                if field.startswith('has'):
+                    sub_query = AdvanceSearchQueryBuilder.not_has_exist_search(field)
+                else:
+                    sub_query = AdvanceSearchQueryBuilder.not_exist_search(field)
             elif Operation.GTE in op_item or Operation.LTE in op_item:
                 if field in AdvanceSearchQueryBuilder.field_scale_factors:
                     scale_factor = AdvanceSearchQueryBuilder.field_scale_factors[field]
@@ -363,7 +369,37 @@ class AdvanceSearchQueryBuilder:
     def exist_search(cls, field: str) -> Query:
         """存在查询
 
-        标签类型字段存在查询（有xxx / 是xxx）
+        标签类型字段存在查询
+        
+        Args:
+            field (str): 标签字段
+
+        Returns:
+            Query:
+
+        """
+        return Q('exists', field=field)
+    
+    @classmethod
+    def not_exist_search(cls, field: str) -> Query:
+        """不存在查询
+
+        标签类型字段不存在查询
+        
+        Args:
+            field (str): 标签字段
+
+        Returns:
+            Query:
+
+        """
+        return ~Q('exists', field=field)
+    
+    @classmethod
+    def has_exist_search(cls, field: str) -> Query:
+        """有查询
+
+        hasXXX字段为1查询
         
         Args:
             field (str): 标签字段
@@ -375,10 +411,10 @@ class AdvanceSearchQueryBuilder:
         return Q('term', **{field: 1})
     
     @classmethod
-    def not_exist_search(cls, field: str) -> Query:
-        """不存在查询
+    def not_has_exist_search(cls, field: str) -> Query:
+        """没有查询
 
-        标签类型字段不存在查询（无xxx / 不是xxx）
+        hasXXX字段为0（不等于1）查询
         
         Args:
             field (str): 标签字段
@@ -534,7 +570,7 @@ def main():
 
     filter_condition = """
 
-        {"must":[{"enterpriseType":[{"eq":[["港、澳、台","港、澳、台其他"],["国有","股份有限公司分公司(国有控股)"],["民营"]]}]}]}
+        {"must":[{"homepage":[{"exist":"1"}]}]}
 
 
     """
@@ -542,10 +578,9 @@ def main():
 
     search_clause = enterprise_search.query(compound_clause)
 
-    print(json.dumps(search_clause.to_dict(), indent=2, ensure_ascii=False))
-    
     response = search_clause.execute().to_dict()
     print(json.dumps(response, indent=2, ensure_ascii=False))
+    print(json.dumps(search_clause.to_dict(), indent=2, ensure_ascii=False))
 
 
 if __name__ == '__main__':
