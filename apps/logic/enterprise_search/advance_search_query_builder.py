@@ -18,6 +18,7 @@ from elasticsearch_dsl import Search, Q
 from elasticsearch_dsl.query import Query
 
 from apps.configs import cluster_configs
+from apps.logic.enterprise_search.address_config import PROVINCE_NAME_MAP
 from apps.logic.enterprise_search.enterprise_type_config import ENTERPRISE_TYPE_MAPPING, ENTERPRISE_TYPE_OTHER_MAPPING
 from apps.model.enterprise_search import Enterprise, Recruiting
 
@@ -132,6 +133,8 @@ class AdvanceSearchQueryBuilder:
         """
         query_list = []
         for field, op_list in condition.items():
+            field, op_list = AdvanceSearchQueryBuilder.preprocess(field, op_list)
+
             if field == Enterprise.Field.name:
                 sub_query = AdvanceSearchQueryBuilder.name_search(op_list)
             elif field == Enterprise.Field.enterpriseType:
@@ -143,7 +146,20 @@ class AdvanceSearchQueryBuilder:
                     
             query_list.append(sub_query)
 
-        return reduce(lambda x, y: x & y, query_list)    
+        return reduce(lambda x, y: x & y, query_list)
+    
+    @classmethod
+    def preprocess(cls, field, op_list):
+        """
+        条件预处理
+        """
+        if field == 'address':
+            for op_item in op_list:
+                for op, value_list in op_item.items():
+                    for value in value_list:
+                        value[0] = PROVINCE_NAME_MAP.get(value[0], value[0])
+
+        return field, op_list
     
     @classmethod
     def op_dispatch(cls, field: str, op_list: List[dict]):
@@ -566,7 +582,7 @@ def main():
 
     filter_condition = """
 
-       {"must":[{"maxRatio":[{"gte":5,"lte":20}]}]}
+       {"must":[{"address":[{"eq":[["广东","广州市"]]}]}]}
 
 
     """

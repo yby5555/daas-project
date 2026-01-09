@@ -50,9 +50,14 @@ class ESDocument(Document):
                 if isinstance(attr, elasticsearch_dsl.field.Field):
                     # 复制字段到子类中
                     setattr(cls, attr_name, attr)
+                    
                     # 记录字段名用于生成常量
-                    field_attr_dict[attr_name] = attr_name
+                    if attr.to_dict().get('name'):
+                        field_name = attr.to_dict()['name']
+                    else:
+                        field_name = attr_name
+                    field_attr_dict[attr_name] = field_name
             
             # 替换 Field 类中的属性为字符串常量
             for field_name in field_attr_dict:
-                setattr(field_class, field_name, field_name)
+                setattr(field_class, field_name, field_attr_dict[field_name])
