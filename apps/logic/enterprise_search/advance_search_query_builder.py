@@ -79,6 +79,7 @@ class AdvanceSearchQueryBuilder:
         Enterprise.Field.totalSubscriptionAmount: 10000,  # 万元->元
         Enterprise.Field.totalPayAmount: 10000,  # 万元->元
         Enterprise.Field.annualTurnoverAlgV2: 10000,  # 万元->元
+        Enterprise.Field.maxRatio: 0.01,  # % -> 0.00
     }
 
     @classmethod
@@ -561,16 +562,11 @@ class AdvanceSearchQueryBuilder:
     
 def main(): 
     import json
-
-    # 注册Enterprise文档映射
-    enterprise_search = Search(
-        using=Elasticsearch(cluster_configs['enterprise_search']['es.hosts']), 
-        index=cluster_configs['enterprise_search']["es.index"]
-    )
+    from apps.model.enterprise_search import enterprise_search
 
     filter_condition = """
 
-        {"must":[{"homepage":[{"exist":"1"}]}]}
+       {"must":[{"maxRatio":[{"gte":5,"lte":20}]}]}
 
 
     """
