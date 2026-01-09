@@ -18,6 +18,7 @@ from elasticsearch_dsl import Search, Q
 from elasticsearch_dsl.query import Query
 
 from apps.configs import cluster_configs
+from apps.logic.enterprise_search.address_config import PROVINCE_NAME_MAP
 from apps.logic.enterprise_search.enterprise_type_config import ENTERPRISE_TYPE_MAPPING, ENTERPRISE_TYPE_OTHER_MAPPING
 from apps.model.enterprise_search import Enterprise, Recruiting
 
@@ -78,7 +79,7 @@ class AdvanceSearchQueryBuilder:
         Enterprise.Field.regCapitalRmb: 10000,  # 万元->元
         Enterprise.Field.totalSubscriptionAmount: 10000,  # 万元->元
         Enterprise.Field.totalPayAmount: 10000,  # 万元->元
-        Enterprise.Field.annualTurnoverAlgV2: 10000,  # 万元->元
+        Enterprise.Field.maxRatio: 0.01,  # % -> 0.00
     }
 
     @classmethod
@@ -131,10 +132,16 @@ class AdvanceSearchQueryBuilder:
         """
         query_list = []
         for field, op_list in condition.items():
+            field, op_list = AdvanceSearchQueryBuilder.preprocess(field, op_list)
+
             if field == Enterprise.Field.name:
                 sub_query = AdvanceSearchQueryBuilder.name_search(op_list)
             elif field == Enterprise.Field.enterpriseType:
                 sub_query = AdvanceSearchQueryBuilder.enterprise_type_search(op_list)
+            elif field == Enterprise.Field.enterpriseScaleAlgV2:
+                sub_query = AdvanceSearchQueryBuilder.enterprise_scale_alg_v2_search(op_list)
+            elif field == Enterprise.Field.annualTurnoverAlgV2:
+                sub_query = AdvanceSearchQueryBuilder.annual_turnover_alg_v2_search(op_list)
             elif field == Recruiting.Field.recruitingPublishedTime:
                 sub_query = AdvanceSearchQueryBuilder.recruiting_published_time_search(op_list)
             else:
@@ -142,7 +149,20 @@ class AdvanceSearchQueryBuilder:
                     
             query_list.append(sub_query)
 
-        return reduce(lambda x, y: x & y, query_list)    
+        return reduce(lambda x, y: x & y, query_list)
+    
+    @classmethod
+    def preprocess(cls, field, op_list):
+        """
+        条件预处理
+        """
+        if field == 'address':
+            for op_item in op_list:
+                for op, value_list in op_item.items():
+                    for value in value_list:
+                        value[0] = PROVINCE_NAME_MAP.get(value[0], value[0])
+
+        return field, op_list
     
     @classmethod
     def op_dispatch(cls, field: str, op_list: List[dict]):
@@ -178,9 +198,15 @@ class AdvanceSearchQueryBuilder:
                 else:
                     sub_query = AdvanceSearchQueryBuilder.not_equal_all_search(field, value_list)
             elif Operation.EXIST in op_item:
-                sub_query = AdvanceSearchQueryBuilder.exist_search(field)
+                if field.startswith('has'):
+                    sub_query = AdvanceSearchQueryBuilder.has_exist_search(field)
+                else:
+                    sub_query = AdvanceSearchQueryBuilder.exist_search(field)
             elif Operation.NOT_EXIST in op_item:
-                sub_query = AdvanceSearchQueryBuilder.not_exist_search(field)
+                if field.startswith('has'):
+                    sub_query = AdvanceSearchQueryBuilder.not_has_exist_search(field)
+                else:
+                    sub_query = AdvanceSearchQueryBuilder.not_exist_search(field)
             elif Operation.GTE in op_item or Operation.LTE in op_item:
                 if field in AdvanceSearchQueryBuilder.field_scale_factors:
                     scale_factor = AdvanceSearchQueryBuilder.field_scale_factors[field]
@@ -363,7 +389,37 @@ class AdvanceSearchQueryBuilder:
     def exist_search(cls, field: str) -> Query:
         """存在查询
 
-        标签类型字段存在查询（有xxx / 是xxx）
+        标签类型字段存在查询
+        
+        Args:
+            field (str): 标签字段
+
+        Returns:
+            Query:
+
+        """
+        return Q('exists', field=field)
+    
+    @classmethod
+    def not_exist_search(cls, field: str) -> Query:
+        """不存在查询
+
+        标签类型字段不存在查询
+        
+        Args:
+            field (str): 标签字段
+
+        Returns:
+            Query:
+
+        """
+        return ~Q('exists', field=field)
+    
+    @classmethod
+    def has_exist_search(cls, field: str) -> Query:
+        """有查询
+
+        hasXXX字段为1查询
         
         Args:
             field (str): 标签字段
@@ -375,10 +431,10 @@ class AdvanceSearchQueryBuilder:
         return Q('term', **{field: 1})
     
     @classmethod
-    def not_exist_search(cls, field: str) -> Query:
-        """不存在查询
+    def not_has_exist_search(cls, field: str) -> Query:
+        """没有查询
 
-        标签类型字段不存在查询（无xxx / 不是xxx）
+        hasXXX字段为0（不等于1）查询
         
         Args:
             field (str): 标签字段
@@ -494,6 +550,58 @@ class AdvanceSearchQueryBuilder:
         return reduce(lambda x, y: x & y, query_list)
     
     @classmethod
+    def enterprise_scale_alg_v2_search(cls, op_list):
+        """
+        公司规模范围查询
+        
+        Args:
+            op_list: 操作列表
+
+        Returns:
+            dict: 搜索结果
+        """
+        query_list = []
+        for op_item in op_list:
+            if Operation.GTE in op_item:
+                value = op_item[Operation.GTE]
+                q = Q('range', enterpriseScaleAlgV2__min={'gte': value})
+            elif Operation.LTE in op_item:
+                value = op_item[Operation.LTE]
+                q = Q('range', enterpriseScaleAlgV2__max={'lte': value})
+            else:
+                raise ValueError("unknown op type")
+            
+            query_list.append(q)
+
+        return reduce(lambda x, y: x & y, query_list)
+    
+    @classmethod
+    def annual_turnover_alg_v2_search(cls, op_list):
+        """
+        年营业额范围查询
+        
+        Args:
+            op_list: 操作列表
+
+        Returns:
+            dict: 搜索结果
+        """
+        query_list = []
+        for op_item in op_list:
+            if Operation.GTE in op_item:
+                value = op_item[Operation.GTE]
+                q = Q('range', annualTurnoverAlgV2__min={'gte': value})
+            elif Operation.LTE in op_item:
+                value = op_item[Operation.LTE]
+                q = Q('range', annualTurnoverAlgV2__max={'lte': value})
+            else:
+                raise ValueError("unknown op type")
+            
+            query_list.append(q)
+
+        return reduce(lambda x, y: x & y, query_list)
+    
+    @classmethod
     def recruiting_published_time_search(cls, op_list):
         """招聘岗位发布时间查询
 
@@ -525,16 +633,11 @@ class AdvanceSearchQueryBuilder:
     
 def main(): 
     import json
-
-    # 注册Enterprise文档映射
-    enterprise_search = Search(
-        using=Elasticsearch(cluster_configs['enterprise_search']['es.hosts']), 
-        index=cluster_configs['enterprise_search']["es.index"]
-    )
+    from apps.model.enterprise_search import enterprise_search
 
     filter_condition = """
 
-        {"must":[{"enterpriseType":[{"eq":[["港、澳、台","港、澳、台其他"],["国有","股份有限公司分公司(国有控股)"],["民营"]]}]}]}
+       {"must":[{"address":[{"eq":[["广东","广州市"]]}]}]}
 
 
     """
@@ -542,10 +645,9 @@ def main():
 
     search_clause = enterprise_search.query(compound_clause)
 
-    print(json.dumps(search_clause.to_dict(), indent=2, ensure_ascii=False))
-    
     response = search_clause.execute().to_dict()
     print(json.dumps(response, indent=2, ensure_ascii=False))
+    print(json.dumps(search_clause.to_dict(), indent=2, ensure_ascii=False))
 
 
 if __name__ == '__main__':

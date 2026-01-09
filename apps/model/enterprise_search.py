@@ -131,6 +131,7 @@ class Enterprise(ESDocument):
             }
         )
 
+        homepage = Text()  # 官网
         hasICP = Short()  # 有无ICP备案
         ICPListNumber = Integer()  # ICP备案数量
         filingAuditTimeList = Date(format="yyyy-MM-dd")  # ICP备案时间
