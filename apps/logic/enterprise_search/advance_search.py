@@ -16,6 +16,7 @@ import logging
 from apps.constants.common import ES_MAX_PAGE_SIZE
 from apps.logic.enterprise_search.advance_search_query_builder import AdvanceSearchQueryBuilder
 from apps.model.enterprise_search import enterprise_search
+from apps.model.enterprise_search import Enterprise
 from apps.utils.common import Error
 from apps.utils.id_helper import name_id_to_la_id
 
@@ -42,8 +43,56 @@ def logic_advance_search(filter_condition, fields, start, end):
         return 0, Error.PARAMS_ERROR, None, None
     
     try:
-        fields = json.loads(fields)
-        assert isinstance(fields, list)
+        if fields:
+            fields = json.loads(fields)
+            assert isinstance(fields, list)
+        else:
+            # if fields is None:
+            #     fields = [
+            #         'name', 'regCapital', 'homepage',
+            #         'foundTime', 'contactNumber', 'legalRepresentative',
+            #         'operator', 'socialCreditCode', 'regNumber', 'convertCount',
+            #         'isTopEnterprise', 'isHighTechEnterprise', 'isGazelleEnterprise',
+            #         'isUnicornEnterprise', 'calEnterpriseScale', 'financingSeries',
+            #         'hasStock', 'stockDelisted', 'enterpriseScaleAlgValueV2', 'logo', 'hasKeyman',
+            #     ]
+            # if 'calEnterpriseScale' in fields:
+            #     fields.append('calEnterpriseScaleAlg')
+            #     fields.append('enterpriseScaleAlgValueV2')
+            # if 'annualTurnover' in fields:
+            #     fields.append('annualTurnoverAlg')
+            #     fields.append('annualTurnoverAlgValueV2')
+            # fields.append('isSpecializedAndNew')
+            # fields.append('isSpecializedAndNewGiant')
+            # fields.append('isTechnologic')
+            # # 以下三个字段用于官网绿牌判断
+            # fields.append("homepageReachability")
+            # fields.append("homepageVerifyedByAttribute")
+            # fields.append("homepageVerifyedByICP")
+            # fields.append("hasHomepageVerified")
+            # # 决策人标签
+            # fields.append("hasKeyDecisionKp")
+            # fields.append("hasFinalDecisionKp")
+
+            fields = [
+                Enterprise.Field.name,
+                Enterprise.Field.regCapitalRmb,
+                Enterprise.Field.socialCreditCode,
+                Enterprise.Field.regNumber,
+                Enterprise.Field.foundTime,
+                Enterprise.Field.homepage,
+                Enterprise.Field.hasStock,
+                Enterprise.Field.isTopEnterprise,
+                Enterprise.Field.isHighTechEnterprise,
+                Enterprise.Field.isUnicornEnterprise,
+                Enterprise.Field.isGazelleEnterprise,
+                Enterprise.Field.isSpecializedAndNew,
+                Enterprise.Field.isSpecializedAndNewGiant,
+                Enterprise.Field.enterpriseScaleAlgV2,
+                Enterprise.Field.annualTurnoverAlgV2,
+                'address',
+            ]
+            
     except:
         return 0, Error.PARAMS_ERROR, None, None
     
