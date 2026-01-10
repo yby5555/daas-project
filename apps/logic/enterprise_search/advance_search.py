@@ -110,10 +110,15 @@ def logic_advance_search(filter_condition, fields, start, end):
         return 0, Error.PARAMS_ERROR, None, None
     
     search_clause = enterprise_search.query(compound_clause).source(fields=fields)[start:end]
-    logger.info(json.dumps(search_clause.to_dict(), ensure_ascii=False))
     
     es_data = search_clause.execute().to_dict()
     
+    logger.info(
+        'advance_search: {}; took: {} ms'.format(
+            json.dumps(search_clause.to_dict(), ensure_ascii=False),
+            es_data.get('took')
+        )
+    )
     total = es_data["hits"]["total"]["value"]
     hits = es_data["hits"]["hits"]
     result_list = list()
