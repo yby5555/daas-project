@@ -289,7 +289,7 @@ class AdvanceSearchQueryBuilder:
         # 构建should查询条件列表
         should_list = []
         for value in value_list:
-            should_list.append(Q('match_phrase', **{field: value}))
+            should_list.append(Q('match_phrase', **{field: {"query":value, "analyzer": "ik_smart"}}))
 
         # 合并所有should查询条件
         compound_clause = Q('bool', should=should_list)
@@ -316,7 +316,7 @@ class AdvanceSearchQueryBuilder:
         # 构建must_not查询条件列表
         must_not_list = []
         for value in value_list:
-            must_not_list.append(Q('match_phrase', **{field: value}))
+            must_not_list.append(Q('match_phrase', **{field: {"query":value, "analyzer": "ik_smart"}}))
 
         # 合并所有must_not查询条件
         compound_clause = Q('bool', must_not=must_not_list)
@@ -533,9 +533,9 @@ class AdvanceSearchQueryBuilder:
             query: 查询语句
         """
         if op == Operation.IN:
-            query = AdvanceSearchQueryBuilder.contain_any_search('name.short', value_list)
+            query = AdvanceSearchQueryBuilder.contain_any_search('name', value_list)
         elif op == Operation.NIN:
-            query = AdvanceSearchQueryBuilder.not_contain_all_search('name.short', value_list)
+            query = AdvanceSearchQueryBuilder.not_contain_all_search('name', value_list)
         else:
             raise ValueError("unknown op type")
 
