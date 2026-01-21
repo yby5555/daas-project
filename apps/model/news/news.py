@@ -13,12 +13,12 @@
 """
 from pymongo import IndexModel
 
-from apps.model.base import Base, KuanghuInnerBase
+from apps.model.base import Base, KuanghuInnerBase, StaticBase
 from apps.configs import cluster_configs
 from apps.datasource.es import Connector, es_client
 
 
-class News(Base):
+class News(StaticBase):
     """
     """
 
@@ -77,7 +77,7 @@ class InnerNews(KuanghuInnerBase):
         update_time = "update_time"
 
 
-class NewsIncrementSyncTime(Base):
+class NewsIncrementSyncTime(StaticBase):
     COL_NAME = 'news_sync_time'
     DEFAULT_ID = "DEFAULT_NEWS_SYNC_ID"
 

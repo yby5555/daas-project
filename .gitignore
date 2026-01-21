@@ -52,6 +52,8 @@ nacos-data/
 configs.py
 third_party_config.yaml
 
+apps/utils/aes_configs.py
+
 # wiki
 wiki/
 funcwiki

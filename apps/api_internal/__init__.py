@@ -68,7 +68,7 @@ internal_blueprint_configs = [
     ('apps.api_internal.new_retail', 'new_retail_api', '/daas/new_retail'),
     ('apps.api_internal.website', 'website_api', '/daas/website'),
     ('apps.api_internal.culture_tourism', 'culture_tourism_api', '/daas/culture_tourism'),
-    ('apps.api_internal.auto_mcp', 'auto_mcp_api', '/daas/auto_mcp'),
+    # ('apps.api_internal.auto_mcp', 'auto_mcp_api', '/daas/auto_mcp'),
     ('apps.api_internal.news', 'news_api', '/daas/news'),
     ('apps.api_internal.medical', 'medical_api', '/daas/medical'),
     ('apps.api_internal.agricultural', 'agricultural_api', '/daas/agricultural'),

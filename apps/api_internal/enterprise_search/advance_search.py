@@ -44,10 +44,10 @@ def advance_search():
     start = request.form.get('start', type=int, default=0)
     end = request.form.get('end', type=int, default=10)
     filter_condition = request.form.get('filter')
-    fields = request.form.get('fields', default='[]')
+    fields = request.form.get('fields')
 
     code, error, result, req_info = logic_advance_search(filter_condition, fields, start, end)
 
     if code != 1:
         return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
-    return jsonify(stat=1, data=result, reqInof=req_info), HTTPStatus.OK
+    return jsonify(stat=1, data=result, reqInfo=req_info), HTTPStatus.OK

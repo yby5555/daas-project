@@ -16,7 +16,7 @@ import unittest
 from packaging import version
 
 from elasticsearch import Elasticsearch
-from elasticsearch.dsl import Search
+from elasticsearch_dsl import Search
 
 
 # 添加项目路径

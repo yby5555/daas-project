@@ -12,10 +12,11 @@
     :python version: 3.8
 """
 from elasticsearch import Elasticsearch
-from elasticsearch.dsl import (Date, Document, Double, Float, Integer, Join,
+from elasticsearch_dsl import (Date, Document, Double, Float, Integer, Join,
                                Keyword, Object, Search, Short, Text, Nested)
 
 from apps.configs import cluster_configs
+from apps.datasource.es import Connector
 from apps.model.es_base import ESDocument
 
 
@@ -27,6 +28,11 @@ enterprise_search = Search(
 
 class Enterprise(ESDocument):
     """企业主文档"""
+
+    es_connector = Connector(
+        es_client=Elasticsearch(cluster_configs['enterprise_search']['es.hosts']), 
+        index=cluster_configs['enterprise_search']["es.index"]
+    )
     
     class Field:
         """字段定义和常量类"""
@@ -125,6 +131,7 @@ class Enterprise(ESDocument):
             }
         )
 
+        homepage = Text()  # 官网
         hasICP = Short()  # 有无ICP备案
         ICPListNumber = Integer()  # ICP备案数量
         filingAuditTimeList = Date(format="yyyy-MM-dd")  # ICP备案时间
