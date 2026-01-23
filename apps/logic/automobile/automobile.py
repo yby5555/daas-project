@@ -853,11 +853,12 @@ def logic_manufacturer_on_sale_car_model_list(manufacturer_id, page_index, page_
         CarModel.Field.carTrimList
     }
 
-    sort = {
-        CarModel.Field.launchTime:-1,
-        CarModel.Field._id: 1
 
-    }
+    sort = [
+        (CarModel.Field.launchTime, -1),
+        (CarModel.Field._id, 1)
+    ]
+
 
     car_model_list, total = query_mongo(CarModel, query, fields=fields, sort=sort, page=page_index, size=page_size)
 
@@ -1151,10 +1152,11 @@ def logic_manufacturer_car_trim_list(
 
     }
 
-    sort = {
-        CarTrim.Field.launchTime:-1,
+    sort = [
+        (CarTrim.Field.launchTime, -1)
+    ]
 
-    }
+
 
     car_Trim_list, total = query_mongo(CarTrim, query, fields=fields, sort=sort, page=page_index, size=page_size)
 
@@ -1321,11 +1323,10 @@ def logic_manufacturer_dealer_list(
         Dealer.Field.businessDistrict,
         Dealer.Field.businessType,
     }
+    sort = [
+        (CarModel.Field._id, 1)
+    ]
 
-    sort = {
-        CarModel.Field._id: 1
-
-    }
 
     Dealerv_list, total = query_mongo(Dealer, query, fields=fields, sort=sort, page=page_index, size=page_size)
 
