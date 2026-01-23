@@ -430,8 +430,6 @@ def logic_manufacturer_details(manufacturer_id):
             new_manufacturer_item[Manufacturer.Field.brandStoreNum] = len(
                 manufacturer_item.get(Manufacturer.Field.brandStoreList, []))
             manufacturer_item.pop(Manufacturer.Field.brandStoreList)
-            manufacturer_item.pop(Manufacturer.Field._id)
-            new_manufacturer_item.update(manufacturer_item)
             num = query_six_month_to_num(CarStatistics,
                                          {
                                              CarStatistics.Field.nameId: manufacturer_id,
@@ -442,7 +440,8 @@ def logic_manufacturer_details(manufacturer_id):
                                          })
             if num:
                 new_manufacturer_item[Manufacturer.Field.brandMonthSales] = num.get(CarStatistics.Field.num, 0)
-
+        manufacturer_item.pop(Manufacturer.Field._id)
+        new_manufacturer_item.update(manufacturer_item)
         return 1, {}, new_manufacturer_item, None
 
     return 0, Error.GET_DATA_FAIL, None, None
