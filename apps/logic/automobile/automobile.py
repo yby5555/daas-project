@@ -389,7 +389,7 @@ def logic_manufacturer_details(manufacturer_id):
     try:
         manufacturer_id = la_id_to_name_id(manufacturer_id)
     except AssertionError:
-        return 0, Error.PARAMS_ERROR, None
+        return 0, Error.PARAMS_ERROR, None, None
 
     query = {}
     # 构造查询条件
@@ -443,9 +443,9 @@ def logic_manufacturer_details(manufacturer_id):
             if num:
                 new_manufacturer_item[Manufacturer.Field.brandMonthSales] = num.get(CarStatistics.Field.num, 0)
 
-        return 1, {}, new_manufacturer_item
+        return 1, {}, new_manufacturer_item, None
 
-    return 0, Error.GET_DATA_FAIL, None
+    return 0, Error.GET_DATA_FAIL, None, None
 
 
 def parse_foot_traffic(traffic):
@@ -477,7 +477,7 @@ def logic_manufacturer_business_layout(manufacturer_id, province):
     try:
         manufacturer_id = la_id_to_name_id(manufacturer_id)
     except AssertionError:
-        return 0, Error.PARAMS_ERROR, None
+        return 0, Error.PARAMS_ERROR, None, None
 
     query = {}
     # 构造查询条件
@@ -494,7 +494,7 @@ def logic_manufacturer_business_layout(manufacturer_id, province):
 
     if manufacturer_item:
         if not manufacturer_item.get(Manufacturer.Field.brandStoreList):
-            return 1, {}, {"storeLayout": []}
+            return 1, {}, {"storeLayout": []}, None
 
 
         Dealer_cursor = Dealer.s_col.find(
@@ -557,7 +557,7 @@ def logic_manufacturer_business_layout(manufacturer_id, province):
                         }
                     }
         if not city_dict:
-            return 1, {}, {"storeLayout": []}
+            return 1, {}, {"storeLayout": []}, None
 
 
         today = date.today()
@@ -615,9 +615,9 @@ def logic_manufacturer_business_layout(manufacturer_id, province):
             # 补充入驻商圈数量和平均客流量
 
 
-            return 1, {}, {"storeLayout": result_addr_list}
+            return 1, {}, {"storeLayout": result_addr_list}, None
 
-    return 0, Error.GET_DATA_FAIL, None
+    return 0, Error.GET_DATA_FAIL, None, None
 
 
 def logic_manufacturer_car_model_launch_trend(manufacturer_id):
@@ -640,7 +640,7 @@ def logic_manufacturer_car_model_launch_trend(manufacturer_id):
     try:
         manufacturer_id = la_id_to_name_id(manufacturer_id)
     except AssertionError:
-        return 0, Error.PARAMS_ERROR, None
+        return 0, Error.PARAMS_ERROR, None, None
 
     CarModel_cursor = CarModel.s_col.find(
         {
@@ -675,9 +675,9 @@ def logic_manufacturer_car_model_launch_trend(manufacturer_id):
         for y, s in sorted(carTrim_year_stats.items())
     ]
     if carModelStatusList:
-        return 1, {}, {"carModelStatusList": carModelStatusList,"carTrimStatusList":carTrimStatusList}
+        return 1, {}, {"carModelStatusList": carModelStatusList,"carTrimStatusList":carTrimStatusList}, None
 
-    return 0, Error.GET_DATA_FAIL, None
+    return 0, Error.GET_DATA_FAIL, None, None
 
 
 def logic_manufacturer_car_trim_launch_trend(manufacturer_id):
@@ -695,7 +695,7 @@ def logic_manufacturer_car_trim_launch_trend(manufacturer_id):
     try:
         manufacturer_id = la_id_to_name_id(manufacturer_id)
     except AssertionError:
-        return 0, Error.PARAMS_ERROR, None
+        return 0, Error.PARAMS_ERROR, None, None
 
     CarModel_cursor = CarModel.s_col.find(
         {
@@ -751,9 +751,9 @@ def logic_manufacturer_car_trim_launch_trend(manufacturer_id):
         for y, s in sorted(year_stats.items())
     ]
     if carStatusList:
-        return 1, {}, {"carTrimLaunchTrend": carStatusList}
+        return 1, {}, {"carTrimLaunchTrend": carStatusList}, None
 
-    return 0, Error.GET_DATA_FAIL, None
+    return 0, Error.GET_DATA_FAIL, None, None
 
 
 def logic_manufacturer_car_type_price_distribution(manufacturer_id, level=None):
@@ -772,7 +772,7 @@ def logic_manufacturer_car_type_price_distribution(manufacturer_id, level=None):
     try:
         manufacturer_id = la_id_to_name_id(manufacturer_id)
     except AssertionError:
-        return 0, Error.PARAMS_ERROR, None
+        return 0, Error.PARAMS_ERROR, None, None
     query = {
         CarModel.Field._id: manufacturer_id,
 
@@ -810,9 +810,9 @@ def logic_manufacturer_car_type_price_distribution(manufacturer_id, level=None):
     if total != 0:
         carStatusList = [{"priceRange": label, "percentage": f"{round(count / total * 100, 2)}%", "num": count} for
                          label, count in counts.items()]
-        return 1, {}, {"carTypePriceDistribution": carStatusList}
+        return 1, {}, {"carTypePriceDistribution": carStatusList}, None
 
-    return 0, Error.GET_DATA_FAIL, None
+    return 0, Error.GET_DATA_FAIL, None, None
 
 
 def logic_manufacturer_on_sale_car_model_list(manufacturer_id, page_index, page_size):
@@ -834,12 +834,12 @@ def logic_manufacturer_on_sale_car_model_list(manufacturer_id, page_index, page_
     try:
         manufacturer_id = la_id_to_name_id(manufacturer_id)
     except AssertionError:
-        return 0, Error.PARAMS_ERROR, None
+        return 0, Error.PARAMS_ERROR, None, None
 
     try:
         (page_index or page_size)
     except AssertionError:
-        return 0, Error.PARAMS_ERROR, None
+        return 0, Error.PARAMS_ERROR, None, None
 
     query = {
         CarModel.Field._id: manufacturer_id,
@@ -902,7 +902,7 @@ def logic_manufacturer_car_model_sales_ranking(manufacturer_id,level):
     try:
         manufacturer_id = la_id_to_name_id(manufacturer_id)
     except AssertionError:
-        return 0, Error.PARAMS_ERROR, None
+        return 0, Error.PARAMS_ERROR, None, None
 
     query = {
         CarModel.Field.manufacturerId: manufacturer_id,
@@ -968,7 +968,7 @@ def logic_manufacturer_national_sales_ranking(manufacturer_id, year, month):
     try:
         manufacturer_id = la_id_to_name_id(manufacturer_id)
     except AssertionError:
-        return 0, Error.PARAMS_ERROR, None
+        return 0, Error.PARAMS_ERROR, None, None
 
     query = {
         CarModel.Field._id: manufacturer_id,
@@ -1090,7 +1090,7 @@ def logic_manufacturer_car_trim_list(
     try:
         manufacturer_id = la_id_to_name_id(manufacturer_id)
     except AssertionError:
-        return 0, Error.PARAMS_ERROR, None
+        return 0, Error.PARAMS_ERROR, None, None
     # 翻页参数
     page_index = page_index
     page_size = page_size
@@ -1245,7 +1245,7 @@ def logic_manufacturer_dealer_list(
     try:
         manufacturer_id = la_id_to_name_id(manufacturer_id)
     except AssertionError:
-        return 0, Error.PARAMS_ERROR, None
+        return 0, Error.PARAMS_ERROR, None, None
 
     query={
         Dealer.Field.manufacturerIdList:{
@@ -1394,7 +1394,7 @@ def logic_manufacturer_business_district_traffic_ranking(manufacturer_id):
     try:
         manufacturer_id = la_id_to_name_id(manufacturer_id)
     except AssertionError:
-        return 0, Error.PARAMS_ERROR, None
+        return 0, Error.PARAMS_ERROR, None, None
 
     query = {}
     # 构造查询条件
