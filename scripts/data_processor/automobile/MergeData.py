@@ -1253,7 +1253,11 @@ def handle_data():
         print(f"Processed {total_processed} dealers. Done.")
 
     # === 3. Update Car Brand Logic (Original) ===
+    count = 0
     for item in SpiderDistributor.s_col.find({}):
+        count += 1
+        if count % 2000 == 0:
+            print(f"Update Car Brand Logic: Processed {count} items...")
         hotModelsList = item.get(SpiderDistributor.Field.hotModelsList, [])
         hotModelsIdList = [item.get('id') for item in hotModelsList]
         CarModel_item = list(SpiderCarModel.s_col.find({SpiderCarModel.Field._id: {"$in": hotModelsIdList}},

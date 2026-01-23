@@ -33,7 +33,7 @@ from apps.logic.automobile.automobile import (
 from apps.logic.permission import sign_auth
 from apps.utils.common import validate_pagination_params
 
-api = Blueprint('automobile_api', __name__)
+api = Blueprint('automobile_api', __name__,url_prefix='/automobile_api')
 
 
 @api.route('/manufacturer/search', methods=['POST'])
