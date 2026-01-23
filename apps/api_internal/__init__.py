@@ -73,6 +73,7 @@ internal_blueprint_configs = [
     ('apps.api_internal.medical', 'medical_api', '/daas/medical'),
     ('apps.api_internal.agricultural', 'agricultural_api', '/daas/agricultural'),
     ('apps.api_internal.enterprise_search', 'enterprise_search_api', '/daas/enterprise_search'),
+    ('apps.api_internal.automobile', 'automobile_api', '/daas/automobile'),
 ]
 
 
