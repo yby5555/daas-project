@@ -83,7 +83,7 @@ class Dealer(StaticBase):
             IndexModel([(cls.Field.province, 1)], background=True),
             IndexModel([(cls.Field.city, 1)], background=True),
             IndexModel([(cls.Field.district, 1)], background=True),
-            IndexModel([(cls.Field.province, 1)], background=True),
+            IndexModel([(cls.Field.dealerType, 1)], background=True),
             IndexModel([(cls.Field.Revenue, 1)], sparse=True, background=True)
         ]
         cls.p_col.create_indexes(INDEXES)
