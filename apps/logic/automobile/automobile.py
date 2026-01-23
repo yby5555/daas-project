@@ -293,10 +293,10 @@ def logic_manufacturer_search(form_data):
     # 年销售量
     annual_sales_volume = {}
     if form_data.get("annualSalesVolumeMin"):
-        annual_sales_volume_min = int(form_data.get("annualSalesVolumeMin"))
+        annual_sales_volume_min = form_data.get("annualSalesVolumeMin", type=int)
         annual_sales_volume['$gte'] = annual_sales_volume_min
     if form_data.get("annualSalesVolumeMax"):
-        annual_sales_volume_max = form_data.get("annualSalesVolumeMax")
+        annual_sales_volume_max = form_data.get("annualSalesVolumeMax", type=int)
         annual_sales_volume['$lte'] = annual_sales_volume_max
     if annual_sales_volume:
         query.update({
