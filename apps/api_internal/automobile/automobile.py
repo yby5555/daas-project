@@ -78,7 +78,7 @@ def manufacturer_search():
     return jsonify(stat=1, data=result), HTTPStatus.OK
 
 
-@api.route('/manufacturer/details')
+@api.route('/manufacturer/details', methods=["GET"])
 @sign_auth
 @limiter.limit("50 per second")
 def manufacturer_details():
@@ -120,7 +120,7 @@ def manufacturer_details():
     return jsonify(stat=1, data=result), HTTPStatus.OK
 
 
-@api.route('/manufacturer/business_layout')
+@api.route('/manufacturer/business_layout', methods=["GET"])
 @sign_auth
 @limiter.limit("50 per second")
 def manufacturer_business_layout():
@@ -148,7 +148,7 @@ def manufacturer_business_layout():
     return jsonify(stat=1, data=result), HTTPStatus.OK
 
 
-@api.route('/manufacturer/business_district_traffic_ranking')
+@api.route('/manufacturer/business_district_traffic_ranking', methods=["GET"])
 @sign_auth
 @limiter.limit("50 per second")
 def manufacturer_business_district_traffic_ranking():
@@ -175,7 +175,7 @@ def manufacturer_business_district_traffic_ranking():
     return jsonify(stat=1, data=result), HTTPStatus.OK
 
 
-@api.route('/manufacturer/car_model_launch_trend')
+@api.route('/manufacturer/car_model_launch_trend', methods=["GET"])
 @sign_auth
 @limiter.limit("50 per second")
 def manufacturer_car_model_launch_trend():
@@ -203,7 +203,7 @@ def manufacturer_car_model_launch_trend():
     return jsonify(stat=1, data=result), HTTPStatus.OK
 
 
-@api.route('/manufacturer/car_type_price_distribution')
+@api.route('/manufacturer/car_type_price_distribution', methods=["GET"])
 @sign_auth
 @limiter.limit("50 per second")
 def manufacturer_car_type_price_distribution():
@@ -227,7 +227,7 @@ def manufacturer_car_type_price_distribution():
     return jsonify(stat=1, data=result), HTTPStatus.OK
 
 
-@api.route('/manufacturer/on_sale_car_model_list')
+@api.route('/manufacturer/on_sale_car_model_list', methods=["GET"])
 @sign_auth
 @limiter.limit("50 per second")
 def manufacturer_on_sale_car_model_list():
@@ -256,7 +256,7 @@ def manufacturer_on_sale_car_model_list():
     return jsonify(stat=1, data=result), HTTPStatus.OK
 
 
-@api.route('/manufacturer/intra_brand_sales_ranking')
+@api.route('/manufacturer/intra_brand_sales_ranking', methods=["GET"])
 @sign_auth
 @limiter.limit("50 per second")
 def manufacturer_intra_brand_sales_ranking():
@@ -284,7 +284,7 @@ def manufacturer_intra_brand_sales_ranking():
     return jsonify(stat=1, data=result), HTTPStatus.OK
 
 
-@api.route('/manufacturer/national_sales_ranking')
+@api.route('/manufacturer/national_sales_ranking', methods=["GET"])
 @sign_auth
 @limiter.limit("50 per second")
 def manufacturer_national_sales_ranking():
@@ -314,7 +314,7 @@ def manufacturer_national_sales_ranking():
     return jsonify(stat=1, data=result), HTTPStatus.OK
 
 
-@api.route('/manufacturer/car_trim_list')
+@api.route('/manufacturer/car_trim_list', methods=["GET"])
 @sign_auth
 @limiter.limit("50 per second")
 def manufacturer_car_trim_list():
@@ -369,7 +369,7 @@ def manufacturer_car_trim_list():
     return jsonify(stat=1, data=result), HTTPStatus.OK
 
 
-@api.route('/manufacturer/dealer_list')
+@api.route('/manufacturer/dealer_list', methods=["GET"])
 @sign_auth
 @limiter.limit("50 per second")
 def manufacturer_dealer_list():
