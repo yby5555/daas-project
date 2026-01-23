@@ -10,6 +10,7 @@
     :date created: 2025-12-16
     :python version: 3.8
 """
+from pymongo import IndexModel
 from apps.model.base import StaticBase
 
 
@@ -73,3 +74,16 @@ class Dealer(StaticBase):
         EnterpriseEntity = 'EnterpriseEntity'
         EnterpriseEntityId = 'EnterpriseEntityId'
         Revenue = 'Revenue'
+
+    @classmethod
+    def create_indexes(cls):
+        INDEXES = [
+            # 基础过滤：厂商ID (注意这是个数组字段，MongoDB会自动为数组元素建索引)
+            IndexModel([(cls.Field.manufacturerIdList, 1)], background=True),
+            IndexModel([(cls.Field.province, 1)], background=True),
+            IndexModel([(cls.Field.city, 1)], background=True),
+            IndexModel([(cls.Field.district, 1)], background=True),
+            IndexModel([(cls.Field.province, 1)], background=True),
+            IndexModel([(cls.Field.Revenue, 1)], sparse=True, background=True)
+        ]
+        cls.p_col.create_indexes(INDEXES)

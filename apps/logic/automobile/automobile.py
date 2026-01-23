@@ -643,7 +643,7 @@ def logic_manufacturer_car_model_launch_trend(manufacturer_id):
 
     CarModel_cursor = CarModel.s_col.find(
         {
-            CarModel.Field._id: manufacturer_id,
+            CarModel.Field.manufacturerId: manufacturer_id,
         }, {
             CarModel.Field.status,
             CarModel.Field.launchTime,
@@ -698,7 +698,7 @@ def logic_manufacturer_car_trim_launch_trend(manufacturer_id):
 
     CarModel_cursor = CarModel.s_col.find(
         {
-            CarModel.Field._id: manufacturer_id,
+            CarModel.Field.manufacturerId: manufacturer_id,
         }, {
             CarModel.Field.status,
             CarModel.Field.launchTime,
@@ -773,7 +773,7 @@ def logic_manufacturer_car_type_price_distribution(manufacturer_id, level=None):
     except AssertionError:
         return 0, Error.PARAMS_ERROR, None, None
     query = {
-        CarModel.Field._id: manufacturer_id,
+        CarModel.Field.manufacturerId: manufacturer_id,
 
     }
     if level:
@@ -841,7 +841,7 @@ def logic_manufacturer_on_sale_car_model_list(manufacturer_id, page_index, page_
         return 0, Error.PARAMS_ERROR, None, None
 
     query = {
-        CarModel.Field._id: manufacturer_id,
+        CarModel.Field.manufacturerId: manufacturer_id,
         CarModel.Field.status: '0',
     }
 
@@ -970,7 +970,7 @@ def logic_manufacturer_national_sales_ranking(manufacturer_id, year, month):
         return 0, Error.PARAMS_ERROR, None, None
 
     query = {
-        CarModel.Field._id: manufacturer_id,
+        CarModel.Field.manufacturerId: manufacturer_id,
     }
 
     CarModel_cursor = CarModel.s_col.find(

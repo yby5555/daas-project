@@ -10,6 +10,7 @@
     :date created: 2025-12-16
     :python version: 3.8
 """
+from pymongo import IndexModel
 from apps.model.base import StaticBase
 
 
@@ -75,6 +76,17 @@ class Manufacturer(StaticBase):
 
         businessDistrictNum = 'businessDistrictNum' #商圈数量
         monthAvgFootTraffic = 'monthAvgFootTraffic' #商圈月均客流
+
+    @classmethod
+    def create_indexes(cls):
+        INDEXES = [
+            IndexModel([(cls.Field.manufacturerName, 1)], sparse=False, background=True),
+            IndexModel([(cls.Field.manufacturerCompany, 1)], sparse=True, background=True),
+            IndexModel([(cls.Field.brandCountry, 1)], sparse=True, background=True),
+            IndexModel([(cls.Field.annualSalesVolume, 1)], sparse=True, background=True),
+            IndexModel([(cls.Field.newModelLaunchTime, -1)], sparse=True, background=True)
+        ]
+        cls.p_col.create_indexes(INDEXES)
 
 
 

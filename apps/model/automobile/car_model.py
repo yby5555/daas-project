@@ -10,6 +10,7 @@
     :date created: 2025-12-16
     :python version: 3.8
 """
+from pymongo import IndexModel
 from apps.model.base import StaticBase
 
 
@@ -51,3 +52,18 @@ class CarModel(StaticBase):
         maker = 'maker' #厂商
         level = 'level' #级别
         launchTime = 'launchTime' #上市时间
+
+    @classmethod
+    def create_indexes(cls):
+        INDEXES = [
+            IndexModel([(cls.Field.manufacturerId, 1)], background=True),
+            IndexModel([
+                (cls.Field.manufacturerId, 1),
+                (cls.Field.status, 1),
+            ], background=True),
+            IndexModel([
+                (cls.Field.manufacturerId, 1),
+                (cls.Field.level, 1)
+            ], background=True)
+        ]
+        cls.p_col.create_indexes(INDEXES)
