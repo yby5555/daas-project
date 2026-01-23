@@ -1138,6 +1138,10 @@ def process_dealer_batch(batch_docs, biz_lats, biz_lngs, biz_names, biz_ids, biz
 
     df_dealer = pd.DataFrame(batch_docs)
 
+    # # 检查是否存在 lat 和 lng 列
+    if 'lat' not in df_dealer.columns or 'lng' not in df_dealer.columns:
+        return
+
     # 确保坐标是数值类型
     df_dealer['lat'] = pd.to_numeric(df_dealer['lat'], errors='coerce')
     df_dealer['lng'] = pd.to_numeric(df_dealer['lng'], errors='coerce')
