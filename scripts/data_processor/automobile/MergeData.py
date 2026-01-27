@@ -975,6 +975,7 @@ def HandleDealer(item):
     tmp[Dealer.Field.hotSellingCarModel] = item.get(SpiderDistributor.Field.hotModelsList)
     tmp[Dealer.Field.businessDistrict] = item.get(SpiderDistributor.Field.businessDistrict)
     tmp[Dealer.Field.businessDistrictId] = item.get(SpiderDistributor.Field.businessDistrictId)
+    tmp[Dealer.Field.businessMonthFootTraffic] = item.get(SpiderDistributor.Field.businessMonthFootTraffic)
     tmp[Dealer.Field.businessType] = item.get(SpiderDistributor.Field.businessType)
     tmp[Dealer.Field.lat] = item.get(SpiderDistributor.Field.lat)
     tmp[Dealer.Field.lng] = item.get(SpiderDistributor.Field.lng)

@@ -511,6 +511,11 @@ def logic_manufacturer_business_layout(manufacturer_id, province):
                 Dealer.Field.businessDistrictId,
                 Dealer.Field.businessMonthFootTraffic
             })
+
+        businessDistrictIdList = [item.get(Dealer.Field.businessDistrictId) for item in Dealer_cursor  if item.get(Dealer.Field.businessDistrictId)]
+        businessDistrictIdNUM = len(list(set(businessDistrictIdList)))
+
+
         city_counts = {}
         city_dict = {}
         city_districts = {} # 存储各城市/省份的商圈流量数据 {city: {district_id: traffic}}
@@ -621,7 +626,7 @@ def logic_manufacturer_business_layout(manufacturer_id, province):
             # 补充入驻商圈数量和平均客流量
 
 
-            return 1, {}, {"storeLayout": result_addr_list}, None
+            return 1, {}, {"storeLayout": result_addr_list,"count":businessDistrictIdNUM}, None
 
     return 0, Error.GET_DATA_FAIL, None, None
 
