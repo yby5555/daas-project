@@ -500,7 +500,6 @@ def logic_manufacturer_business_layout(manufacturer_id, province):
         if not manufacturer_item.get(Manufacturer.Field.brandStoreList):
             return 1, {}, {"storeLayout": []}, None
 
-        brand_num = len(manufacturer_item.get(Manufacturer.Field.brandStoreList, []))
 
         Dealer_cursor = Dealer.s_col.find(
             {
@@ -514,7 +513,7 @@ def logic_manufacturer_business_layout(manufacturer_id, province):
             })
         Dealer_cursor = list(Dealer_cursor)
 
-        city_counts = {}
+        city_counts = {} #ok
         city_dict = {}
         city_districts = {} # 存储各城市/省份的商圈流量数据 {city: {district_id: traffic}}
 
@@ -599,7 +598,6 @@ def logic_manufacturer_business_layout(manufacturer_id, province):
                 break
         result_addr_list = []
         if num_list:
-            total = 0
             city_item_dict = aggregate_statistics_by_region(num_list,province)
             for item_key,item_value in city_item_dict.items():
                 tmp = {}
@@ -607,25 +605,26 @@ def logic_manufacturer_business_layout(manufacturer_id, province):
                 tmp['storeNum'] = city_counts[item_key]
                 tmp['monthlySalesVolume'] = item_value
                 tmp['percentage'] = round(city_counts[item_key]/sum(city_counts.values()) * 100, 2)
-                
+
                 # 计算入驻商圈数量和平均客流量
                 districts = city_districts.get(item_key, {})
                 occupied_num = len(districts)
-                total +=occupied_num
                 total_traffic = sum(districts.values())
                 avg_traffic = total_traffic / occupied_num if occupied_num > 0 else 0
-                
+
                 tmp['businessDistrictNum'] = occupied_num
                 tmp['storeSurroundMonthlyTraffic'] = int(avg_traffic)
-                
-                result_addr_list.append(tmp)
 
+                result_addr_list.append(tmp)
+            total = 0
+            for _ in city_districts.values():
+                total += len(_.keys())
 
         if result_addr_list:
             # 补充入驻商圈数量和平均客流量
 
 
-            return 1, {}, {"storeLayout": result_addr_list,"city_districts":city_districts,"total":total,"city_count":city_counts,'brand_num':brand_num}, None
+            return 1, {}, {"storeLayout": result_addr_list,"city_districts":city_districts,'total':total}, None
 
     return 0, Error.GET_DATA_FAIL, None, None
 
