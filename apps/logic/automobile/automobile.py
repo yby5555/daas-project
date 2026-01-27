@@ -524,7 +524,7 @@ def logic_manufacturer_business_layout(manufacturer_id, province):
                     # 统计商圈流量
                     bid = item.get(Dealer.Field.businessDistrictId)
                     traffic_raw = item.get(Dealer.Field.businessMonthFootTraffic)
-                    if bid and traffic_raw:
+                    if bid:
                         if city not in city_districts:
                             city_districts[city] = {}
                         traffic = parse_foot_traffic(traffic_raw)
