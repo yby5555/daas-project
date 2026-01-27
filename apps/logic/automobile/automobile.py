@@ -512,11 +512,6 @@ def logic_manufacturer_business_layout(manufacturer_id, province):
                 Dealer.Field.businessMonthFootTraffic
             })
         Dealer_cursor = list(Dealer_cursor)
-        b_id_list = []
-        for iitm in Dealer_cursor:
-            if iitm.get(Dealer.Field.businessDistrictId):
-                b_id_list.append(iitm.get(Dealer.Field.businessDistrictId))
-        b_id_count = len(set(b_id_list))
 
         city_counts = {}
         city_dict = {}
@@ -628,7 +623,7 @@ def logic_manufacturer_business_layout(manufacturer_id, province):
             # 补充入驻商圈数量和平均客流量
 
 
-            return 1, {}, {"storeLayout": result_addr_list,'count':b_id_count}, None
+            return 1, {}, {"storeLayout": result_addr_list,'num_list':num_list}, None
 
     return 0, Error.GET_DATA_FAIL, None, None
 
