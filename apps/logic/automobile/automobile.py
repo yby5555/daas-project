@@ -433,7 +433,7 @@ def logic_manufacturer_details(manufacturer_id):
             num = query_six_month_to_num(CarStatistics,
                                          {
                                              CarStatistics.Field.nameId: manufacturer_id,
-                                             CarStatistics.Field.nameIdSource: Manufacturer.SPIDER_COL_NAME,
+                                             CarStatistics.Field.nameIdSource: Manufacturer.COL_NAME,
                                              CarStatistics.Field.city: '全国',
                                          }, {
                                              CarStatistics.Field.num
