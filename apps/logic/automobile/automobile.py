@@ -49,7 +49,7 @@ def aggregate_statistics_by_region(num_list, province=None):
         # 根据省份进行聚合
         province_data = {}
         for item in num_list:
-            prov = item.get(CarStatistics.Field.province)
+            prov = item.get(CarStatistics.Field.province).replace('省','')
             num = item.get(CarStatistics.Field.num, 0)
 
             if prov:
@@ -598,7 +598,7 @@ def logic_manufacturer_business_layout(manufacturer_id, province):
                 break
         result_addr_list = []
         if num_list:
-
+            total = 0
             city_item_dict = aggregate_statistics_by_region(num_list,province)
             for item_key,item_value in city_item_dict.items():
                 tmp = {}
@@ -610,6 +610,7 @@ def logic_manufacturer_business_layout(manufacturer_id, province):
                 # 计算入驻商圈数量和平均客流量
                 districts = city_districts.get(item_key, {})
                 occupied_num = len(districts)
+                total +=occupied_num
                 total_traffic = sum(districts.values())
                 avg_traffic = total_traffic / occupied_num if occupied_num > 0 else 0
                 
@@ -623,7 +624,7 @@ def logic_manufacturer_business_layout(manufacturer_id, province):
             # 补充入驻商圈数量和平均客流量
 
 
-            return 1, {}, {"storeLayout": result_addr_list,"city_districts":city_districts}, None
+            return 1, {}, {"storeLayout": result_addr_list,"city_districts":city_districts,"total":total,"city_count":city_counts}, None
 
     return 0, Error.GET_DATA_FAIL, None, None
 
