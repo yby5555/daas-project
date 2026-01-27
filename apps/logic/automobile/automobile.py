@@ -531,12 +531,13 @@ def logic_manufacturer_business_layout(manufacturer_id, province):
                         if bid not in city_districts[city]:
                             city_districts[city][bid] = traffic
 
-                    city_list = list(city_counts.keys())
-                    city_dict = {
-                        CarStatistics.Field.city: {
-                            "$in": city_list
-                        }
+            city_list = list(city_counts.keys())
+            if city_list:
+                city_dict = {
+                    CarStatistics.Field.city: {
+                        "$in": city_list
                     }
+                }
 
         else:
             for item in Dealer_cursor:
@@ -554,12 +555,13 @@ def logic_manufacturer_business_layout(manufacturer_id, province):
                         if bid not in city_districts[prov]:
                             city_districts[prov][bid] = traffic
 
-                    city_list = list(city_counts.keys())
-                    city_dict = {
-                        CarStatistics.Field.province: {
-                            "$in": city_list
-                        }
+            city_list = list(city_counts.keys())
+            if city_list:
+                city_dict = {
+                    CarStatistics.Field.province: {
+                        "$in": city_list
                     }
+                }
         if not city_dict:
             return 1, {}, {"storeLayout": []}, None
 
