@@ -430,16 +430,21 @@ def logic_manufacturer_details(manufacturer_id):
             new_manufacturer_item[Manufacturer.Field.brandStoreNum] = len(
                 manufacturer_item.get(Manufacturer.Field.brandStoreList, []))
             manufacturer_item.pop(Manufacturer.Field.brandStoreList)
-            num = query_six_month_to_num(CarStatistics,
-                                         {
-                                             CarStatistics.Field.nameId: manufacturer_id,
-                                             CarStatistics.Field.nameIdSource: Manufacturer.COL_NAME,
-                                             CarStatistics.Field.city: '全国',
-                                         }, {
-                                             CarStatistics.Field.num
-                                         })
-            if num:
-                new_manufacturer_item[Manufacturer.Field.brandMonthSales] = num.get(CarStatistics.Field.num, 0)
+            month_list = manufacturer_item.get(Manufacturer.Field.nationalHistoricalSalesList,[])
+            for item_month in month_list:
+                if item_month.get('REG'):
+                    new_manufacturer_item[Manufacturer.Field.brandMonthSales] = item_month.get('REG')
+                    break
+            # num = query_six_month_to_num(CarStatistics,
+            #                              {
+            #                                  CarStatistics.Field.nameId: manufacturer_id,
+            #                                  CarStatistics.Field.nameIdSource: Manufacturer.COL_NAME,
+            #                                  CarStatistics.Field.city: '全国',
+            #                              }, {
+            #                                  CarStatistics.Field.num
+            #                              })
+            # if num:
+            #     new_manufacturer_item[Manufacturer.Field.brandMonthSales] = num.get(CarStatistics.Field.num, 0)
         manufacturer_item.pop(Manufacturer.Field._id)
         new_manufacturer_item.update(manufacturer_item)
         return 1, {}, new_manufacturer_item, None

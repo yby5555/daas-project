@@ -878,8 +878,8 @@ def HandleManufacturer(item):
         }, {
             SpiderDistributor.Field.businessDistrictId
         })
-        businessDistrictIdList = [item.get(SpiderDistributor.Field.businessDistrictId) for item in
-                                  SpiderDistributorItem]
+        businessDistrictIdList = [item.get(SpiderDistributor.Field.businessDistrictId) for item in SpiderDistributorItem  if item.get(SpiderDistributor.Field.businessDistrictId)]
+        businessDistrictIdList = list(set(businessDistrictIdList))
         tmp[Manufacturer.Field.businessDistrictNum] = len(businessDistrictIdList)
 
         businessDistrictList = SpiderBusinessDistrict.s_col.find({
@@ -1033,11 +1033,11 @@ def import_mongo(docs, production_col):
 def importer_main():
     col_list = [
         Manufacturer,
-        BusinessDistrict,
-        CarModel,
-        CarTrim,
-        Dealer,
-        CarStatistics
+        # BusinessDistrict,
+        # CarModel,
+        # CarTrim,
+        # Dealer,
+        # CarStatistics
     ]
 
     for production_col in col_list:
@@ -1278,5 +1278,5 @@ def handle_data():
 
 
 if __name__ == '__main__':
-    handle_data()
+    # handle_data()
     importer_main()
