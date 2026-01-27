@@ -511,6 +511,7 @@ def logic_manufacturer_business_layout(manufacturer_id, province):
                 Dealer.Field.businessDistrictId,
                 Dealer.Field.businessMonthFootTraffic
             })
+        Dealer_cursor = list(Dealer_cursor)
         b_id_list = []
         for iitm in Dealer_cursor:
             if iitm.get(Dealer.Field.businessDistrictId):
