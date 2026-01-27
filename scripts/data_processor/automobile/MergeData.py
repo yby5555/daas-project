@@ -16,7 +16,7 @@ from datetime import date
 
 import numpy as np
 import pandas as pd
-from pymongo import UpdateOne
+from pymongo import UpdateOne, InsertOne
 
 from apps.model.automobile.business_district import BusinessDistrict
 from apps.model.automobile.car_model import CarModel
@@ -1022,11 +1022,12 @@ def HandleBusinessDistrict(item):
 def import_mongo(docs, production_col):
     ops = list()
     for doc in docs:
-        ops.append(UpdateOne(
-            {"_id": doc.get("_id")},
-            {"$set": doc},
-            upsert=True
-        ))
+        # ops.append(UpdateOne(
+        #     {"_id": doc.get("_id")},
+        #     {"$set": doc},
+        #     upsert=True
+        # ))
+        ops.append(InsertOne(doc))
     production_col.p_col.bulk_write(ops)
     return
 
