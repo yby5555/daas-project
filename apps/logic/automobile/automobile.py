@@ -500,6 +500,7 @@ def logic_manufacturer_business_layout(manufacturer_id, province):
         if not manufacturer_item.get(Manufacturer.Field.brandStoreList):
             return 1, {}, {"storeLayout": []}, None
 
+        brand_num = len(manufacturer_item.get(Manufacturer.Field.brandStoreList, []))
 
         Dealer_cursor = Dealer.s_col.find(
             {
@@ -624,7 +625,7 @@ def logic_manufacturer_business_layout(manufacturer_id, province):
             # 补充入驻商圈数量和平均客流量
 
 
-            return 1, {}, {"storeLayout": result_addr_list,"city_districts":city_districts,"total":total,"city_count":city_counts}, None
+            return 1, {}, {"storeLayout": result_addr_list,"city_districts":city_districts,"total":total,"city_count":city_counts,'brand_num':brand_num}, None
 
     return 0, Error.GET_DATA_FAIL, None, None
 
