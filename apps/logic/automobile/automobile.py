@@ -526,7 +526,7 @@ def logic_manufacturer_business_layout(manufacturer_id, province):
                     # 统计商圈流量
                     bid = item.get(Dealer.Field.businessDistrictId)
                     traffic_raw = item.get(Dealer.Field.businessMonthFootTraffic)
-                    if bid and traffic_raw:
+                    if bid:
                         if city not in city_districts:
                             city_districts[city] = {}
                         traffic = parse_foot_traffic(traffic_raw)
@@ -609,22 +609,27 @@ def logic_manufacturer_business_layout(manufacturer_id, province):
                 # 计算入驻商圈数量和平均客流量
                 districts = city_districts.get(item_key, {})
                 occupied_num = len(districts)
-                total_traffic = sum(districts.values())
-                avg_traffic = total_traffic / occupied_num if occupied_num > 0 else 0
 
+
+                # total_traffic = sum(districts.values())
+                # avg_traffic = total_traffic / occupied_num if occupied_num > 0 else 0
+                # 过滤掉流量为0的数据
+                valid_traffic_values = [v for v in districts.values() if v > 0]
+                valid_count = len(valid_traffic_values)
+                total_traffic = sum(valid_traffic_values)
+                
+                avg_traffic = total_traffic / valid_count if valid_count > 0 else 0
+                
                 tmp['businessDistrictNum'] = occupied_num
                 tmp['storeSurroundMonthlyTraffic'] = int(avg_traffic)
 
                 result_addr_list.append(tmp)
-            total = 0
-            for _ in city_districts.values():
-                total += len(_.keys())
 
         if result_addr_list:
             # 补充入驻商圈数量和平均客流量
 
 
-            return 1, {}, {"storeLayout": result_addr_list,"city_districts":city_districts,'total':total}, None
+            return 1, {}, {"storeLayout": result_addr_list}, None
 
     return 0, Error.GET_DATA_FAIL, None, None
 
