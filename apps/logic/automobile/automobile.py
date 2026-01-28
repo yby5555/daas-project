@@ -519,8 +519,8 @@ def logic_manufacturer_business_layout(manufacturer_id, province):
 
         if province:
             for item in Dealer_cursor:
-                if item.get(Dealer.Field.province) == province and item.get(Dealer.Field.city) is not None:
-                    city = item.get(Dealer.Field.city).replace('省','')
+                if item.get(Dealer.Field.province).replace('省','') == province and item.get(Dealer.Field.city) is not None:
+                    city = item.get(Dealer.Field.city)
                     city_counts[city] = city_counts.get(city, 0) + 1
                     
                     # 统计商圈流量
