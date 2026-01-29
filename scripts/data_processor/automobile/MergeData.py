@@ -411,7 +411,31 @@ city_to_province = {
     "仙桃": "湖北省",
     "新星市": "新疆维吾尔自治区"
 }
-
+carModel_dict ={
+"小型车": "轿车",
+"紧凑型车": "轿车",
+"中型车": "轿车",
+"中大型车": "轿车",
+"大型车": "轿车",
+"微面": "面包车",
+"微型车": "轿车",
+"跑车": "跑车",
+"皮卡": "皮卡",
+"紧凑型MPV": "MPV",
+"中型MPV": "MPV",
+"大型MPV": "MPV",
+"中大型MPV": "MPV",
+"小型SUV": "SUV",
+"紧凑型SUV": "SUV",
+"中型SUV": "SUV",
+"中大型SUV": "SUV",
+"大型SUV": "SUV",
+"轻型客车": "面包车",
+"轻型卡车": "卡车",
+"重型卡车": "卡车",
+"大型客车": "客车",
+"中型卡车": "卡车"
+}
 
 def clean_dict_data(dict_data):
     """
@@ -642,7 +666,7 @@ def HandleCarModel(item):
     tmp[CarModel.Field.nationalHistoricalSalesList] = item.get(SpiderCarModel.Field.historySales)
     tmp[CarModel.Field.carTrimList] = item.get(SpiderCarModel.Field.carModelList)
     tmp[CarModel.Field.maker] = item.get(SpiderCarModel.Field.manufacturer)
-    tmp[CarModel.Field.level] = item.get(SpiderCarModel.Field.level)
+    tmp[CarModel.Field.level] = carModel_dict.get(item.get(SpiderCarModel.Field.level))
     tmp[CarModel.Field.launchTime] = item.get(SpiderCarModel.Field.launchDate)
 
     clean_dict_data(tmp)
@@ -666,7 +690,7 @@ def HandleCarTrim(item):
     tmp[CarTrim.Field.carTrimName] = item.get(SpiderCarTrim.Field.name)
     tmp[CarTrim.Field.manufacturerGuidePrice] = item.get(SpiderCarTrim.Field.price)
     tmp[CarTrim.Field.launchTime] = item.get(SpiderCarTrim.Field.publishTime)
-    tmp[CarTrim.Field.carType] = item.get(SpiderCarTrim.Field.level)
+    tmp[CarTrim.Field.carType] = carModel_dict.get(item.get(SpiderCarTrim.Field.level))
     tmp[CarTrim.Field.powerEnergyType] = item.get(SpiderCarTrim.Field.energyType)
     tmp[CarTrim.Field.carSpecs] = item.get(SpiderCarTrim.Field.msgList)
 
@@ -764,10 +788,10 @@ def importer_main():
     col_list = [
         # Manufacturer,
         # BusinessDistrict,
-        # CarModel,
-        # CarTrim,
-        Dealer,
-        CarStatistics
+        CarModel,
+        CarTrim,
+        # Dealer,
+        # CarStatistics
     ]
 
     for production_col in col_list:
