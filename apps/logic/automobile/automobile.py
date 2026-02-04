@@ -882,7 +882,7 @@ def logic_manufacturer_on_sale_car_model_list(manufacturer_id, page_index, page_
     for item in car_model_list:
         item['carTrimNum'] = len(item[CarModel.Field.carTrimList])
         item.pop(CarModel.Field.carTrimList, None)
-        item.pop(CarModel.Field._id, None)
+        item[CarModel.Field._id] = name_id_to_la_id(item[CarModel.Field._id])
         new_car_model_list.append(item)
 
 
@@ -899,12 +899,12 @@ def logic_manufacturer_on_sale_car_model_list(manufacturer_id, page_index, page_
     return 0, Error.GET_DATA_FAIL, None, None
 
 
-def logic_manufacturer_car_model_sales_ranking(manufacturer_id,level):
+def logic_manufacturer_car_model_sales_ranking(manufacturer_id,carId):
     """品牌内车型销量排名
 
     Args:
         manufacturerId (str): 品牌厂商id。
-        level (str): 车型级别
+        carId (str): 车型级别
 
     Returns:
         carModelName(str): 车型名称
@@ -922,10 +922,10 @@ def logic_manufacturer_car_model_sales_ranking(manufacturer_id,level):
     query = {
         CarModel.Field.manufacturerId: manufacturer_id,
     }
-    if level:
-        query.update({
-            CarModel.Field.level: level,
-        })
+    # if carId:
+    #     query.update({
+    #         CarModel.Field._id: carId,
+    #     })
 
     CarModel_cursor = CarModel.s_col.find(
         query, {
@@ -957,7 +957,10 @@ def logic_manufacturer_car_model_sales_ranking(manufacturer_id,level):
             break
 
     if item_max:
-        item_id = item_max[0].get(CarStatistics.Field.nameId)
+        if carId:
+            item_id = carId
+        else:
+            item_id = item_max[0].get(CarStatistics.Field.nameId)
         salesList = get_monthly_reg_rank_compact(CarModel_cursor,item_id)
         result = {
             CarModel.Field.carModelName: car_model_Id_dict[item_id],

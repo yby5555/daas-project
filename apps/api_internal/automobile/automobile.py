@@ -244,6 +244,7 @@ def manufacturer_on_sale_car_model_list():
         price (str): 价格。
         mainImageOss (str): 车型主图oss。
         carTrimNum (list of str): 车款数量。
+        _id:车型id
 
     """
     manufacturer_id = request.args.get('manufacturerId')
@@ -264,7 +265,7 @@ def manufacturer_intra_brand_sales_ranking():
 
     Args:
         manufacturerId (str): 品牌厂商id。
-        level (str): 车型级别
+        carId (str): 车型级别
 
     Returns:
         carModelName(str): 车型名称
@@ -275,10 +276,10 @@ def manufacturer_intra_brand_sales_ranking():
 
     """
     manufacturer_id = request.args.get('manufacturerId')
-    level = request.args.get('level')
+    carId = request.args.get('carId')
 
     code, error, result, req_info = logic_manufacturer_car_model_sales_ranking(manufacturer_id,
-                                                                               level)
+                                                                               carId)
     if code != 1:
         return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
     return jsonify(stat=1, data=result), HTTPStatus.OK
