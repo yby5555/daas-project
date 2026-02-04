@@ -916,6 +916,7 @@ def logic_manufacturer_car_model_sales_ranking(manufacturer_id,carId):
     """
     try:
         manufacturer_id = la_id_to_name_id(manufacturer_id)
+        carId = la_id_to_name_id(carId)
     except AssertionError:
         return 0, Error.PARAMS_ERROR, None, None
 
