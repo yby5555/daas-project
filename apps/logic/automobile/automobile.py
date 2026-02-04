@@ -1032,7 +1032,7 @@ def logic_manufacturer_national_sales_ranking(manufacturer_id, year, month):
                     CarStatistics.Field.num,
                     CarStatistics.Field.province,
                 })
-
+                item_list = list(item_list)
                 if item_list:
                     break
 
@@ -1045,7 +1045,8 @@ def logic_manufacturer_national_sales_ranking(manufacturer_id, year, month):
                 CarStatistics.Field.num,
                 CarStatistics.Field.province,
             })
-            pass
+            item_list = list(item_list)
+
         elif year and month:
             pub_time = year + month
             item_list = CarStatistics.s_col.find({
@@ -1056,7 +1057,7 @@ def logic_manufacturer_national_sales_ranking(manufacturer_id, year, month):
                 CarStatistics.Field.num,
                 CarStatistics.Field.province,
             })
-
+            item_list = list(item_list)
         if item_list:
             nationalSalesRanking = aggregate_and_sort_by_province(item_list)
             result = {
