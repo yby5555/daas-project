@@ -128,7 +128,7 @@ def get_monthly_reg_rank_compact(data, target_id, months=12):
         car_id = car.get('_id')
         if not car_id: continue  # 跳过无效数据
 
-        for sale in car.get('historySales', []):
+        for sale in car.get(CarModel.Field.nationalHistoricalSalesList, []):
             date = sale.get('date')
             reg = sale.get('REG')
 
@@ -933,6 +933,8 @@ def logic_manufacturer_car_model_sales_ranking(manufacturer_id,level):
             CarModel.Field.carModelName,
             CarModel.Field.nationalHistoricalSalesList
         })
+
+    CarModel_cursor = list(CarModel_cursor)
 
     car_model_Id_dict = {item[CarModel.Field._id]: item[CarModel.Field.carModelName] for item in CarModel_cursor}
     car_model_Id_list = list(car_model_Id_dict.keys())
