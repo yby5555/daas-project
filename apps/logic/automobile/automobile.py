@@ -949,6 +949,7 @@ def logic_manufacturer_car_model_sales_ranking(manufacturer_id,level):
         }, {
             CarStatistics.Field.nameId,
         }).sort([(CarStatistics.Field.num, -1)])
+        item_max = list(item_max)
 
         if item_max:
             break
@@ -1010,7 +1011,7 @@ def logic_manufacturer_national_sales_ranking(manufacturer_id, year, month):
         }, {
             CarStatistics.Field.nameId,
         }).sort([(CarStatistics.Field.num, -1)])
-
+        item_max = list(item_max)
         if item_max:
             break
 
