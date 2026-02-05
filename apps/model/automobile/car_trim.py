@@ -63,6 +63,7 @@ class CarTrim(StaticBase):
         manufacturerGuidePrice = 'manufacturerGuidePrice'
         launchTime = 'launchTime'
         carType = 'carType'
+        secondCarType = 'secondCarType'
         powerEnergyType = 'powerEnergyType'
         regionalGuidePriceList = 'regionalGuidePriceList'
         carSpecs = 'carSpecs'
