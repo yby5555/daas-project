@@ -425,6 +425,20 @@ def logic_manufacturer_details(manufacturer_id):
 
     manufacturer_item = query_mongo_find_one(Manufacturer, query, fields=fields)
 
+    all_car_model = CarModel.s_col.find(
+        {
+            CarModel.Field.manufacturerId: manufacturer_id,
+            CarModel.Field.status: '0',
+        }, {
+            CarModel.Field.carModelName,
+            CarModel.Field._id
+        }
+    )
+    all_car_model = list(all_car_model)
+    all_car_model_dict = {}
+    for item in all_car_model:
+        all_car_model_dict[item[CarModel.Field.carModelName]] = name_id_to_la_id(item[CarModel.Field._id])
+
     if manufacturer_item:
         new_manufacturer_item = {}
         if manufacturer_item.get(Manufacturer.Field.brandStoreList, []):
@@ -448,6 +462,7 @@ def logic_manufacturer_details(manufacturer_id):
             #     new_manufacturer_item[Manufacturer.Field.brandMonthSales] = num.get(CarStatistics.Field.num, 0)
         manufacturer_item.pop(Manufacturer.Field._id)
         new_manufacturer_item.update(manufacturer_item)
+        new_manufacturer_item['all_car_model_dict'] = all_car_model_dict
         return 1, {}, new_manufacturer_item, None
 
     return 0, Error.GET_DATA_FAIL, None, None
@@ -901,20 +916,6 @@ def logic_manufacturer_on_sale_car_model_list(manufacturer_id, page_index, page_
 
     car_model_list, total = query_mongo(CarModel, query, fields=fields, sort=sort, page=page_index, size=page_size)
 
-    all_car_model = CarModel.s_col.find(
-        {
-            CarModel.Field.manufacturerId: manufacturer_id,
-            CarModel.Field.status: '0',
-        }, {
-            CarModel.Field.carModelName,
-            CarModel.Field._id
-        }
-    )
-    all_car_model = list(all_car_model)
-    all_car_model_dict = {}
-    for item in all_car_model:
-        all_car_model_dict[item[CarModel.Field.carModelName]] = name_id_to_la_id(item[CarModel.Field._id])
-
     new_car_model_list = []
 
     for item in car_model_list:
@@ -928,8 +929,7 @@ def logic_manufacturer_on_sale_car_model_list(manufacturer_id, page_index, page_
             'dataList': new_car_model_list,
             'dataCount': len(new_car_model_list),
             'dataPage': page_index,
-            'dataTotal': total,
-            'all_car_model_dict': all_car_model_dict
+            'dataTotal': total
         }
         return 1, {}, result, None
 
