@@ -23,7 +23,7 @@ from apps.logic.automobile.automobile import (
     logic_manufacturer_car_model_launch_trend,
     logic_manufacturer_car_type_price_distribution,
     logic_manufacturer_on_sale_car_model_list,
-    logic_manufacturer_intra_brand_sales_ranking,
+    logic_manufacturer_car_model_sales_ranking,
     logic_manufacturer_national_sales_ranking,
     logic_manufacturer_dealer_list,
     logic_manufacturer_business_district_traffic_ranking,
@@ -278,7 +278,7 @@ def manufacturer_intra_brand_sales_ranking():
     manufacturer_id = request.args.get('manufacturerId')
     carId = request.args.get('carId')
 
-    code, error, result, req_info = logic_manufacturer_intra_brand_sales_ranking(manufacturer_id,
+    code, error, result, req_info = logic_manufacturer_car_model_sales_ranking(manufacturer_id,
                                                                                  carId)
     if code != 1:
         return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
