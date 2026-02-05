@@ -23,7 +23,8 @@ from apps.logic.automobile.automobile import (
     logic_manufacturer_car_model_launch_trend,
     logic_manufacturer_car_type_price_distribution,
     logic_manufacturer_on_sale_car_model_list,
-    logic_manufacturer_car_model_sales_ranking,
+    logic_manufacturer_car_type_list,
+    logic_manufacturer_intra_brand_sales_ranking,
     logic_manufacturer_national_sales_ranking,
     logic_manufacturer_dealer_list,
     logic_manufacturer_business_district_traffic_ranking,
@@ -278,7 +279,7 @@ def manufacturer_intra_brand_sales_ranking():
     manufacturer_id = request.args.get('manufacturerId')
     carId = request.args.get('carId')
 
-    code, error, result, req_info = logic_manufacturer_car_model_sales_ranking(manufacturer_id,
+    code, error, result, req_info = logic_manufacturer_intra_brand_sales_ranking(manufacturer_id,
                                                                                  carId)
     if code != 1:
         return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
@@ -328,7 +329,8 @@ def manufacturer_car_trim_list():
         launchTimeMin (str): 上市时间起始，格式YYYY-MM-DD。
         launchTimeMax (str): 上市时间截止，格式YYYY-MM-DD。
         powerEnergyType (str): 动力/能源类型。
-        carType (str): 车型类别。
+        carType (str): 一级车型类别。
+        secondCarType（str）：二级车型类别
         carPriceMin (int): 车型价格下限（元）。
         carPriceMax (int): 车型价格上限（元）。
         pageIndex (int): 页码，从1开始。
@@ -351,6 +353,7 @@ def manufacturer_car_trim_list():
     launch_time_max = request.args.get('launchTimeMax')
     power_energy_type = request.args.get('powerEnergyType')
     car_type = request.args.get('carType')
+    second_car_type = request.args.get('secondCarType')
     car_price_min = request.args.get('carPriceMin', type=int)
     car_price_max = request.args.get('carPriceMax', type=int)
     page_index = request.args.get('pageIndex', type=int, default=1)
@@ -362,6 +365,7 @@ def manufacturer_car_trim_list():
         launch_time_max,
         power_energy_type,
         car_type,
+        second_car_type,
         car_price_min,
         car_price_max,
         page_index,
@@ -427,3 +431,23 @@ def manufacturer_dealer_list():
     if code != 1:
         return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
     return jsonify(stat=1, data=result), HTTPStatus.OK
+
+
+@api.route('/manufacturer/car_type_list', methods=["GET"])
+@sign_auth
+@limiter.limit("50 per second")
+def manufacturer_car_type_list():
+    """
+        Args:
+            manufacturerId (str): 品牌厂商id。
+        Returns:
+            powerEnergyTypeLList (list):能源类型列表
+            typeDict (dict): 分类路径
+    """
+    manufacturer_id = request.args.get('manufacturerId')
+
+    code, error, result, req_info = logic_manufacturer_car_type_list(manufacturer_id)
+    if code != 1:
+        return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
+    return jsonify(stat=1, data=result), HTTPStatus.OK
+

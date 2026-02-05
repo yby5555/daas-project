@@ -787,11 +787,11 @@ def import_mongo(docs, production_col):
 
 def importer_main():
     col_list = [
-        # Manufacturer,
+        Manufacturer,
         # BusinessDistrict,
         # CarModel,
-        CarTrim,
-        # Dealer,
+        # CarTrim,
+        Dealer,
         # CarStatistics
     ]
 
@@ -1033,5 +1033,5 @@ def handle_data():
 
 
 if __name__ == '__main__':
-    # handle_data()
+    handle_data()
     importer_main()

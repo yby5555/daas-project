@@ -936,7 +936,7 @@ def logic_manufacturer_on_sale_car_model_list(manufacturer_id, page_index, page_
     return 0, Error.GET_DATA_FAIL, None, None
 
 
-def logic_manufacturer_car_model_sales_ranking(manufacturer_id,carId):
+def logic_manufacturer_intra_brand_sales_ranking(manufacturer_id, carId):
     """品牌内车型销量排名
 
     Args:
@@ -1127,6 +1127,7 @@ def logic_manufacturer_car_trim_list(
         launch_time_max,
         power_energy_type,
         car_type,
+        second_car_type,
         car_price_min,
         car_price_max,
         page_index,
@@ -1188,8 +1189,11 @@ def logic_manufacturer_car_trim_list(
         query.update({
             CarTrim.Field.powerEnergyType: power_energy_type,
         })
-
-    if car_type:
+    if second_car_type:
+        query.update({
+            CarTrim.Field.secondCarType: second_car_type,
+        })
+    elif car_type:
         query.update({
             CarTrim.Field.carType: car_type,
         })
@@ -1543,3 +1547,65 @@ def logic_manufacturer_business_district_traffic_ranking(manufacturer_id):
         return 1, {}, {"rankingList": result_list, "businessTypeDistribution": distribution_list}, None
 
     return 0, Error.GET_DATA_FAIL, None, None
+
+
+def logic_manufacturer_car_type_list(manufacturer_id):
+    """
+        Args:
+            manufacturerId (str): 品牌厂商id。
+        Returns:
+            powerEnergyTypeLList (list):能源类型列表
+            typeDict (dict): 分类路径
+    """
+    try:
+        manufacturer_id = la_id_to_name_id(manufacturer_id)
+    except AssertionError:
+        return 0, Error.PARAMS_ERROR, None, None
+
+    car_model_id_list = query_mongo_find_one(Manufacturer,{
+        Manufacturer.Field._id: manufacturer_id,},{
+        Manufacturer.Field.offSaleCarModelIdList
+    })
+
+    if car_model_id_list:
+        car_model_id_list = car_model_id_list.get(Manufacturer.Field.offSaleCarModelIdList, [])
+        
+        all_car_trim = CarTrim.s_col.find({
+            CarTrim.Field.carModelId: {'$in': car_model_id_list},
+        },{
+            CarTrim.Field.powerEnergyType,
+            CarTrim.Field.carType,
+            CarTrim.Field.secondCarType,
+        })
+        
+        power_energy_types = set()
+        type_dict = {}
+
+        for trim in all_car_trim:
+            # 1. 收集能源类型
+            pet = trim.get(CarTrim.Field.powerEnergyType)
+            if pet:
+                power_energy_types.add(pet)
+
+            # 2. 构建分类路径 {一级分类: [二级分类...]}
+            first_type = trim.get(CarTrim.Field.carType)
+            second_type = trim.get(CarTrim.Field.secondCarType)
+
+            if first_type:
+                if first_type not in type_dict:
+                    type_dict[first_type] = set()
+                
+                if second_type:
+                    type_dict[first_type].add(second_type)
+
+        # 转换 set 为 list
+        result = {
+            "powerEnergyTypeLList": list(power_energy_types),
+            "typeDict": {k: list(v) for k, v in type_dict.items()}
+        }
+        
+        return 1, {}, result, None
+
+    return 0, Error.GET_DATA_FAIL, None, None
+
+
