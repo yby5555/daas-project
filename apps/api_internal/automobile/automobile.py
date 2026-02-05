@@ -23,7 +23,7 @@ from apps.logic.automobile.automobile import (
     logic_manufacturer_car_model_launch_trend,
     logic_manufacturer_car_type_price_distribution,
     logic_manufacturer_on_sale_car_model_list,
-    logic_manufacturer_car_model_sales_ranking,
+    logic_manufacturer_intra_brand_sales_ranking,
     logic_manufacturer_national_sales_ranking,
     logic_manufacturer_dealer_list,
     logic_manufacturer_business_district_traffic_ranking,
@@ -33,7 +33,7 @@ from apps.logic.automobile.automobile import (
 from apps.logic.permission import sign_auth
 from apps.utils.common import validate_pagination_params
 
-api = Blueprint('automobile_api', __name__,url_prefix='/automobile_api')
+api = Blueprint('automobile_api', __name__, url_prefix='/automobile_api')
 
 
 @api.route('/manufacturer/search', methods=['POST'])
@@ -278,8 +278,8 @@ def manufacturer_intra_brand_sales_ranking():
     manufacturer_id = request.args.get('manufacturerId')
     carId = request.args.get('carId')
 
-    code, error, result, req_info = logic_manufacturer_car_model_sales_ranking(manufacturer_id,
-                                                                               carId)
+    code, error, result, req_info = logic_manufacturer_intra_brand_sales_ranking(manufacturer_id,
+                                                                                 carId)
     if code != 1:
         return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
     return jsonify(stat=1, data=result), HTTPStatus.OK
@@ -306,10 +306,12 @@ def manufacturer_national_sales_ranking():
     manufacturer_id = request.args.get('manufacturerId')
     year = request.args.get('year')
     month = request.args.get('month')
+    carId = request.args.get('carId')
 
     code, error, result, req_info = logic_manufacturer_national_sales_ranking(manufacturer_id,
                                                                               year,
-                                                                              month)
+                                                                              month,
+                                                                              carId)
     if code != 1:
         return jsonify(stat=0, **error), HTTPStatus.BAD_REQUEST
     return jsonify(stat=1, data=result), HTTPStatus.OK
