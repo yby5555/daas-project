@@ -691,6 +691,7 @@ def HandleCarTrim(item):
     tmp[CarTrim.Field.manufacturerGuidePrice] = item.get(SpiderCarTrim.Field.price)
     tmp[CarTrim.Field.launchTime] = item.get(SpiderCarTrim.Field.publishTime)
     tmp[CarTrim.Field.carType] = carModel_dict.get(item.get(SpiderCarTrim.Field.level))
+    tmp[CarTrim.Field.secondCarType] = item.get(SpiderCarTrim.Field.level)
     tmp[CarTrim.Field.powerEnergyType] = item.get(SpiderCarTrim.Field.energyType)
     tmp[CarTrim.Field.carSpecs] = item.get(SpiderCarTrim.Field.msgList)
 
@@ -788,7 +789,7 @@ def importer_main():
     col_list = [
         # Manufacturer,
         # BusinessDistrict,
-        CarModel,
+        # CarModel,
         CarTrim,
         # Dealer,
         # CarStatistics
