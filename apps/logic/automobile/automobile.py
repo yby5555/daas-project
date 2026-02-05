@@ -566,7 +566,10 @@ def logic_manufacturer_business_layout(manufacturer_id, province):
                     }
                 }
         if not city_dict:
-            return 1, {}, {"storeLayout": [],"Dealer_cursor":Dealer_cursor}, None
+            return 1, {}, {"storeLayout": []}, None
+
+
+
 
 
         today = date.today()
@@ -598,39 +601,67 @@ def logic_manufacturer_business_layout(manufacturer_id, province):
             if num_list:
                 break
         result_addr_list = []
-        if num_list:
-            city_item_dict = aggregate_statistics_by_region(num_list,province)
-            for item_key,item_value in city_item_dict.items():
-                tmp = {}
-                tmp['storeLocation'] = item_key
-                tmp['storeNum'] = city_counts[item_key]
-                tmp['monthlySalesVolume'] = item_value
-                tmp['percentage'] = round(city_counts[item_key]/sum(city_counts.values()) * 100, 2)
+        city_item_dict = aggregate_statistics_by_region(num_list, province)
+        for item_key,item_value in city_counts.items():
+            tmp = {}
+            tmp['storeLocation'] = item_key
+            tmp['storeNum'] = item_value
+            tmp['monthlySalesVolume'] = city_item_dict.get(item_key, 0)
+            tmp['percentage'] = round(city_counts[item_key] / sum(city_counts.values()) * 100, 2)
+            # 计算入驻商圈数量和平均客流量
+            districts = city_districts.get(item_key, {})
+            occupied_num = len(districts)
 
-                # 计算入驻商圈数量和平均客流量
-                districts = city_districts.get(item_key, {})
-                occupied_num = len(districts)
+            # total_traffic = sum(districts.values())
+            # avg_traffic = total_traffic / occupied_num if occupied_num > 0 else 0
+            # 过滤掉流量为0的数据
+            valid_traffic_values = [v for v in districts.values() if v > 0]
+            valid_count = len(valid_traffic_values)
+            total_traffic = sum(valid_traffic_values)
 
+            avg_traffic = total_traffic / valid_count if valid_count > 0 else 0
 
-                # total_traffic = sum(districts.values())
-                # avg_traffic = total_traffic / occupied_num if occupied_num > 0 else 0
-                # 过滤掉流量为0的数据
-                valid_traffic_values = [v for v in districts.values() if v > 0]
-                valid_count = len(valid_traffic_values)
-                total_traffic = sum(valid_traffic_values)
-                
-                avg_traffic = total_traffic / valid_count if valid_count > 0 else 0
-                
-                tmp['businessDistrictNum'] = occupied_num
-                tmp['storeSurroundMonthlyTraffic'] = int(avg_traffic)
+            tmp['businessDistrictNum'] = occupied_num
+            tmp['storeSurroundMonthlyTraffic'] = int(avg_traffic)
 
-                result_addr_list.append(tmp)
+            result_addr_list.append(tmp)
 
-        if result_addr_list:
-            # 补充入驻商圈数量和平均客流量
+        return 1, {}, {"storeLayout": result_addr_list}, None
 
 
-            return 1, {}, {"storeLayout": result_addr_list,"Dealer_cursor":Dealer_cursor}, None
+        # if num_list:
+        #     city_item_dict = aggregate_statistics_by_region(num_list,province)
+        #     for item_key,item_value in city_item_dict.items():
+        #         tmp = {}
+        #         tmp['storeLocation'] = item_key
+        #         tmp['storeNum'] = city_counts[item_key]
+        #         tmp['monthlySalesVolume'] = item_value
+        #         tmp['percentage'] = round(city_counts[item_key]/sum(city_counts.values()) * 100, 2)
+        #
+        #         # 计算入驻商圈数量和平均客流量
+        #         districts = city_districts.get(item_key, {})
+        #         occupied_num = len(districts)
+        #
+        #
+        #         # total_traffic = sum(districts.values())
+        #         # avg_traffic = total_traffic / occupied_num if occupied_num > 0 else 0
+        #         # 过滤掉流量为0的数据
+        #         valid_traffic_values = [v for v in districts.values() if v > 0]
+        #         valid_count = len(valid_traffic_values)
+        #         total_traffic = sum(valid_traffic_values)
+        #
+        #         avg_traffic = total_traffic / valid_count if valid_count > 0 else 0
+        #
+        #         tmp['businessDistrictNum'] = occupied_num
+        #         tmp['storeSurroundMonthlyTraffic'] = int(avg_traffic)
+        #
+        #         result_addr_list.append(tmp)
+        #
+        # if result_addr_list:
+        #     # 补充入驻商圈数量和平均客流量
+
+
+            # return 1, {}, {"storeLayout": result_addr_list,"Dealer_cursor":Dealer_cursor}, None
 
     return 0, Error.GET_DATA_FAIL, None, None
 
