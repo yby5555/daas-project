@@ -1204,6 +1204,7 @@ def logic_manufacturer_car_trim_list(
         CarTrim.Field.powerEnergyType,
         CarTrim.Field.manufacturerGuidePrice,
         CarTrim.Field.carModelId,
+        CarTrim.Field.carSpecs
 
     }
 
