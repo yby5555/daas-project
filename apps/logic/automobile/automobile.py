@@ -133,6 +133,7 @@ def get_monthly_reg_rank_compact(data, target_id, months=12):
             reg = sale.get('REG')
 
             if date and reg is not None:  # 只有当日期和REG都存在时才记录
+                reg = int(reg)
                 all_dates.add(date)
                 if date not in sales_by_month:
                     sales_by_month[date] = []
@@ -565,7 +566,7 @@ def logic_manufacturer_business_layout(manufacturer_id, province):
                     }
                 }
         if not city_dict:
-            return 1, {}, {"storeLayout": []}, None
+            return 1, {}, {"storeLayout": [],"Dealer_cursor":Dealer_cursor}, None
 
 
         today = date.today()
