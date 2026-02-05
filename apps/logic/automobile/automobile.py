@@ -953,9 +953,13 @@ def logic_manufacturer_car_model_sales_ranking(manufacturer_id,carId):
     """
     try:
         manufacturer_id = la_id_to_name_id(manufacturer_id)
-        carId = la_id_to_name_id(carId)
     except AssertionError:
         return 0, Error.PARAMS_ERROR, None, None
+    if carId:
+        try:
+            carId = la_id_to_name_id(carId)
+        except AssertionError:
+            return 0, Error.PARAMS_ERROR, None, None
 
     query = {
         CarModel.Field.manufacturerId: manufacturer_id,
@@ -1024,6 +1028,11 @@ def logic_manufacturer_national_sales_ranking(manufacturer_id, year, month, carI
         manufacturer_id = la_id_to_name_id(manufacturer_id)
     except AssertionError:
         return 0, Error.PARAMS_ERROR, None, None
+    if carId:
+        try:
+            carId = la_id_to_name_id(carId)
+        except AssertionError:
+            return 0, Error.PARAMS_ERROR, None, None
 
     query = {
         CarModel.Field.manufacturerId: manufacturer_id,
