@@ -630,7 +630,7 @@ def logic_manufacturer_business_layout(manufacturer_id, province):
             # 补充入驻商圈数量和平均客流量
 
 
-            return 1, {}, {"storeLayout": result_addr_list}, None
+            return 1, {}, {"storeLayout": result_addr_list,"Dealer_cursor":Dealer_cursor}, None
 
     return 0, Error.GET_DATA_FAIL, None, None
 
