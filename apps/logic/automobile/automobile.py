@@ -1140,8 +1140,8 @@ def logic_manufacturer_car_trim_list(
         launchTimeMin (str): 上市时间起始，格式YYYY-MM-DD。
         launchTimeMax (str): 上市时间截止，格式YYYY-MM-DD。
         powerEnergyType (str): 动力/能源类型。
-        carType (list): 一级车型类别。
-        secondCarType（list）：二级车型类别
+        carType (str): 一级车型类别。
+        secondCarType（str）：二级车型类别
         carPriceMin (int): 车型价格下限（元）。
         carPriceMax (int): 车型价格上限（元）。
         pageIndex (int): 页码，从1开始。
@@ -1191,12 +1191,15 @@ def logic_manufacturer_car_trim_list(
             CarTrim.Field.powerEnergyType: power_energy_type,
         })
     if second_car_type:
+        second_car_type_list = second_car_type.split(',')
         query.update({
-            CarTrim.Field.secondCarType: {"$in": second_car_type},
+            CarTrim.Field.secondCarType: {"$in": second_car_type_list},
         })
     elif car_type:
+        car_type_list = car_type.split(',')
+
         query.update({
-            CarTrim.Field.carType: {"$in": car_type},
+            CarTrim.Field.carType: {"$in": car_type_list},
         })
 
     if car_price_min and car_price_max:

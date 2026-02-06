@@ -329,8 +329,8 @@ def manufacturer_car_trim_list():
         launchTimeMin (str): 上市时间起始，格式YYYY-MM-DD。
         launchTimeMax (str): 上市时间截止，格式YYYY-MM-DD。
         powerEnergyType (str): 动力/能源类型。
-        carType (list): 一级车型类别。
-        secondCarType（list）：二级车型类别
+        carType (str): 一级车型类别。
+        secondCarType（str）：二级车型类别
         carPriceMin (int): 车型价格下限（元）。
         carPriceMax (int): 车型价格上限（元）。
         pageIndex (int): 页码，从1开始。
@@ -352,8 +352,8 @@ def manufacturer_car_trim_list():
     launch_time_min = request.args.get('launchTimeMin')
     launch_time_max = request.args.get('launchTimeMax')
     power_energy_type = request.args.get('powerEnergyType')
-    car_type = request.args.getlist('carType')
-    second_car_type = request.args.getlist('secondCarType')
+    car_type = request.args.get('carType')
+    second_car_type = request.args.get('secondCarType')
     car_price_min = request.args.get('carPriceMin', type=int)
     car_price_max = request.args.get('carPriceMax', type=int)
     page_index = request.args.get('pageIndex', type=int, default=1)
