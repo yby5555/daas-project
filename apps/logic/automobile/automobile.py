@@ -1564,11 +1564,11 @@ def logic_manufacturer_car_type_list(manufacturer_id):
 
     car_model_id_list = query_mongo_find_one(Manufacturer,{
         Manufacturer.Field._id: manufacturer_id,},{
-        Manufacturer.Field.offSaleCarModelIdList
+        Manufacturer.Field.onSaleCarModelIdList
     })
 
     if car_model_id_list:
-        car_model_id_list = car_model_id_list.get(Manufacturer.Field.offSaleCarModelIdList, [])
+        car_model_id_list = car_model_id_list.get(Manufacturer.Field.onSaleCarModelIdList, [])
         
         all_car_trim = CarTrim.s_col.find({
             CarTrim.Field.carModelId: {'$in': car_model_id_list},
