@@ -1191,11 +1191,11 @@ def logic_manufacturer_car_trim_list(
         })
     if second_car_type:
         query.update({
-            CarTrim.Field.secondCarType: second_car_type,
+            CarTrim.Field.secondCarType: {"$in": second_car_type},
         })
     elif car_type:
         query.update({
-            CarTrim.Field.carType: car_type,
+            CarTrim.Field.carType: {"$in": car_type},
         })
 
     if car_price_min and car_price_max:
