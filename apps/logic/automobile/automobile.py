@@ -1533,6 +1533,9 @@ def logic_manufacturer_business_district_traffic_ranking(manufacturer_id):
             if not district_name:
                 continue
 
+            if not item.get(Dealer.Field.businessMonthFootTraffic):
+                continue
+
             total_stores += 1
 
             # 统计类型
