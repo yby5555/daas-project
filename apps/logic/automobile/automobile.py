@@ -926,7 +926,7 @@ def logic_manufacturer_on_sale_car_model_list(manufacturer_id, page_index, page_
     new_car_model_list = []
 
     for item in car_model_list:
-        item['carTrimNum'] = len(item[CarModel.Field.carTrimList])
+        item['carTrimNum'] = len(item.get(CarModel.Field.carTrimList,[]))
         item.pop(CarModel.Field.carTrimList, None)
         item[CarModel.Field._id] = name_id_to_la_id(item[CarModel.Field._id])
         new_car_model_list.append(item)
