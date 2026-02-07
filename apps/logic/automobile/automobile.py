@@ -1079,6 +1079,8 @@ def logic_manufacturer_national_sales_ranking(manufacturer_id, year, month, carI
             return 0, Error.GET_DATA_FAIL, None, None
         item_id = item_max[0].get(CarStatistics.Field.nameId)
     item_list = None
+    m = None
+    y = None
     if not year and not month:
         current_date = date.today()
         current_year = current_date.year
@@ -1131,7 +1133,9 @@ def logic_manufacturer_national_sales_ranking(manufacturer_id, year, month, carI
         nationalSalesRanking = aggregate_and_sort_by_province(item_list)
         result = {
             CarModel.Field.carModelName: car_model_Id_dict[item_id],
-            "salesList": nationalSalesRanking
+            "salesList": nationalSalesRanking,
+            "month":m,
+            "year":y,
         }
         return 1, {}, result, None
 
