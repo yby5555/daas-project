@@ -1080,13 +1080,23 @@ def logic_manufacturer_national_sales_ranking(manufacturer_id, year, month, carI
         item_id = item_max[0].get(CarStatistics.Field.nameId)
     item_list = None
     if not year and not month:
-        current_year = date.today().year
+        current_date = date.today()
+        current_year = current_date.year
+        current_month = current_date.month
+
         for i in range(6):
-            check_year = str(current_year - i)
+            m = current_month - i
+            y = current_year
+            if m <= 0:
+                y -= 1
+                m += 12
+            
+            check_time = f"{y}{m:02d}"
+
             item_list = CarStatistics.s_col.find({
                 CarStatistics.Field.nameId: item_id,
                 CarStatistics.Field.nameIdSource: CarModel.COL_NAME,
-                CarStatistics.Field.year: check_year
+                CarStatistics.Field.year: check_time
             }, {
                 CarStatistics.Field.num,
                 CarStatistics.Field.province,
