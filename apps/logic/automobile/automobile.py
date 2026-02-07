@@ -915,9 +915,9 @@ def logic_manufacturer_on_sale_car_model_list(manufacturer_id, page_index, page_
     }
 
     sort = [
-        (CarModel.Field.launchTime, -1),
         (CarModel.Field.imageOss, -1),
-        (CarModel.Field._id, -1)
+        (CarModel.Field.launchTime, -1),
+        (CarModel.Field._id, 1)
 
     ]
 
