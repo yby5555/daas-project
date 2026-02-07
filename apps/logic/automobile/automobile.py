@@ -335,7 +335,12 @@ def logic_manufacturer_search(form_data):
         Manufacturer.Field.newModelNumThisYear,
     ]
 
-    manufacturer_list, total = query_mongo_paginate(Manufacturer, query, fields, sort=None, page=page_index,
+    sort = [
+        (Manufacturer.Field.annualSalesVolume, -1),
+        (Manufacturer.Field._id, 1)
+    ]
+
+    manufacturer_list, total = query_mongo_paginate(Manufacturer, query, fields, sort=sort, page=page_index,
                                                     size=page_size, pop_id=False)
     if manufacturer_list:
         new_manufacturer_list = []
@@ -911,7 +916,9 @@ def logic_manufacturer_on_sale_car_model_list(manufacturer_id, page_index, page_
 
     sort = [
         (CarModel.Field.launchTime, -1),
-        (CarModel.Field._id, 1)
+        (CarModel.Field.imageOss, -1),
+        (CarModel.Field._id, -1)
+
     ]
 
     car_model_list, total = query_mongo(CarModel, query, fields=fields, sort=sort, page=page_index, size=page_size)
