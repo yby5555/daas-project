@@ -511,6 +511,8 @@ def HandleManufacturer(item):
 
     """
     tmp = {}
+    if item.get(SpiderCarBrand.Field.name) != '比亚迪':
+        return None
     tmp[Manufacturer.Field._id] = item.get(SpiderCarBrand.Field._id)
     tmp[Manufacturer.Field.manufacturerName] = item.get(SpiderCarBrand.Field.name)
     tmp[Manufacturer.Field.manufacturerLogo] = item.get(SpiderCarBrand.Field.logo)
@@ -568,6 +570,7 @@ def HandleManufacturer(item):
     tmp[Manufacturer.Field.onSaleCarModelNum] = len(allCarModel)
 
     latest_date, count, price_range, total_model_count = analyze_car_data(allCarModel)
+    print(price_range)
     tmp[Manufacturer.Field.priceRange] = price_range
     tmp[Manufacturer.Field.newModelLaunchTime] = latest_date
     tmp[Manufacturer.Field.newModelNumThisYear] = count
@@ -803,7 +806,8 @@ def importer_main():
             new_data = []
             for item in SpiderCarBrand.s_col.find(query):
                 new_item = HandleManufacturer(item)
-                new_data.append(new_item)
+                if new_item:
+                    new_data.append(new_item)
                 if len(new_data) > BATCH_SIZE:
                     import_mongo(new_data, production_col)
                     new_data = []
