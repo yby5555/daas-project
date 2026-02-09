@@ -566,6 +566,7 @@ def HandleManufacturer(item):
     })
 
     allCarModel = list(allCarModel_cursor)
+    print(len(allCarModel))
     allCarModelDict = {item.get(SpiderCarModel.Field._id): item.get(SpiderCarModel.Field.name) for item in allCarModel}
     tmp[Manufacturer.Field.onSaleCarModelNum] = len(allCarModel)
 
