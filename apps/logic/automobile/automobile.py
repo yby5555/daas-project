@@ -1075,7 +1075,7 @@ def logic_manufacturer_car_trim_list(
 
     model_sort = [
         (CarModel.Field.newLaunchTime, -1),
-        (CarModel.Field.launchTime, 1),
+        (CarModel.Field.launchTime, -1),
     ]
 
     all_model_list = CarModel.s_col.find(model_query, model_fields).sort(model_sort)
