@@ -1212,7 +1212,8 @@ def logic_manufacturer_car_trim_list(
             'dataList': result_list,
             'dataCount': len(result_list),
             'dataPage': page_index,
-            'dataTotal': total
+            'dataTotal': total,
+            'model_sort_map':model_sort_map
         }
         return 1, {}, result, None
 
