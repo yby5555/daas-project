@@ -495,7 +495,6 @@ def analyze_car_data(data, year='2025'):
 
     # 创建新的价格字典
     price_range = {}
-    print(min_price,max_price,price_unit)
     if min_price is not None and max_price is not None and price_unit is not None:
         price_range = {
             'min': min_price,
@@ -531,7 +530,7 @@ def HandleManufacturer(item):
     tmp[Manufacturer.Field.manufacturerCompany] = item.get(SpiderCarBrand.Field.manufacturerCompany)
     tmp[Manufacturer.Field.manufacturerCompanyId] = item.get(SpiderCarBrand.Field.manufacturerCompanyId)
     tmp[Manufacturer.Field.brandHomepage] = item.get(SpiderCarBrand.Field.brandHomepage)
-    tmp[Manufacturer.Field.brandCountry] = item.get(SpiderCarBrand.Field.brandCountry)
+    tmp[Manufacturer.Field.brandCountry] = item.get(SpiderCarBrand.Field.brandCountry) if item.get(SpiderCarBrand.Field.brandCountry) else '中国'
 
     # 获取最近一年的的年销量
     current_year = date.today().year
@@ -804,6 +803,8 @@ def importer_main():
         if production_col == Manufacturer:
             new_data = []
             for item in SpiderCarBrand.s_col.find(query):
+                if item.get(Manufacturer.Field.manufacturerName) == "鑫源":
+                    continue
                 new_item = HandleManufacturer(item)
                 new_data.append(new_item)
                 if len(new_data) > BATCH_SIZE:
