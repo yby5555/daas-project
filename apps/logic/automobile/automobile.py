@@ -1165,6 +1165,9 @@ def logic_manufacturer_car_trim_list(
         mid = trim.get(CarTrim.Field.carModelId)
         return model_sort_map.get(mid, float('inf'))
 
+    # 先按上市时间倒序排序（确保同一车型内的顺序）
+    all_trims.sort(key=lambda x: x.get(CarTrim.Field.launchTime, ''), reverse=True)
+    # 再按 Model 顺序排序（Python 排序是稳定的，会保留上一轮的相对顺序）
     all_trims.sort(key=get_sort_key)
 
     total = len(all_trims)
@@ -1212,7 +1215,7 @@ def logic_manufacturer_car_trim_list(
             'dataList': result_list,
             'dataCount': len(result_list),
             'dataPage': page_index,
-            'dataTotal': total,
+            'dataTotal': total
         }
         return 1, {}, result, None
 
