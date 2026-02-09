@@ -803,7 +803,9 @@ def importer_main():
         if production_col == Manufacturer:
             new_data = []
             for item in SpiderCarBrand.s_col.find(query):
-                if item.get(Manufacturer.Field.manufacturerName) == "鑫源":
+                if item.get(SpiderCarBrand.Field.name) == "鑫源":
+                    continue
+                if item.get(SpiderCarBrand.Field.name) != "鑫源汽车":
                     continue
                 new_item = HandleManufacturer(item)
                 new_data.append(new_item)
