@@ -436,6 +436,23 @@ carModel_dict ={
 "大型客车": "客车",
 "中型卡车": "卡车"
 }
+Revenue_dict = {
+    "1亿-5亿": "1亿以上",
+    "10亿以上": "1亿以上",
+    "1亿-10亿": "1亿以上",
+    "5亿-10亿": "1亿以上",
+    "5000万-1亿": "5000万-1亿",
+    "1000万-1亿": "5000万-1亿",
+    "1000万-5000万": "1000万-5000万",
+    "100万-500万": "100万-1000万",
+    "500万-1000万": "100万-1000万",
+    "100万-1000万": "100万-1000万",
+    "10万-50万": "100万以下",
+    "1万-5万": "100万以下",
+    "100万以下": "100万以下",
+    "50万-100万": "100万以下",
+    "5万-10万": "100万以下"
+}
 
 def clean_dict_data(dict_data):
     """
@@ -736,6 +753,10 @@ def HandleDealer(item):
     tmp[Dealer.Field.EnterpriseEntity] = item.get(SpiderDistributor.Field.EnterpriseEntity)
     tmp[Dealer.Field.EnterpriseEntityId] = item.get(SpiderDistributor.Field.EnterpriseEntityId)
     # tmp[Dealer.Field.Revenue] = Enterprise.es_connector.get(la_id_to_name_id(item.get(SpiderDistributor.Field.EnterpriseEntityId)), [Enterprise.Field.annualTurnoverAlgV2])
+    if item.get(SpiderDistributor.Field.Revenue):
+        tmp[Dealer.Field.Revenue] = item.get(SpiderDistributor.Field.Revenue)
+        tmp[Dealer.Field.RevenueSearch] = Revenue_dict.get(item.get(SpiderDistributor.Field.Revenue,''),'')
+
 
     clean_dict_data(tmp)
     return tmp
@@ -788,11 +809,11 @@ def import_mongo(docs, production_col):
 
 def importer_main():
     col_list = [
-        Manufacturer,
+        # Manufacturer,
         # BusinessDistrict,
         # CarModel,
         # CarTrim,
-        # Dealer,
+        Dealer,
         # CarStatistics
     ]
 
@@ -804,8 +825,6 @@ def importer_main():
             new_data = []
             for item in SpiderCarBrand.s_col.find(query):
                 if item.get(SpiderCarBrand.Field.name) == "鑫源":
-                    continue
-                if item.get(SpiderCarBrand.Field.name) != "鑫源汽车":
                     continue
                 new_item = HandleManufacturer(item)
                 new_data.append(new_item)

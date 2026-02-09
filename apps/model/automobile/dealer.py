@@ -74,6 +74,7 @@ class Dealer(StaticBase):
         EnterpriseEntity = 'EnterpriseEntity'
         EnterpriseEntityId = 'EnterpriseEntityId'
         Revenue = 'Revenue'
+        RevenueSearch = 'RevenueSearch' #年营业额映射
 
     @classmethod
     def create_indexes(cls):

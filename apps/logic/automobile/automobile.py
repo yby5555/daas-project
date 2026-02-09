@@ -1321,8 +1321,7 @@ def logic_manufacturer_dealer_list(
         city (str): 城市。
         district (str): 区域。
         dealerType (str): 经销类型。
-        annualTurnoverMin (int): 年营业额下限（万元）。
-        annualTurnoverMax (int): 年营业额上限（万元）。
+        annual_turnover_range (str): 年营业额。
         businessDistrictType (str): 商圈类型。
         pageIndex (int): 页码，从1开始。
         pageSize (int): 每页数量，最大10。
@@ -1372,37 +1371,9 @@ def logic_manufacturer_dealer_list(
         })
 
     if annual_turnover_range:
-        min_price, max_price = annual_turnover_range
-        min_field = f'{Dealer.Field.Revenue}.min'
-        max_field = f'{Dealer.Field.Revenue}.max'
-        if not min_price:
-            new_query = {max_field: {'$lte': max_price}}
-        elif not max_price:
-            new_query = {min_field: {'$gte': min_price}}
-        else:
-            new_query = {
-                '$or': [
-                    # 情况1：价格完全在筛选范围内
-                    {
-                        min_field: {'$gte': min_price},
-                        max_field: {'$lte': max_price}
-                    },
-                    # 情况2：价格部分在筛选范围内（起始在范围内）
-                    {
-                        min_field: {'$gte': min_price, '$lte': max_price}
-                    },
-                    # 情况3：价格部分在筛选范围内（结束在范围内）
-                    {
-                        max_field: {'$gte': min_price, '$lte': max_price}
-                    },
-                    # 情况4：价格范围完全包含筛选范围
-                    {
-                        min_field: {'$lte': min_price},
-                        max_field: {'$gte': max_price}
-                    }
-                ]
-            }
-        query.update(new_query)
+        query.update({
+            Dealer.Field.RevenueSearch: annual_turnover_range
+        })
 
     if business_district_type:
         query.update({

@@ -388,8 +388,7 @@ def manufacturer_dealer_list():
         city (str): 城市。
         district (str): 区域。
         dealerType (str): 经销类型。
-        annualTurnoverMin (int): 年营业额下限（万元）。
-        annualTurnoverMax (int): 年营业额上限（万元）。
+        annual_turnover_range (str): 年营业额。
         businessDistrictType (str): 商圈类型。
         pageIndex (int): 页码，从1开始。
         pageSize (int): 每页数量，最大10。

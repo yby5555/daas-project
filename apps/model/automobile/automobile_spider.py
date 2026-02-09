@@ -125,6 +125,7 @@ class SpiderDistributor(KuanghuInnerBase):
         EnterpriseEntityId = 'EnterpriseEntityId' #str-企业主体ID
         lat = 'lat' #经度
         lng = 'lng' #纬度
+        Revenue = 'Revenue'
 
 
 class SpiderCarStatistics(KuanghuInnerBase):
