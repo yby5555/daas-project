@@ -686,6 +686,14 @@ def HandleCarModel(item):
     tmp[CarModel.Field.maker] = item.get(SpiderCarModel.Field.manufacturer)
     tmp[CarModel.Field.level] = carModel_dict.get(item.get(SpiderCarModel.Field.level))
     tmp[CarModel.Field.launchTime] = item.get(SpiderCarModel.Field.launchDate)
+    carTirmList = SpiderCarTrim.s_col.find({
+        SpiderCarTrim.Field.carModelId: item.get(SpiderCarTrim.Field._id)
+    }, {
+        SpiderCarTrim.Field.publishTime,
+    }).sort([(SpiderCarTrim.Field.publishTime,-1)])
+    carTirmList = list(carTirmList)
+    if carTirmList:
+        tmp[CarModel.Field.newLaunchTime] = carTirmList[0].get(SpiderCarTrim.Field.publishTime)
 
     clean_dict_data(tmp)
     return tmp
@@ -811,9 +819,9 @@ def importer_main():
     col_list = [
         # Manufacturer,
         # BusinessDistrict,
-        # CarModel,
+        CarModel,
         # CarTrim,
-        Dealer,
+        # Dealer,
         # CarStatistics
     ]
 

@@ -2,9 +2,9 @@
 """
     automobile.py
     ~~~~~~~
-    
-    
-    
+
+
+
     :author: YBY
     :copyright: (c) 2025, Tungee
     :date created: 2025-12-17
@@ -20,7 +20,6 @@ from apps.model.automobile.dealer import Dealer
 from apps.model.automobile.manufacturer import Manufacturer
 from apps.utils.common import Error, query_mongo_paginate
 from apps.utils.id_helper import name_id_to_la_id, la_id_to_name_id
-
 
 
 def aggregate_statistics_by_region(num_list, province=None):
@@ -405,7 +404,6 @@ def logic_manufacturer_details(manufacturer_id):
 
     # 查询数据
     fields = [
-        # Manufacturer.Field._id,
         Manufacturer.Field.manufacturerName,
         Manufacturer.Field.manufacturerLogo,
         Manufacturer.Field.manufacturerCompany,
@@ -455,16 +453,7 @@ def logic_manufacturer_details(manufacturer_id):
                 if item_month.get('REG'):
                     new_manufacturer_item[Manufacturer.Field.brandMonthSales] = item_month.get('REG')
                     break
-            # num = query_six_month_to_num(CarStatistics,
-            #                              {
-            #                                  CarStatistics.Field.nameId: manufacturer_id,
-            #                                  CarStatistics.Field.nameIdSource: Manufacturer.COL_NAME,
-            #                                  CarStatistics.Field.city: '全国',
-            #                              }, {
-            #                                  CarStatistics.Field.num
-            #                              })
-            # if num:
-            #     new_manufacturer_item[Manufacturer.Field.brandMonthSales] = num.get(CarStatistics.Field.num, 0)
+
         manufacturer_item.pop(Manufacturer.Field._id)
         new_manufacturer_item.update(manufacturer_item)
         new_manufacturer_item['all_car_model_dict'] = all_car_model_dict
@@ -644,39 +633,6 @@ def logic_manufacturer_business_layout(manufacturer_id, province):
 
         return 1, {}, {"storeLayout": result_addr_list}, None
 
-        # if num_list:
-        #     city_item_dict = aggregate_statistics_by_region(num_list,province)
-        #     for item_key,item_value in city_item_dict.items():
-        #         tmp = {}
-        #         tmp['storeLocation'] = item_key
-        #         tmp['storeNum'] = city_counts[item_key]
-        #         tmp['monthlySalesVolume'] = item_value
-        #         tmp['percentage'] = round(city_counts[item_key]/sum(city_counts.values()) * 100, 2)
-        #
-        #         # 计算入驻商圈数量和平均客流量
-        #         districts = city_districts.get(item_key, {})
-        #         occupied_num = len(districts)
-        #
-        #
-        #         # total_traffic = sum(districts.values())
-        #         # avg_traffic = total_traffic / occupied_num if occupied_num > 0 else 0
-        #         # 过滤掉流量为0的数据
-        #         valid_traffic_values = [v for v in districts.values() if v > 0]
-        #         valid_count = len(valid_traffic_values)
-        #         total_traffic = sum(valid_traffic_values)
-        #
-        #         avg_traffic = total_traffic / valid_count if valid_count > 0 else 0
-        #
-        #         tmp['businessDistrictNum'] = occupied_num
-        #         tmp['storeSurroundMonthlyTraffic'] = int(avg_traffic)
-        #
-        #         result_addr_list.append(tmp)
-        #
-        # if result_addr_list:
-        #     # 补充入驻商圈数量和平均客流量
-
-        # return 1, {}, {"storeLayout": result_addr_list,"Dealer_cursor":Dealer_cursor}, None
-
     return 0, Error.GET_DATA_FAIL, None, None
 
 
@@ -736,82 +692,6 @@ def logic_manufacturer_car_model_launch_trend(manufacturer_id):
     ]
     if carModelStatusList:
         return 1, {}, {"carModelStatusList": carModelStatusList, "carTrimStatusList": carTrimStatusList}, None
-
-    return 0, Error.GET_DATA_FAIL, None, None
-
-
-def logic_manufacturer_car_trim_launch_trend(manufacturer_id):
-    """品牌厂商车款上市趋势
-
-    Args:
-        manufacturerId (str): 品牌厂商id。
-
-    Returns:
-        year (str): 年份，格式YYYY。
-        onSalesVolume (int): 在售数量（款）。
-        offSalesVolume (int): 停售数量（款）。
-
-    """
-    try:
-        manufacturer_id = la_id_to_name_id(manufacturer_id)
-    except AssertionError:
-        return 0, Error.PARAMS_ERROR, None, None
-
-    CarModel_cursor = CarModel.s_col.find(
-        {
-            CarModel.Field.manufacturerId: manufacturer_id,
-        }, {
-            CarModel.Field.status,
-            CarModel.Field.launchTime,
-            CarModel.Field._id
-
-        })
-
-    newCarModelList = []
-    car_model_ids = []
-
-    # 1. 收集所有车型ID
-    for carModel_item in CarModel_cursor:
-        car_model_ids.append(carModel_item.get(CarModel.Field._id))
-        newCarModelList.append(carModel_item)
-
-    # 2. 批量查询所有相关车款，并在内存中统计
-    # 避免在循环中使用 count_documents
-    trim_counts = {}
-    if car_model_ids:
-        # 查询所有相关车款，只取 carModelId 字段以减少传输量
-        trim_cursor = CarTrim.s_col.find(
-            {CarTrim.Field.carModelId: {"$in": car_model_ids}},
-            {CarTrim.Field.carModelId}
-        )
-
-        # 在内存中进行分组统计
-        for trim in trim_cursor:
-            mid = trim.get(CarTrim.Field.carModelId)
-            trim_counts[mid] = trim_counts.get(mid, 0) + 1
-
-    # 3. 将统计结果回填
-    for carModel_item in newCarModelList:
-        carModel_id = carModel_item.get(CarModel.Field._id)
-        carModel_item['num'] = trim_counts.get(carModel_id, 0)
-
-    year_stats = {}
-    for item in newCarModelList:
-        if item.get(CarModel.Field.launchTime):
-            year = item.get(CarModel.Field.launchTime).split('-')[0]
-            if year not in year_stats:
-                year_stats[year] = [0, 0]  # [on, off]
-            status = item.get(CarModel.Field.status)
-            if status == '0':
-                year_stats[year][0] += item.get('num', 0)
-            elif status == '1':
-                year_stats[year][1] += item.get('num', 0)
-    carStatusList = [
-        {'year': y, 'onSalesVolume': s[0], 'offSalesVolume': s[1]}
-        for y, s in sorted(year_stats.items())
-    ]
-    if carStatusList:
-        return 1, {}, {"carTrimLaunchTrend": carStatusList}, None
 
     return 0, Error.GET_DATA_FAIL, None, None
 
@@ -926,7 +806,7 @@ def logic_manufacturer_on_sale_car_model_list(manufacturer_id, page_index, page_
     new_car_model_list = []
 
     for item in car_model_list:
-        item['carTrimNum'] = len(item.get(CarModel.Field.carTrimList,[]))
+        item['carTrimNum'] = len(item.get(CarModel.Field.carTrimList, []))
         item.pop(CarModel.Field.carTrimList, None)
         item[CarModel.Field._id] = name_id_to_la_id(item[CarModel.Field._id])
         new_car_model_list.append(item)
@@ -1092,7 +972,7 @@ def logic_manufacturer_national_sales_ranking(manufacturer_id, year, month, carI
             if m <= 0:
                 y -= 1
                 m += 12
-            
+
             check_time = f"{y}{m:02d}"
 
             item_list = CarStatistics.s_col.find({
@@ -1134,8 +1014,8 @@ def logic_manufacturer_national_sales_ranking(manufacturer_id, year, month, carI
         result = {
             CarModel.Field.carModelName: car_model_Id_dict[item_id],
             "salesList": nationalSalesRanking,
-            "month":m,
-            "year":y,
+            "month": m,
+            "year": y,
         }
         return 1, {}, result, None
 
@@ -1184,6 +1064,26 @@ def logic_manufacturer_car_trim_list(
         manufacturer_id = la_id_to_name_id(manufacturer_id)
     except AssertionError:
         return 0, Error.PARAMS_ERROR, None, None
+
+    model_query = {
+        CarModel.Field.manufacturerId: manufacturer_id
+    }
+
+    model_fields = {
+        CarModel.Field._id
+    }
+
+    model_sort = [
+        (CarModel.Field.newLaunchTime, -1),
+        (CarModel.Field.launchTime, -1),
+    ]
+
+    all_model_list = CarModel.s_col.find(model_query, model_fields).sort(model_sort)
+
+    model_sort_map = {}
+    for index, model in enumerate(all_model_list):
+        model_sort_map[model[CarModel.Field._id]] = index
+
     # 翻页参数
     page_index = page_index
     page_size = page_size
@@ -1255,7 +1155,24 @@ def logic_manufacturer_car_trim_list(
         (CarTrim.Field.launchTime, -1)
     ]
 
-    car_Trim_list, total = query_mongo(CarTrim, query, fields=fields, sort=sort, page=page_index, size=page_size)
+    # car_Trim_list, total = query_mongo(CarTrim, query, fields=fields, sort=sort, page=page_index, size=page_size)
+
+    # 获取所有符合条件的车款（不分页）
+    all_trims = query_mongo(CarTrim, query, fields=fields, sort=sort, size=None, is_count=False)
+
+    # 根据 Model 顺序排序
+    def get_sort_key(trim):
+        mid = trim.get(CarTrim.Field.carModelId)
+        return model_sort_map.get(mid, float('inf'))
+
+    all_trims.sort(key=get_sort_key)
+
+    total = len(all_trims)
+
+    # 手动分页
+    start = (page_index - 1) * page_size
+    end = start + page_size
+    car_Trim_list = all_trims[start:end]
 
     result_list = []
 
@@ -1561,22 +1478,22 @@ def logic_manufacturer_car_type_list(manufacturer_id):
     except AssertionError:
         return 0, Error.PARAMS_ERROR, None, None
 
-    car_model_id_list = query_mongo_find_one(Manufacturer,{
-        Manufacturer.Field._id: manufacturer_id,},{
-        Manufacturer.Field.onSaleCarModelIdList
-    })
+    car_model_id_list = query_mongo_find_one(Manufacturer, {
+        Manufacturer.Field._id: manufacturer_id, }, {
+                                                 Manufacturer.Field.onSaleCarModelIdList
+                                             })
 
     if car_model_id_list:
         car_model_id_list = car_model_id_list.get(Manufacturer.Field.onSaleCarModelIdList, [])
-        
+
         all_car_trim = CarTrim.s_col.find({
             CarTrim.Field.carModelId: {'$in': car_model_id_list},
-        },{
+        }, {
             CarTrim.Field.powerEnergyType,
             CarTrim.Field.carType,
             CarTrim.Field.secondCarType,
         })
-        
+
         power_energy_types = set()
         type_dict = {}
 
@@ -1593,7 +1510,7 @@ def logic_manufacturer_car_type_list(manufacturer_id):
             if first_type:
                 if first_type not in type_dict:
                     type_dict[first_type] = set()
-                
+
                 if second_type:
                     type_dict[first_type].add(second_type)
 
@@ -1602,9 +1519,7 @@ def logic_manufacturer_car_type_list(manufacturer_id):
             "powerEnergyTypeLList": list(power_energy_types),
             "typeDict": {k: list(v) for k, v in type_dict.items()}
         }
-        
+
         return 1, {}, result, None
 
     return 0, Error.GET_DATA_FAIL, None, None
-
-

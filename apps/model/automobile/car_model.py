@@ -52,6 +52,7 @@ class CarModel(StaticBase):
         maker = 'maker' #厂商
         level = 'level' #级别
         launchTime = 'launchTime' #上市时间
+        newLaunchTime = 'newLaunchTime'
 
     @classmethod
     def create_indexes(cls):
