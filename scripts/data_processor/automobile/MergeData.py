@@ -494,6 +494,7 @@ def analyze_car_data(data, year='2025'):
 
     # 创建新的价格字典
     price_range = {}
+    print(min_price,max_price,price_unit)
     if min_price is not None and max_price is not None and price_unit is not None:
         price_range = {
             'min': min_price,
@@ -566,7 +567,6 @@ def HandleManufacturer(item):
     })
 
     allCarModel = list(allCarModel_cursor)
-    print(len(allCarModel))
     allCarModelDict = {item.get(SpiderCarModel.Field._id): item.get(SpiderCarModel.Field.name) for item in allCarModel}
     tmp[Manufacturer.Field.onSaleCarModelNum] = len(allCarModel)
 
