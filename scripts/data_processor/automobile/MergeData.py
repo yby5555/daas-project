@@ -488,9 +488,10 @@ def analyze_car_data(data, year='2025'):
                     default=None)
 
     # 获取单位（假设所有价格单位相同）
-    price_unit = None
-    if data and data[0].get('price'):
-        price_unit = data[0].get('price', {}).get('unit')
+    price_unit = '万'
+    # print(data[0])
+    # if data and data[0].get('price'):
+    #     price_unit = data[0].get('price', {}).get('unit')
 
     # 创建新的价格字典
     price_range = {}
@@ -571,7 +572,6 @@ def HandleManufacturer(item):
     tmp[Manufacturer.Field.onSaleCarModelNum] = len(allCarModel)
 
     latest_date, count, price_range, total_model_count = analyze_car_data(allCarModel)
-    print(price_range)
     tmp[Manufacturer.Field.priceRange] = price_range
     tmp[Manufacturer.Field.newModelLaunchTime] = latest_date
     tmp[Manufacturer.Field.newModelNumThisYear] = count
