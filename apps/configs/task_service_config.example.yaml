@@ -1,0 +1,16 @@
+# ---------------------------------- task service --------------------------------------
+mongodb.host: '172.16.16.91:27017'
+mongodb.database: 'task_service'
+mongodb.is_auth: true
+mongodb.user: 'admin'
+mongodb.pwd: '123456.asD'
+mongodb.auth_source: 'admin'
+mongodb.is_replica: false
+mongodb.replica: ''
+
+redis.host: '172.16.16.91'
+redis.port: '6379'
+redis.password: '123456.asD'
+redis.database: 0
+redis.priority_queue_key: 'task:create:queue'
+redis.priority_default: 10

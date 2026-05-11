@@ -9,7 +9,7 @@ __all__ = ['mongodb', 'static_mongodb']
 
 def get_mongodb(database, host='localhost:27017', is_auth=False,
                 auth_mechanism='SCRAM-SHA-1', user='', pwd='',
-                is_replica=False, replica=''):
+                is_replica=False, replica='', auth_source=''):
     """
     获取db实例
     Args:
@@ -43,7 +43,7 @@ def get_mongodb(database, host='localhost:27017', is_auth=False,
             extras.append('directConnection=true')
 
     if is_auth:
-        extras.append(f'authSource={database}')
+        extras.append(f'authSource={auth_source or database}')
         extras.append(f'authMechanism={auth_mechanism}')
 
     if extras:
@@ -64,6 +64,7 @@ mongodb = get_mongodb(
     pwd=cluster_configs['mongodb.pwd'],
     is_replica=cluster_configs['mongodb.is_replica'],
     replica=cluster_configs['mongodb.replica'],
+    auth_source=cluster_configs.get('mongodb.auth_source', ''),
 )
 
 
@@ -77,6 +78,7 @@ static_mongodb = get_mongodb(
     pwd=cluster_configs['static_mongodb.pwd'],
     is_replica=cluster_configs['static_mongodb.is_replica'],
     replica=cluster_configs['static_mongodb.replica'],
+    auth_source=cluster_configs.get('static_mongodb.auth_source', ''),
 )
 
 
@@ -90,4 +92,20 @@ kh_spider_mongodb = get_mongodb(
     pwd=cluster_configs['kuanghu_mongodb.pwd'],
     is_replica=cluster_configs['kuanghu_mongodb.is_replica'],
     replica=cluster_configs['kuanghu_mongodb.replica'],
+    auth_source=cluster_configs.get('kuanghu_mongodb.auth_source', ''),
+)
+kh_spider_mongodb = get_mongodb(
+    database='kuanghu_spider',
+    host='47.115.130.33:8017',
+    # is_auth=cluster_configs['kuanghu_mongodb.is_auth'],
+    # auth_mechanism=cluster_configs.get(
+    #     'kuanghu_mongodb.auth_mechanism', 'SCRAM-SHA-1'),
+    # user=cluster_configs['kuanghu_mongodb.user'],
+    # pwd=cluster_configs['kuanghu_mongodb.pwd'],
+    # is_replica=cluster_configs['kuanghu_mongodb.is_replica'],
+    # replica=cluster_configs['kuanghu_mongodb.replica'],
+)
+static_mongodb = get_mongodb(
+    database='kuanghu',
+    host='47.115.130.33:8017',
 )

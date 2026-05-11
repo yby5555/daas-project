@@ -27,10 +27,12 @@ OFFICE_SEARCH_MAX_PAGE_SIZE = 50
 MAX_PAGE = 10000
 
 
-from . import (
-    daas,
-    increment,
-)
+# 当前阶段先停用历史 internal_api 路由，
+# 后续新增接口时再按需恢复或注册新的蓝图。
+# from . import (
+#     daas,
+#     increment,
+# )
 
 # from .estate import estate_api
 # api.register_blueprint(estate_api)
@@ -59,21 +61,24 @@ from . import (
 # from .auto_mcp import auto_mcp_api
 # api.register_blueprint(auto_mcp_api)
 
+# 历史业务蓝图已按要求全部停用。
+# 需要启用新接口时，在这里追加新的蓝图配置即可。
 internal_blueprint_configs = [
-    ('apps.api_internal.estate', 'estate_api', '/daas/estate'),
-    ('apps.api_internal.listed_enterprise', 'listed_enterprise_api', '/daas/listed_enterprise'),
-    ('apps.api_internal.industrial_merchants', 'industrial_merchants_api', '/daas/industrial_merchants'),
-    ('apps.api_internal.macro_statistics', 'macro_statistics_api', '/daas/macro_statistics'),
-    ('apps.api_internal.enterprise', 'enterprise_api', '/daas/enterprise'),
-    ('apps.api_internal.new_retail', 'new_retail_api', '/daas/new_retail'),
-    ('apps.api_internal.website', 'website_api', '/daas/website'),
-    ('apps.api_internal.culture_tourism', 'culture_tourism_api', '/daas/culture_tourism'),
+    ('apps.api_internal.veo', 'veo_api', '/daas/veo'),
+    # ('apps.api_internal.estate', 'estate_api', '/daas/estate'),
+    # ('apps.api_internal.listed_enterprise', 'listed_enterprise_api', '/daas/listed_enterprise'),
+    # ('apps.api_internal.industrial_merchants', 'industrial_merchants_api', '/daas/industrial_merchants'),
+    # ('apps.api_internal.macro_statistics', 'macro_statistics_api', '/daas/macro_statistics'),
+    # ('apps.api_internal.enterprise', 'enterprise_api', '/daas/enterprise'),
+    # ('apps.api_internal.new_retail', 'new_retail_api', '/daas/new_retail'),
+    # ('apps.api_internal.website', 'website_api', '/daas/website'),
+    # ('apps.api_internal.culture_tourism', 'culture_tourism_api', '/daas/culture_tourism'),
     # ('apps.api_internal.auto_mcp', 'auto_mcp_api', '/daas/auto_mcp'),
-    ('apps.api_internal.news', 'news_api', '/daas/news'),
-    ('apps.api_internal.medical', 'medical_api', '/daas/medical'),
-    ('apps.api_internal.agricultural', 'agricultural_api', '/daas/agricultural'),
-    ('apps.api_internal.enterprise_search', 'enterprise_search_api', '/daas/enterprise_search'),
-    ('apps.api_internal.automobile', 'automobile_api', '/daas/automobile'),
+    # ('apps.api_internal.news', 'news_api', '/daas/news'),
+    # ('apps.api_internal.medical', 'medical_api', '/daas/medical'),
+    # ('apps.api_internal.agricultural', 'agricultural_api', '/daas/agricultural'),
+    # ('apps.api_internal.enterprise_search', 'enterprise_search_api', '/daas/enterprise_search'),
+    # ('apps.api_internal.automobile', 'automobile_api', '/daas/automobile'),
 ]
 
 

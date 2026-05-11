@@ -20,6 +20,10 @@ $RECYCLE.BIN/
 *.pyc
 __pycache__
 
+# node
+node_modules/
+.omx/
+
 # env
 Pipfile.lock
 .env

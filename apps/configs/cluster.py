@@ -5,7 +5,7 @@
 import yaml
 import os
 
-import nacos
+# import nacos
 from . import node_configs
 
 def create_cluster_configs():

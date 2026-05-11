@@ -1065,5 +1065,5 @@ def handle_data():
 
 
 if __name__ == '__main__':
-    # handle_data()
+    handle_data()
     importer_main()
